@@ -1,0 +1,123 @@
+=== WS Form - The Ultimate WordPress Form Builder ===
+Contributors: westguard
+Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
+Requires at least: 4.4
+Tested up to: 4.9.8
+Stable tag: 1.0.2
+Requires PHP: 5.2.4
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+
+WS Form is the ultimate WordPress form builder. Build forms in a single click or use the unique drag and drop editor to create forms in seconds.
+
+== Description ==
+
+= WS Form is the Ultimate WordPress Form Builder =
+
+WS Form lets you build every type of form from simple contact us and newsletter sign up forms to complex multi-page application forms.
+
+https://vimeo.com/286301718
+
+Choose from single click templates or build your own form using the unique drag and drop form editor on your desktop or mobile device.
+
+> WS Form is loaded with features out of the box that you often have to pay for with other form builder plugins.
+
+Add forms to your pages or posts using the simple 'Add Form' button in the WordPress visual editor or use a shortcode, widget or page block (available in the new WordPress Gutenberg editor).
+
+= Included Features =
+
+* [One Click Forms](https://wsform.com/knowledgebase/build-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Layout Editor](https://wsform.com/knowledgebase/form-building-basics/?utm_source=wp_plugins&utm_medium=readme)
+* [Style Editor](https://wsform.com/knowledgebase/style-editor/?utm_source=wp_plugins&utm_medium=readme)
+* [Multiple Tab Forms](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
+* [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
+* [Variables](https://wsform.com/knowledgebase/variables/?utm_source=wp_plugins&utm_medium=readme)
+* [GDPR Ready](https://wsform.com/knowledgebase/what-is-gdpr/?utm_source=wp_plugins&utm_medium=readme)
+* Mobile Friendly
+* Clean HTML 5 Code
+* Gutenberg Ready
+* Framework Friendly (Bootstrap, Foundation)
+* Accessibility Friendly
+
+= Upgrade to PRO =
+
+This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features including:
+
+* [All Field Types](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme)
+* [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
+* [Expand With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme)
+* [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
+* [Save Progress](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
+
+To upgrade to WS Form PRO, [click here](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme).
+
+= Mobile Friendly =
+
+WS Form forms are mobile friendly and scale to fit different device sizes. By upgrading to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) you can take advantage of the responsive feature that enables you to create different form layouts for different device sizes (breakpoints).
+
+= Performance =
+
+WS Form was built with enterprise level performance in mind. WS Form does not interfere with the loading of other page or post content on your website and isolates submission records to ensure as your website grows your page load speed is not affected.
+
+All form code is HTML 5 compliant and if your website theme uses a framework such as Bootstrap or Foundation WS Form automatically outputs code to suit that framework. This means your form loads as fast as possible without any unnecessary overhead typically found in other WordPress form plugins.
+
+[Click here](https://wsform.com/knowledgebase/performance/?utm_source=wp_plugins&utm_medium=readme) to learn more about our performance features.
+
+= Extensive Field Types =
+
+WS Form comes loaded with all the field types you need to build a form. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to take advantage of all the field types available, including:
+
+* [Date / Time](https://wsform.com/knowledgebase/datetime/?utm_source=wp_plugins&utm_medium=readme)
+* [File Upload](https://wsform.com/knowledgebase/file/?utm_source=wp_plugins&utm_medium=readme)
+* [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
+* [reCAPTCHA](https://wsform.com/knowledgebase/recaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [Progress Bar](https://wsform.com/knowledgebase/progress/?utm_source=wp_plugins&utm_medium=readme)
+* [Range Slider](https://wsform.com/knowledgebase/range/?utm_source=wp_plugins&utm_medium=readme)
+* [Color Picker](https://wsform.com/knowledgebase/color/?utm_source=wp_plugins&utm_medium=readme)
+* [HTML](https://wsform.com/knowledgebase/html/?utm_source=wp_plugins&utm_medium=readme)
+* [Save](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
+* [Previous Tab](https://wsform.com/knowledgebase/tab_previous/?utm_source=wp_plugins&utm_medium=readme) / [Next Tab](https://wsform.com/knowledgebase/tab_next/?utm_source=wp_plugins&utm_medium=readme)
+
+... and more!
+
+= For Developers =
+
+[WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) comes with a unique [debug console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme) that provides you with rapid, form population capabilities (perfect for form testing!), as well as comprehensive event and error logging.
+
+= Third Party Credits =
+
+WS Form references the following third party components:
+
+* [Date Format by Jacob Wright](https://github.com/jacwright/date.format) - Used for formatting server and post dates on the public Javascript interface.
+* [CanIUse.com](https://caniuse.com/) - Used for linking to HTML elements to show compatibility.
+
+== Screenshots ==
+
+1. Installation wizard
+2. Adding a form
+3. Form builder
+4. Submissions
+
+== Installation ==
+
+For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
+
+== Changelog ==
+
+= 1.0.2 =
+* Added: Progress bar field type and variable functionality (PRO)
+* Added: reCAPTCHA Version 3 support integrated with WS Form spam system
+* Added: Additional user variables
+* Change: Performance improvements
+* Change: Improved mobile version of form builder
+* Bug Fix: Message action clear function
+* Bug Fix: WordPress editor integration
+
+= 1.0.1 =
+* Added: Gutenberg support
+* Added: Integrated knowledgebase search
+* Change: Performance improvements
+
+= 1.0.0 =
+* Initial release.

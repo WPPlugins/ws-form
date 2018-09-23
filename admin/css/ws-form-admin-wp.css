@@ -1,0 +1,132 @@
+@font-face {
+  font-family: 'WS Form';
+  src: url("../fonts/ws-form.eot");
+  src: url("../fonts/ws-form.eot?#iefix") format("embedded-opentype"), url("../fonts/ws-form.woff") format("woff"), url("../fonts/ws-form.ttf") format("truetype"), url("../fonts/ws-form.svg#ws-form") format("svg");
+  font-weight: normal;
+  font-style: normal;
+}
+
+#adminmenu #toplevel_page_ws-form div.wp-menu-image:before, .wsf-button-add-form-icon:before, #dashboard_right_now li a.wsf-dashboard-glance-count:before, #dashboard_right_now li > span.wsf-dashboard-glance-count:before {
+  content: '\e900';
+  font-family: 'WS Form';
+}
+
+.wp-core-ui .button-secondary.wsf-button-add-form {
+  margin-right: 5px;
+  margin-bottom: 4px;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+.wsf-button-add-form-icon {
+  color: #888;
+  display: inline-block;
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+  height: 18px;
+  margin: -4px 6px 0 0;
+  vertical-align: text-top;
+  width: 18px;
+}
+
+#wsf-post-add-form {
+  display: none;
+}
+
+.wsf-modal-backdrop {
+  background-color: #000000;
+  bottom: 0;
+  display: none;
+  filter: alpha(opacity=70);
+  left: 0;
+  opacity: 0.7;
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 150000;
+}
+
+.wsf-modal {
+  background-color: #FFFFFF;
+  -webkit-box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+  display: none;
+  left: 50%;
+  position: fixed;
+  top: 50%;
+  z-index: 150001;
+}
+
+.wsf-modal-title {
+  background-color: #FCFCFC;
+  border-bottom: 1px solid #DFDFDF;
+  height: 36px;
+  font-size: 18px;
+  font-weight: 600;
+  left: 0;
+  line-height: 36px;
+  padding: 0 36px 0 16px;
+  right: 0;
+  top: 0;
+}
+
+.wsf-modal-close {
+  color: #666666;
+  cursor: pointer;
+  height: 36px;
+  padding: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 0;
+  width: 36px;
+}
+
+.wsf-modal-close:before {
+  content: '\f158';
+  font: normal 20px/36px 'dashicons';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 36px;
+  speak: none;
+  vertical-align: top;
+  width: 36px;
+}
+
+.wsf-modal-content {
+  padding: 0 16px 50px;
+}
+
+.wsf-modal-content form {
+  padding: 8px 0 12px;
+}
+
+.wsf-modal-buttons {
+  padding: 8px 16px;
+  background: #FCFCFC;
+  border-top: 1px solid #DFDFDF;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+#wsf-modal-buttons-cancel {
+  float: left;
+  line-height: 25px;
+}
+
+#wsf-modal-buttons-cancel a {
+  color: #A00;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#wsf-modal-buttons-cancel a:hover {
+  color: #DC3232;
+}
+
+#wsf-modal-buttons-add-form {
+  float: right;
+  line-height: 23px;
+}
