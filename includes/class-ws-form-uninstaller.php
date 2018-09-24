@@ -4,9 +4,7 @@
 	class WS_Form_Uninstaller {
 
 		public static function uninstall() {
-
-			if(!defined('WP_UNINSTALL_PLUGIN')) { die; }
-
+			
 			$uninstall_options = WS_Form_Common::option_get('uninstall_options', false);
 			$uninstall_database = WS_Form_Common::option_get('uninstall_database', false);
 
@@ -16,7 +14,7 @@
 				delete_option(WS_FORM_IDENTIFIER);
 				delete_site_option(WS_FORM_IDENTIFIER);
 			}
-			 
+
 			// Delete database tables
 			if($uninstall_database) {
 
@@ -32,7 +30,8 @@
 				// Run through each table and delete
 				foreach($tables as $table_name) {
 
-					$wpdb->query("DROP TABLE IF EXISTS $table_prefix$table_name");
+					$sql = sprintf("DROP TABLE IF EXISTS %s%s;", $table_prefix, $table_name);
+					$wpdb->query($sql);
 				}
 			}
 		}

@@ -1585,7 +1585,7 @@
 
 									'label'			=>	__('Skin CSS', 'ws-form'),
 									'type'			=>	'checkbox',
-									'help'			=>	__('Should the WS Form skin CSS be rendered? <a href="/wp-admin/customize.php?return=%2Fwp-admin%2Fadmin.php%3Fpage%3Dws-form-settings%26tab%3Dappearance">Click here</a> to customize the WS Form skin.', 'ws-form'),
+									'help'			=>	sprintf(__('Should the WS Form skin CSS be rendered? <a href="%s">Click here</a> to customize the WS Form skin.', 'ws-form'), admin_url('customize.php?return=%2Fwp-admin%2Fadmin.php%3Fpage%3Dws-form-settings%26tab%3Dappearance')),
 									'default'		=>	true,
 									'public'		=>	true,
 									'condition'	=>	array('framework' => 'ws-form')
@@ -1674,12 +1674,7 @@
 									'label'		=>	__('Field IDs', 'ws-form'),
 									'type'		=>	'checkbox',
 									'help'		=>	__('Show #field(nnn) titles when you hover over a field?', 'ws-form'),
-									'default'	=>	false,
-									'mode'		=>	array(
-
-										'basic'			=>	false,
-										'advanced'	=>	true
-									)
+									'default'	=>	true
 								)
 							)
 						),

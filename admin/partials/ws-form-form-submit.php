@@ -16,7 +16,7 @@
 		// User capability check
 		if(WS_Form_Common::can_user('edit_form')) {
 ?>
-<a class="wsf-button wsf-button-small wsf-button-information" href="/wp-admin/admin.php?page=ws-form-edit&id=<?php echo $form_id; ?>"><?php WS_Form_Common::render_icon_16_svg('edit'); ?> <?php _e('Edit', 'ws-form'); ?></a>
+<a class="wsf-button wsf-button-small wsf-button-information" href="<?php echo admin_url('admin.php?page=ws-form-edit&id=' . $form_id); ?>"><?php WS_Form_Common::render_icon_16_svg('edit'); ?> <?php _e('Edit', 'ws-form'); ?></a>
 <?php
 		}
 ?>

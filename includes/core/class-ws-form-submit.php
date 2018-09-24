@@ -864,13 +864,6 @@
 			// Form fields
 			foreach($submit_fields as $submit_field) { $csv_header[] = $submit_field['label']; }
 
-			// Tracking
-			$tracking = WS_Form_Config::get_tracking(false);
-			foreach($tracking as $key => $tracking_config) {
-
-				$csv_header[] = $tracking_config['label'];
-			}
-
 			// Output header row
 			fwrite($file, '"ID",');	// To overcome issue with Excel thinking 'ID,' is an SYLK file
 			fputcsv($file, $csv_header);
@@ -970,16 +963,6 @@
 
 					// Fix stray arrays
 					if(is_array($value)) { $value = ''; }
-
-					// Add column
-					$row_array[] = $value;
-				}
-
-				// Tracking
-				foreach($tracking as $key => $tracking_config) {
-
-					// Get tracking value
-					$value = isset($submit[$key]) ? $submit[$key] : '';
 
 					// Add column
 					$row_array[] = $value;

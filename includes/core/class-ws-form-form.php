@@ -80,8 +80,8 @@
 			$form = json_decode(json_encode($form_array), true);	
 
 			// Ensure form attributes are reset
-			$form->status = 'draft';
-			$form->count_submit = 0;
+			$form['status'] = 'draft';
+			$form['count_submit'] = 0;
 
 			// Create form
 			self::db_update_from_object($form, true, true);

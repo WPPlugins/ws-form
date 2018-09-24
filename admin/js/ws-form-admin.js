@@ -4038,7 +4038,7 @@
 			tinyMCE.execCommand("mceRemoveEditor", false, tinymce_id);
 			tinyMCE.execCommand('mceRemoveControl', false, tinymce_id);
 
-			// Only retain Wordpress add media button
+			// Only retain WordPress add media button
 			var button_add_media = $('#wp-wsf-text-editor-media-buttons button').detach();
 			$('#wp-wsf-text-editor-media-buttons').empty().append(button_add_media);
 
@@ -9840,7 +9840,7 @@
 
 					var user_label = submit['user']['display_name'];
 
-					return_html += '<a href="/wp-admin/user-edit.php?user_id=' + user_id + '">' + user_label + '</a>';
+					return_html += '<a href="user-edit.php?user_id=' + user_id + '">' + user_label + '</a>';
 				}
 
 				break;

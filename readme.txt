@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -14,7 +14,7 @@ WS Form is the ultimate WordPress form builder. Build forms in a single click or
 
 = WS Form is the Ultimate WordPress Form Builder =
 
-WS Form lets you build every type of form from simple contact us and newsletter sign up forms to complex multi-page application forms.
+WS Form lets you build every type of form from simple contact us and newsletter sign up forms to complex multi-page application forms. This free version stores all submissions in WordPress. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to unlock all of the  features.
 
 https://vimeo.com/286301718
 
@@ -30,7 +30,6 @@ Add forms to your pages or posts using the simple 'Add Form' button in the WordP
 * [Layout Editor](https://wsform.com/knowledgebase/form-building-basics/?utm_source=wp_plugins&utm_medium=readme)
 * [Style Editor](https://wsform.com/knowledgebase/style-editor/?utm_source=wp_plugins&utm_medium=readme)
 * [Multiple Tab Forms](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
-* [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
 * [Variables](https://wsform.com/knowledgebase/variables/?utm_source=wp_plugins&utm_medium=readme)
 * [GDPR Ready](https://wsform.com/knowledgebase/what-is-gdpr/?utm_source=wp_plugins&utm_medium=readme)
 * Mobile Friendly
@@ -41,14 +40,16 @@ Add forms to your pages or posts using the simple 'Add Form' button in the WordP
 
 = Upgrade to PRO =
 
-This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features including:
+This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features:
 
+* [Send Emails](https://wsform.com/knowledgebase/send-an-email/?utm_source=wp_plugins&utm_medium=readme)
 * [All Field Types](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme)
 * [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
 * [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
-* [Expand With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme)
+* [Expand And Integrate With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme) (MailChimp, Constant Contact, HubSpot and more!)
 * [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
 * [Save Progress](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
+* [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
 
 To upgrade to WS Form PRO, [click here](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme).
 
@@ -104,6 +105,11 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.0.3 =
+* Added: New preview options in settings
+* Bug Fix: Improved Gutenberg support
+* Bug Fix: Support for sub-domain websites
 
 = 1.0.2 =
 * Added: Progress bar field type and variable functionality (PRO)

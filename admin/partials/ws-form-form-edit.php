@@ -25,7 +25,7 @@
 	// Submissions
 	if(WS_Form_Common::can_user('read_submission')) {
 ?>
-<a class="wsf-button wsf-button-small" href="/wp-admin/admin.php?page=ws-form-submit&id=<?php echo $form_id; ?>"><?php WS_Form_Common::render_icon_16_svg('table'); ?> <?php _e('Submissions', 'ws-form'); ?></a>
+<a class="wsf-button wsf-button-small" href="<?php echo admin_url('admin.php?page=ws-form-submit&id=' . $form_id); ?>"><?php WS_Form_Common::render_icon_16_svg('table'); ?> <?php _e('Submissions', 'ws-form'); ?></a>
 <?php
 	}
 

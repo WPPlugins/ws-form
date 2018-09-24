@@ -642,7 +642,6 @@
 		// Get current framework for tabs
 		var framework_type = this.is_admin ? ws_form_settings.framework_admin : $.WS_Form.settings_plugin.framework;
 		var framework = $.WS_Form.frameworks.types[framework_type];
-		var framework_sections = framework['sections'][this.is_admin ? 'admin' : 'public'];
 		var framework_fields = framework['fields'][this.is_admin ? 'admin' : 'public'];
 
 		var section_id = section.id;
@@ -662,7 +661,7 @@
 		if(label_render) {
 
 			var label_mask_section = !this.is_admin ? this.get_object_meta_value(this.form, 'label_mask_section', '') : '';
-			var mask = (label_mask_section != '') ? label_mask_section : ((typeof framework_sections['mask_label'] !== 'undefined') ? framework_sections['mask_label'] : '');
+			var mask = (label_mask_section != '') ? label_mask_section : ((typeof framework_fields['mask_wrapper_label'] !== 'undefined') ? framework_fields['mask_wrapper_label'] : '');
 			var mask_values = {'label': section_label};
 			var label_html_parsed = this.mask_parse(mask, mask_values);
 

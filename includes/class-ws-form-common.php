@@ -921,41 +921,6 @@
 
 					switch($parse_variable) {
 
-						case 'email_tracking' :
-
-							if(!isset($submit->meta)) { break; }
-
-							// Tracking
-							$tracking_array = WS_Form_Config::get_tracking(false);
-
-							foreach($tracking_array as $meta_key => $tracking) {
-
-								// Check meta_key is enabled
-								if(($form === false) || !WS_Form_Common::get_object_meta_value($form, $meta_key, false)) { break; }
-
-								$label = $tracking['label'];
-
-								// Add to fields_all HTML
-								switch($content_type) {
-
-									case 'text/html' :
-
-										$parsed_variable .= '<p style="font-family: sans-serif; font-size: 14px; font-weight: normal; margin: 0; margin-bottom: 10px;"><strong>' . htmlentities($label) . '</strong><br />#' . $meta_key . '</p>';
-										break;
-
-									default :
-
-										$parsed_variable .= $label . "\n" . $value . "\n\n";
-										break;
-								}
-							}
-
-							$parsed_variable = self::parse_variables_process($parsed_variable, $form, $submit, $content_type, $depth + 1);
-
-							$variables[$parse_variable] = $parsed_variable;
-
-							break;
-						
 						default :
 
 							// Assign value
@@ -1221,41 +1186,6 @@
 				$variables['email_promo'] = sprintf(__('Powered by %s.', 'ws-form'), sprintf(($content_type == 'text/html') ? '<a href="%s" style="color: #999999; font-size: 12px; text-align: center; text-decoration: none;">WS Form</a>' : 'WS Form %s', self::get_plugin_website_url('', 'email_footer')));
 			}
 
-			// Tracking
-			if(strpos($parse_string, 'tracking')) {
-
-				$tracking_array = WS_Form_Config::get_tracking(false);
-
-				foreach($tracking_array as $meta_key => $tracking) {
-
-					// Check tracking meta_key is enabled
-					if(($form === false) || !WS_Form_Common::get_object_meta_value($form, $meta_key, false)) { break; }
-
-					// Check tracking meta_key exists in parse string
-					if(strpos($parse_string, '#' . $meta_key) === false) { break; }
-
-					// Check meta exists in submit data
-					if(!isset($submit->meta)) { break; }
-					if(!isset($submit->meta[$meta_key])) {
-
-						$value = '';
-
-					} else {
-
-						// Get value
-						$meta = array(
-
-							'type'	=>	$tracking['type'],
-							'value'	=>	$submit->meta[$meta_key]
-						);
-
-						// Get parsed version
-						$value = self::parse_variables_meta_value($form, $meta, $content_type);
-					}
-
-					$variables[$meta_key] = $value;
-				}
-			}
 
 			// Parse
 			$parse_string = self::mask_parse($parse_string, $variables);

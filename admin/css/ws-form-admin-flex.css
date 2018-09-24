@@ -26,8 +26,9 @@ body.admin_page_ws-form-welcome #wpfooter p {
   color: #A7A8AA; }
 
 body.admin_page_ws-form-welcome .update-nag,
-body.admin_page_ws-form-welcome .notice {
-  display: none; }
+body.admin_page_ws-form-welcome .notice,
+body.admin_page_ws-form-welcome .error {
+  display: none !important; }
 
 .wsf-welcome-slide {
   display: none;
@@ -2156,7 +2157,7 @@ textarea.wsf-field {
     padding: 0; }
 
 textarea#wsf_contact_inquiry {
-  height: 200px; }
+  height: 75px; }
 
 input[type=number].wsf-field::-webkit-inner-spin-button, input[type=number].wsf-field::-webkit-outer-spin-button {
   height: auto; }
