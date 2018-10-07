@@ -792,7 +792,13 @@
 
 					// Check if set-up needs to be run
 					$setup = WS_Form_Common::option_get('setup');
-					if(empty($setup)) { wp_redirect(WS_Form_Common::get_admin_url('ws-form-welcome')); }
+					if(
+						empty($setup) &&
+						(WS_Form_Common::get_query_var('skip_welcome') == '')
+					) {
+
+						wp_redirect(WS_Form_Common::get_admin_url('ws-form-welcome'));
+					}
 				}
 			}
 

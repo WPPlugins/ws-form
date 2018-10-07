@@ -434,63 +434,6 @@
 	}
 
 
-	// Form analytics - Process - Fields
-	$.WS_Form.prototype.form_analytics_process_fields = function(type, type_function) {
-
-		var ws_this = this;
-
-		// Run through all fields and set up analytics events for this type and function
-		var analytics_config = $.WS_Form.analytics[type].functions[type_function];
-		var analytics_label = $.WS_Form.analytics[type].label;
-		var analytics_function_label = $.WS_Form.analytics[type].functions[type_function].label;
-
-		for(var field_index in this.field_data_cache) {
-
-			var field_type = this.field_data_cache[field_index].type;
-
-			if(typeof $.WS_Form.field_type_cache[field_type].analytics === 'undefined') { continue; }
-
-			var analytics_event = $.WS_Form.field_type_cache[field_type].analytics.event;
-			var field_id = this.field_data_cache[field_index].id;
-			var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id);
-
-			// Create event
-			field_obj.on(analytics_event, function() {
-
-				if($(this).attr('data-analytics-event-fired') === undefined) {
-
-					var field_wrapper_obj = $(this).closest('[data-type]');
-					var field_id = field_wrapper_obj.attr('data-id');
-					var field = ws_this.field_data_cache[field_id];
-					var analytics_event_category = $.WS_Form.field_type_cache[field.type].analytics.event_category;
-
-					// Parse fields
-					var analytics_event_values = {
-
-						'form_label': ws_this.js_string_encode(ws_this.form.label),
-						'event_category': analytics_event_category,
-						'object_label': ws_this.js_string_encode(field.label)
-					}
-
-					// Parse event field args
-					var analytics_event_function = atob(analytics_config.analytics_event_function);
-					var analytics_event_function_parsed = ws_this.mask_parse(analytics_event_function, analytics_event_values);
-
-					// Call function
-					$.globalEval('(function($) {' + analytics_event_function_parsed + '})(jQuery);');
-
-					// Log event
-					ws_this.log('log_analytics_event_field_fired', analytics_label + ' (' + analytics_function_label + ') ' + analytics_event_function_parsed, 'analytics');
-
-					$(this).attr('data-analytics-event-fired', 'true');
-				}
-			});
-		}
-
-		// Log event
-		ws_this.log('log_analytics_event_field', analytics_label + ' (' + analytics_function_label + ')', 'analytics');
-	}
-
 	// Adds required string (if found in framework config) to all labels
 	$.WS_Form.prototype.form_required = function() {
 
@@ -570,7 +513,6 @@
 			}
 		});
 	}
-
 	// Form - Client side validation
 	$.WS_Form.prototype.form_validation = function() {
 
@@ -1309,7 +1251,12 @@
 			var error_validation = (typeof(response.error_validation) !== 'undefined') && response.error_validation;
 
 			// Check for errors
-			var errors = (typeof(response.data.errors) !== 'undefined') && response.data.errors.length;
+			var errors = (
+
+				(typeof(response.data) !== 'undefined') &&
+				(typeof(response.data.errors) !== 'undefined') &&
+				response.data.errors.length
+			);
 
  			// Check for form reload on submit
  			if(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true)) {
@@ -1337,6 +1284,9 @@
 			// Disable post buttons
 			this.form_post_locked = true;
 
+			// Add locked class to form
+			this.form_obj.addClass('wsf-form-post-lock')
+
 		}
 	}
 
@@ -1351,6 +1301,9 @@
 			setTimeout(function() {
 
 				ws_this.form_post_locked = false;
+
+				// Add locked class to form
+				ws_this.form_obj.removeClass('wsf-form-post-lock')
 
 
 				// Trigger rendered event
@@ -1505,7 +1458,6 @@
 				this.action_message(message, type, method, duration, form_hide, clear, scroll_top, form_show, message_hide);
 
 				break;
-
 			// Unknown
 			default :
 
@@ -1533,7 +1485,6 @@
 		return this.framework[object]['public'][meta_key];
 	}
 
-
 	// JS Action - Message
 	$.WS_Form.prototype.action_message = function(message, type, method, duration, form_hide, clear, scroll_top, form_show, message_hide) {
 
@@ -1542,7 +1493,7 @@
 		if(typeof(duration) === 'undefined') { var duration = 0; }
 		if(typeof(form_hide) === 'undefined') { var form_hide = false; }
 		if(typeof(clear) === 'undefined') { var clear = true; }
-		if(typeof(scroll_top) === 'undefined') { var scroll_top = true; }
+		if(typeof(scroll_top) === 'undefined') { var scroll_top = false; }
 		if(typeof(form_show) === 'undefined') { var form_show = false; }
 		if(typeof(message_hide) === 'undefined') { var message_hide = false; }
 
@@ -1613,7 +1564,6 @@
 
 		}, parseInt(duration));
 	}
-
 	// Text input and textarea character and word count
 	$.WS_Form.prototype.form_character_word_count = function(obj) {
 

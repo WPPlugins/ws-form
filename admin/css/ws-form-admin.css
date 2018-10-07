@@ -42,8 +42,6 @@ body.admin_page_ws-form-welcome .error {
   height: 100%;
   vertical-align: middle;
   width: 100%; }
-  #wsf-welcome .wsf-welcome-slide[data-id="1"] {
-    display: block; }
 
 .wsf-welcome-copy {
   margin-bottom: 24px; }

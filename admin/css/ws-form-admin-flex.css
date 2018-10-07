@@ -43,8 +43,6 @@ body.admin_page_ws-form-welcome .error {
   line-height: normal;
   padding: 48px 0 24px;
   text-align: center; }
-  #wsf-welcome .wsf-welcome-slide[data-id="1"] {
-    display: block; }
 
 .wsf-welcome-copy {
   margin-bottom: 24px; }

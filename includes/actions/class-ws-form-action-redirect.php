@@ -22,7 +22,7 @@
 			$this->label = __('Redirect', 'ws-form');
 
 			// Set label for actions pull down
-			$this->label_action = __('Redirect to a Page', 'ws-form');
+			$this->label_action = __('Redirect', 'ws-form');
 
 			// Events
 			$this->events = array('submit');

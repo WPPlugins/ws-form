@@ -11,7 +11,15 @@
 		// API - GET
 		public function api_get() {
 			
-			// Send JSON response
-			parent::api_json_response(WS_Form_Config::get_config());
+			// Run actions
+			try {
+
+				// Send JSON response
+				parent::api_json_response(WS_Form_Config::get_config());
+
+			} catch(Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 		}
 	}

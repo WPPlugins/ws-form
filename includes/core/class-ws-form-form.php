@@ -751,28 +751,55 @@
 						if(isset($condition->object) && isset($this->new_lookup[$condition->object]) && isset($this->new_lookup[$condition->object][$condition->object_id])) {
 							$condition->object_id = $this->new_lookup[$condition->object][$condition->object_id];
 						}
+
+						// String replace
+						foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+
+							if(isset($condition->value)) {
+
+								$condition->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $condition->value);
+							}
+						}
 					}
 				}
 
 				// Process THEN actions
 				$then = $conditional_json_decode->then;
 
-				// Run through each group in $if
+				// Run through each group in $then
 				foreach($then as $key_then => $then_single) {
 
 					if(isset($then_single->object) && isset($this->new_lookup[$then_single->object]) && isset($this->new_lookup[$then_single->object][$then_single->object_id])) {
 						$then_single->object_id = $this->new_lookup[$then_single->object][$then_single->object_id];
+					}
+
+					// String replace
+					foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+
+						if(isset($then_single->value)) {
+
+							$then_single->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $then_single->value);
+						}
 					}
 				}
 
 				// Process ELSE actions
 				$else = $conditional_json_decode->else;
 
-				// Run through each group in $if
+				// Run through each group in $else
 				foreach($else as $key_else => $else_single) {
 
 					if(isset($else_single->object) && isset($this->new_lookup[$else_single->object]) && isset($this->new_lookup[$else_single->object][$else_single->object_id])) {
 						$else_single->object_id = $this->new_lookup[$else_single->object][$else_single->object_id];
+					}
+
+					// String replace
+					foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+
+						if(isset($else_single->value)) {
+
+							$else_single->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $else_single->value);
+						}
 					}
 				}
 

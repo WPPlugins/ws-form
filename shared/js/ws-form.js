@@ -196,7 +196,7 @@
 
 					if(typeof(success_callback) === 'function') { success_callback(); }
 
-				}, function() {}, bypass_loader);
+				}, false, bypass_loader);
 
 			} else {
 
@@ -1433,12 +1433,12 @@
 
 			if(value !== false) { language_string = language_string.replace_all('%s', value); }
 
-			return_string =html_encode ? this.html_encode(language_string) : language_string;
+			return_string = html_encode ? this.html_encode(language_string) : language_string;
 		}
 
 		if(return_string == '') {
 
-			return_string = '[LANGUAGE NOT FOUND: ' + id + ']';
+			return_string = (value == '') ? '[LANGUAGE NOT FOUND: ' + id + ']' : value;
 
 			if($.WS_Form.settings_form !== null) {
 
@@ -2388,7 +2388,11 @@
 
 			// list
 			if(typeof mask_values_group !== 'undefined') {
-				if(typeof mask_values_group['group_id'] !== 'undefined') { extra_values['list'] = mask_values_group['group_id']; }
+				if(
+					(typeof mask_values_group['group_id'] !== 'undefined') &&
+					data_row_count > 0
+
+				) { extra_values['list'] = mask_values_group['group_id']; }
 			}
 
 			// aria_labelledby (Used if aria_label is blank)

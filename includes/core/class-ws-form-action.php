@@ -357,7 +357,7 @@
 		// Register action
 		public function register($object) {
 
-			// Initialize Wordpress
+			// Initialize WordPress
 			if(count(self::$actions) == 0) { self::wp_init(); }
 
 			// Check if pro required for action
@@ -673,7 +673,7 @@
 
 		public function wp_init() {
 
-			// Register parent Wordpress actions
+			// Register parent WordPress actions
 			add_action('wsf_actions_post', array($this, 'actions_post'), 10, 4);
 			add_action('wsf_action_post', array($this, 'action_post'), 10, 5);
 			add_action('wsf_action_repost', array($this, 'action_repost'), 10, 4);
@@ -720,7 +720,7 @@
 			$url = $endpoint . $path . $query_string;
 
 			// Call using Wordpress wp_remote_get
-			$response = wp_remote_get($url, $args);
+			$response = wp_remote_request($url, $args);
 
 			// Check for error
 			if($api_response_error = is_wp_error($response)) {
@@ -842,6 +842,8 @@
 			// Update form
 			$ws_form_form->db_update_from_object($form, true, false);
 
+			$form_field_id_lookup = array();
+
 			$sort_index = 0;
 
 			foreach($list_fields as $list_field) {
@@ -910,6 +912,9 @@
 				// Update
 				$ws_form_field->db_update_from_object($field, false);
 
+				// Save to lookup
+				$form_field_id_lookup[$list_field['id']] = $field['id'];
+
 				$sort_index++;
 			}
 
@@ -977,7 +982,6 @@
 			}
 
 			// Get add form fields
-			$form_field_id_lookup = array();
 			if(method_exists($action, 'get_fields')) {
 
 				$form_fields = $action->get_fields();
@@ -993,19 +997,21 @@
 					// Add field
 					$update_form_field_return = self::update_form_field($form['id'], $section_id, $form_field_type, $form_field_label, $form_field_width_factor, $form_field_meta);
 
+					// Save to lookup
 					$form_field_id_lookup[$form_field_id] = $update_form_field_return['id'];
 				}
 			}
 
+			// Get meta keys
+			$meta_keys = WS_Form_Config::get_meta_keys();
+
 			// Get add form actions
+			$meta_action = $meta_keys['action']['default'];
+
 			if(method_exists($action, 'get_actions')) {
 
 				$form_actions = $action->get_actions();
 				$form_action_index = 1;
-
-				// Build form meta to update
-				$meta_keys = WS_Form_Config::get_meta_keys();
-				$meta_value = $meta_keys['action']['default'];
 
 				foreach($form_actions as $form_action_id => $form_action_config) {
 
@@ -1034,15 +1040,25 @@
 
 							default :
 
+								// Direct replacements
 								if(isset($form_field_id_lookup[$form_action_meta_value])) {
 
 									$form_action_meta[$form_action_meta_key] = $form_field_id_lookup[$form_action_meta_value];
+								}
+
+								// #action_field_id replacements e.g. for #field(#action_field_id)
+								foreach($form_field_id_lookup as $meta_key => $meta_value) {
+
+									if(strpos($form_action_meta_value, '#' . $meta_key) !== false) {
+
+										$form_action_meta[$form_action_meta_key] = str_replace('#' . $meta_key, $form_field_id_lookup[$meta_key], $form_action_meta_value);
+									}
 								}
 						}
 					}
 
 					// Add action
-					$meta_value['groups'][0]['rows'][] = self::update_form_action($form_action_index++, $form_action_id, $form_action_meta);
+					$meta_action['groups'][0]['rows'][] = self::update_form_action($form_action_index++, $form_action_id, $form_action_meta);
 				}
 			}
 
@@ -1050,8 +1066,7 @@
 			$meta = array(
 
 				// Actions
-				'action' => $meta_value,
-
+				'action' => $meta_action,
 				// Auto populate
 				'form_populate_action_id' => $action_id,
 				'form_populate_list_id' => $list_id,
@@ -1188,10 +1203,85 @@
 			return $action_row;
 		}
 
-		public static function get_svg($action_id, $list_id, $label, $field_count, $record_count) {
+		public static function update_form_conditional($row_id, $conditional, $form_field_id_lookup = array()) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+
+			// Pre-process conditional
+			foreach($conditional['conditional'] as $key => $parts) {
+
+				// If
+				foreach($parts as $index => $part) {
+
+					if(isset($part['conditions'])) {
+
+						foreach($part['conditions'] as $condition_index => $condition) {
+
+							// Object ID lookup
+							if(isset($condition['object_id'])) {
+
+								if(isset($form_field_id_lookup[$condition['object_id']])) {
+
+									$conditional['conditional'][$key][$index]['conditions'][$condition_index]['object_id'] = $form_field_id_lookup[$condition['object_id']];
+								}
+							}
+
+							// Value lookup
+							if(isset($condition['value'])) {
+
+								if(isset($form_field_id_lookup[$condition['value']])) {
+
+									$conditional['conditional'][$key][$index]['conditions'][$condition_index]['value'] = $form_field_id_lookup[$condition['value']];
+								}
+							}
+						}
+
+					} else {
+
+						// Object ID lookup
+						if(isset($part['object_id'])) {
+
+							if(isset($form_field_id_lookup[$part['object_id']])) {
+
+								$conditional['conditional'][$key][$index]['object_id'] = $form_field_id_lookup[$part['object_id']];
+							}
+						}
+
+						// Value lookup
+						if(isset($part['value'])) {
+
+							if(isset($form_field_id_lookup[$part['value']])) {
+
+								$conditional['conditional'][$key][$index]['value'] = $form_field_id_lookup[$part['value']];
+							}
+						}
+					}
+				}
+			}
+
+			// Build conditional row
+			$conditional_row = array(
+
+				'id'		=> $row_id,
+				'disabled'	=> '',
+				'data'		=> array(
+
+					$conditional['label'],
+					json_encode($conditional['conditional'])
+				)
+			);
+
+			return $conditional_row;
+		}
+
+		public static function get_svg($action_id, $list_id, $label, $field_count, $record_count, $field_label = false, $record_label = false) {
+
+			if($field_label === false) { $field_label = __('Fields', 'ws-form'); }
+			if($record_label === false) { $record_label = __('Records', 'ws-form'); }
 
 			$svg = '<svg class="wsf-responsive" viewBox="0 0 140 180">';
-			$svg .= '<text font-family="-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif" font-size="12" font-weight="normal" fill="#000000"><tspan x="5" y="16">' . htmlentities($label) . '</tspan></text>';
+			$svg .= sprintf('<text font-family="-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif" font-size="12" font-weight="normal" fill="#000000"><tspan x="5" y="16">%s</tspan></text>', htmlentities($label));
 
 			$svg .= self::$actions[$action_id]->get_svg_logo_color($list_id);
 
@@ -1202,8 +1292,7 @@
 			// Field count
 			if($field_count !== false) {
 
-				$svg .= '<tspan x="5" y="' . $ypos. '" fill="#000000">Fields: </tspan>';
-				$svg .= '<tspan x="37.04" y="' . $ypos. '" font-family="-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif" font-weight="bold" fill="#3399DD">' . number_format($field_count) . '</tspan>';
+				$svg .= sprintf('<tspan x="5" y="%u" fill="#000000">%s: <tspan font-weight="bold" fill="#3399DD">%u</tspan></tspan>', $ypos, $field_label, number_format($field_count));
 			}
 
 			$ypos = $ypos + 12;
@@ -1211,8 +1300,7 @@
 			// Record count
 			if($record_count !== false) {
 
-				$svg .= '<tspan x="5" y="' . $ypos. '" fill="#000000">Records: </tspan>';
-				$svg .= '<tspan x="47.97" y="' . $ypos. '" font-family="-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif" font-weight="bold" fill="#3399DD">' . number_format($record_count) . '</tspan>';
+				$svg .= sprintf('<tspan x="5" y="%u" fill="#000000">%s: <tspan font-weight="bold" fill="#3399DD">%u</tspan></tspan>', $ypos, $record_label, number_format($record_count));
 			}
 
 			$svg .= '</text>';

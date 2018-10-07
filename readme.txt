@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -26,9 +26,9 @@ Add forms to your pages or posts using the simple 'Add Form' button in the WordP
 
 = Included Features =
 
-* [One Click Forms](https://wsform.com/knowledgebase/build-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
-* [Layout Editor](https://wsform.com/knowledgebase/form-building-basics/?utm_source=wp_plugins&utm_medium=readme)
-* [Style Editor](https://wsform.com/knowledgebase/style-editor/?utm_source=wp_plugins&utm_medium=readme)
+* [One Click Forms](https://wsform.com/knowledgebase/building-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Layout Editor](https://wsform.com/knowledgebase/building-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Style Editor](https://wsform.com/knowledgebase/customize-appearance/?utm_source=wp_plugins&utm_medium=readme)
 * [Multiple Tab Forms](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
 * [Variables](https://wsform.com/knowledgebase/variables/?utm_source=wp_plugins&utm_medium=readme)
 * [GDPR Ready](https://wsform.com/knowledgebase/what-is-gdpr/?utm_source=wp_plugins&utm_medium=readme)
@@ -42,8 +42,8 @@ Add forms to your pages or posts using the simple 'Add Form' button in the WordP
 
 This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features:
 
-* [Send Emails](https://wsform.com/knowledgebase/send-an-email/?utm_source=wp_plugins&utm_medium=readme)
-* [All Field Types](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme)
+* [Send Emails](https://wsform.com/knowledgebase/send-email/?utm_source=wp_plugins&utm_medium=readme)
+* [All Field Types](https://wsform.com/knowledgebase_category/field-types/?utm_source=wp_plugins&utm_medium=readme)
 * [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
 * [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
 * [Expand And Integrate With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme) (MailChimp, Constant Contact, HubSpot and more!)
@@ -106,6 +106,11 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 == Changelog ==
 
+= 1.0.4 =
+* Added: Conversion Tracking action for Google and Facebook (PRO)
+* Added: Run JavaScript action allows JS to be fired on form save and submit (PRO)
+* Bug Fix: Section legend custom masks
+
 = 1.0.3 =
 * Added: New preview options in settings
 * Bug Fix: Improved Gutenberg support
@@ -113,7 +118,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 = 1.0.2 =
 * Added: Progress bar field type and variable functionality (PRO)
-* Added: reCAPTCHA Version 3 support integrated with WS Form spam system
+* Added: reCAPTCHA Version 3 support integrated with WS Form spam system (PRO)
 * Added: Additional user variables
 * Change: Performance improvements
 * Change: Improved mobile version of form builder

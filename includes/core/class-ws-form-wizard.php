@@ -166,6 +166,10 @@
 
 			$action = $actions[$this->action_id];
 
+			// Labels
+			$field_label = isset($action->field_label) ? $action->field_label : false;
+			$record_label = isset($action->record_label) ? $action->record_label : false;
+
 			// Get lists
 			$lists = $action->get_lists();
 
@@ -178,7 +182,7 @@
 					'label'			=>	$list['label'],
 					'field_count'	=>	$list['field_count'],
 					'record_count'	=>	$list['record_count'],
-					'svg'			=>	WS_Form_Action::get_svg($this->action_id, $list['id'], $list['label'], $list['field_count'], $list['record_count'])
+					'svg'			=>	WS_Form_Action::get_svg($this->action_id, $list['id'], $list['label'], $list['field_count'], $list['record_count'], $field_label, $record_label)
 				);
 			}
 

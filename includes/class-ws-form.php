@@ -102,9 +102,11 @@ final class WS_Form {
 
 		// Object classes - Actions
 		require_once $plugin_path . 'includes/core/class-ws-form-action.php';
+
+		require_once $plugin_path . 'includes/actions/class-ws-form-action-akismet.php';
 		require_once $plugin_path . 'includes/actions/class-ws-form-action-database.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-redirect.php';
 		require_once $plugin_path . 'includes/actions/class-ws-form-action-message.php';
+		require_once $plugin_path . 'includes/actions/class-ws-form-action-redirect.php';
 
 		// API core
 		require_once $plugin_path . 'api/class-ws-form-api.php';

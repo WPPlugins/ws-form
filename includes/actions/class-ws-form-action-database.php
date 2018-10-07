@@ -25,7 +25,7 @@
 			$this->label = __('Database', 'ws-form');
 
 			// Set label for actions pull down
-			$this->label_action = __('Save to Submissions', 'ws-form');
+			$this->label_action = __('Save Submission', 'ws-form');
 
 			// Events
 			$this->events = array('save', 'submit');

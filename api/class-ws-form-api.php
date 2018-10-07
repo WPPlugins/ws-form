@@ -127,6 +127,8 @@
 
 			/* API - Helper */
 			$plugin_api_helper = new WS_Form_API_Helper();
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/test/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_test')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/system/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_system')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/framework_detect/', array('methods' => 'POST', 'callback' => array($plugin_api_helper, 'api_framework_detect')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/setup_push/', array('methods' => 'POST', 'callback' => array($plugin_api_helper, 'api_setup_push')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/ws_form_css/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_ws_form_css')));

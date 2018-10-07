@@ -946,6 +946,11 @@
 			var mask_values = {'text_editor': text_editor, 'html_editor': html_editor};
 			var field_preview = this.mask_parse(field_type.mask_preview, mask_values);
 
+			// Fix any open tags
+			var div = document.createElement('div');
+			div.innerHTML = field_preview;
+			field_preview = div.innerHTML;
+
 			field_html += '<div class="wsf-field-preview">' + field_preview + '</div>';
 		}
 
@@ -8614,6 +8619,26 @@
 		return (typeof $.WS_Form.settings_form.icons[id] !== 'undefined') ? $.WS_Form.settings_form.icons[id] : $.WS_Form.settings_form.icons.default;
 	}
 
+	// Test API
+	$.WS_Form.prototype.api_test = function(success_callback, error_callback) {
+
+		this.api_call('helper/test', 'GET', {}, function(response) {
+
+			if(
+				(typeof(response.error) !== 'undefined') &&
+				!response.error
+			) {
+
+				success_callback();
+
+			} else {
+
+				error_callback();
+			}
+
+		}, error_callback);
+	}
+
 	// Detect framework
 	$.WS_Form.prototype.framework_detect = function(success_callback, error_callback) {
 
@@ -9882,9 +9907,9 @@
 			'ajax_path':				ajax_path,
 			'method':					method,
 			'params':					params,
-			'success_callback':		success_callback,
+			'success_callback':			success_callback,
 			'error_callback':			error_callback,
-			'checksum_request':		checksum_request,
+			'checksum_request':			checksum_request,
 			'bypass_loader':			bypass_loader,
 			'bypass_form_processing':	bypass_form_processing
 		});
@@ -9911,6 +9936,8 @@
 		// Defaults
 		if(typeof method === 'undefined') { var method = 'POST'; }
 		if(typeof params === 'undefined') { var data = {}; }
+		if(typeof success_callback === 'undefined') { var success_callback = false; }
+		if(typeof error_callback === 'undefined') { var error_callback = false; }
 		if(typeof checksum_request === 'undefined') { var checksum_request = false; }
 		if(typeof bypass_loader === 'undefined') { var bypass_loader = false; }
 		if(typeof bypass_form_processing === 'undefined') { var bypass_form_processing = false; }
@@ -10006,7 +10033,7 @@
 
 					$.WS_Form.this.loader_off();
 
-					if(typeof error_callback === 'function') {
+					if(typeof(error_callback) === 'function') {
 
 						error_callback(data);
 
@@ -10027,7 +10054,7 @@
 
 					$.WS_Form.this.loader_off();
 
-					if(typeof error_callback === 'function') {
+					if(typeof(error_callback) === 'function') {
 
 						error_callback(data);
 
@@ -10048,7 +10075,7 @@
 
 					$.WS_Form.this.loader_off();
 
-					if(typeof error_callback === 'function') {
+					if(typeof(error_callback) === 'function') {
 
 						error_callback(data);
 
@@ -10069,7 +10096,7 @@
 
 					$.WS_Form.this.loader_off();
 
-					if(typeof error_callback === 'function') {
+					if(typeof(error_callback) === 'function') {
 
 						error_callback(data);
 
@@ -10114,7 +10141,7 @@
 		// Check for variable
 		if(typeof variable == 'undefined') { var variable = ''; }
 
-		var message = this.language(language_id).replace(/%s/g, variable);
+		var message = this.language(language_id, variable).replace(/%s/g, variable);
 
 		this.message(message, true, 'notice-error');
 	}

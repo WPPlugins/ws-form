@@ -20,20 +20,20 @@
 			$this->ws_form_form->db_read(false);
 
 			// Actions
-			add_action('pre_get_posts', array($this, 'pre_get_posts'));
+			add_action('pre_get_posts', array($this, 'pre_get_posts'), 1000);
 
 			// Page title
-			add_filter('the_title', array($this, 'the_title'));
+			add_filter('the_title', array($this, 'the_title'), 1000);
 
 			// Content
 			remove_filter('the_content', 'wpautop');
-			add_filter('the_content', array($this, 'the_content'), 1);
+			add_filter('the_content', array($this, 'the_content'), 1000);
 
 			remove_filter('the_excerpt', 'wpautop');
-			add_filter('get_the_excerpt', array($this, 'the_content'));
+			add_filter('get_the_excerpt', array($this, 'the_content'), 1000);
 
-			add_filter('template_include', array($this, 'template_include'));
-			add_filter('post_thumbnail_html', array($this, 'post_thumbnail_html'));
+			add_filter('template_include', array($this, 'template_include'), 1000);
+			add_filter('post_thumbnail_html', array($this, 'post_thumbnail_html'), 1000);
 		}
 
 		public function pre_get_posts($query) {

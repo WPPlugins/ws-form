@@ -30,7 +30,7 @@
 			$this->label = __('Message', 'ws-form');
 
 			// Set label for actions pull down
-			$this->label_action = __('Show a Message', 'ws-form');
+			$this->label_action = __('Show Message', 'ws-form');
 
 			// Events
 			$this->events = array('submit');
@@ -51,7 +51,7 @@
 			if(!empty($this->message)) {
 
 				// Show the message
-				parent::success(__('Message added to queue: ', 'ws-form') . $this->message, array(
+				parent::success(sprintf(__('Message added to queue: %s', 'ws-form'), $this->message), array(
 
 					array(
 
@@ -191,7 +191,7 @@
 					'label'						=>	__('Scroll To Top', 'ws-form'),
 					'type'						=>	'checkbox',
 					'help'						=>	__('Scroll to top of page when shown?', 'ws-form'),
-					'default'					=>	'on'
+					'default'					=>	''
 				),
 
 				// Form - Hide

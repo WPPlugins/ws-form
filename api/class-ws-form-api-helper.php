@@ -492,4 +492,18 @@ body { padding: 40px; }
 			echo json_encode($variables);
 			exit;
 		}
+
+		// API - Test API is working
+		public function api_test($parameters) {
+
+			echo json_encode(array('error' => false));
+			exit;
+		}
+
+		// API - System
+		public function api_system($parameters) {
+
+			echo json_encode(WS_Form_Config::get_system());
+			exit;
+		}
 	}

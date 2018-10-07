@@ -12,7 +12,7 @@
 <div class="wsf-welcome-intro"><?php _e('The Ultimate WordPress Form Builder', 'ws-form'); ?></div>
 </div>
 
-<button class="wsf-welcome-button" data-slide-next-id="2"><?php _e('Click to Start', 'ws-form'); ?></button>
+<button class="wsf-welcome-button" data-slide-next-id="2"><?php _e('Click To Start', 'ws-form'); ?></button>
 
 </div>
 <!-- /Slide 1 - Welcome -->
@@ -25,9 +25,9 @@
 <div class="wsf-welcome-intro"><?php _e('If you\'re new to creating forms, we\'ll keep it simple.', 'ws-form'); ?></div>
 </div>
 
-<button class="wsf-welcome-button" data-slide-next-id="5" data-action="wsf-mode-set" data-value="basic"><?php _e('Keep it simple', 'ws-form') ?></button>
-<button class="wsf-welcome-button" data-slide-next-id="5" data-action="wsf-mode-set" data-value="basic"><?php _e('I\'m familiar', 'ws-form') ?></button>
-<button class="wsf-welcome-button" data-slide-next-id="4" data-action="wsf-mode-set" data-value="advanced"><?php _e('I\'m a developer', 'ws-form') ?></button>
+<button class="wsf-welcome-button" data-slide-next-id="5" data-action="wsf-mode-set" data-value="basic"><?php _e('Keep It Simple', 'ws-form') ?></button>
+<button class="wsf-welcome-button" data-slide-next-id="5" data-action="wsf-mode-set" data-value="basic"><?php _e('I\'m Familiar', 'ws-form') ?></button>
+<button class="wsf-welcome-button" data-slide-next-id="4" data-action="wsf-mode-set" data-value="advanced"><?php _e('I\'m A Developer', 'ws-form') ?></button>
 
 </div>
 <!-- /Slide 2 - Basic / Advanced -->
@@ -42,7 +42,7 @@
 
 <button class="wsf-welcome-button" data-slide-next-id="5" data-action="wsf-framework-set"><?php _e('Yes'); ?></button>
 <button class="wsf-welcome-button" data-slide-next-id="4"><?php _e('No', 'ws-form'); ?></button>
-<button class="wsf-welcome-button" data-slide-next-id="5"><?php _e('Not sure', 'ws-form'); ?></button>
+<button class="wsf-welcome-button" data-slide-next-id="5"><?php _e('Not Sure', 'ws-form'); ?></button>
 
 </div>
 <!-- /Slide 3 - Framework Detect -->
@@ -57,8 +57,8 @@
 
 <select id="framework" data-slide-next-id="5">
 <option value=""><?php _e("Select..."); ?></option>
-<option value="<?php echo WS_FORM_DEFAULT_FRAMEWORK; ?>"><?php _e('I\'m not using a framework', 'ws-form'); ?></option>
-<option value="<?php echo WS_FORM_DEFAULT_FRAMEWORK; ?>"><?php _e('I\'m not sure', 'ws-form'); ?></option>
+<option value="<?php echo WS_FORM_DEFAULT_FRAMEWORK; ?>"><?php _e('I\'m Not Using A Framework', 'ws-form'); ?></option>
+<option value="<?php echo WS_FORM_DEFAULT_FRAMEWORK; ?>"><?php _e('I\'m Not Sure', 'ws-form'); ?></option>
 <?php
 
 	$frameworks = WS_Form_Config::get_frameworks(false);
@@ -99,6 +99,21 @@
 </div>
 <!-- /Slide 5 - Setup Complete -->
 
+<!-- Slide 6 - API Error -->
+<div class="wsf-welcome-slide" data-id="6">
+
+<div class="wsf-welcome-copy">
+<div class="wsf-welcome-title"><?php _e("Whoops! WordPress is not configured properly.", 'ws-form') ?></div>
+<div class="wsf-welcome-intro"><?php _e("Please check your permalink settings. For more information, click the 'Help' button below.", 'ws-form'); ?></div>
+</div>
+
+<button class="wsf-welcome-button" data-action="wsf-try-again"><?php _e('Try Again', 'ws-form'); ?></button>
+<a href="<?php echo get_admin_url(null, 'options-permalink.php'); ?>" class="wsf-welcome-button"><?php _e('Permalinks Settings', 'ws-form'); ?></a>
+<a href="https://wsform.com/knowledgebase/installation-troubleshooting/" target="_blank" class="wsf-welcome-button"><?php _e('Help', 'ws-form'); ?></a>
+
+</div>
+<!-- /Slide 6 - API Error -->
+
 </div>
 <!-- /Welcome Banner -->
 
@@ -121,7 +136,7 @@
 		var wsf_welcome_banner = $('#wsf-welcome');
 
 		// Slide buttons
-		$('.wsf-welcome-button', wsf_welcome_banner).click(function() {
+		$('button.wsf-welcome-button', wsf_welcome_banner).click(function() {
 
 			user_action($(this), $(this).attr('data-value'));
 		});
@@ -159,6 +174,12 @@
 				case 'wsf-form-add' :
 
 					location.href='<?php echo WS_Form_Common::get_admin_url('ws-form-add'); ?>';
+					break;
+
+				// Try again
+				case 'wsf-try-again' :
+
+					location.href='<?php echo WS_Form_Common::get_admin_url('ws-form-welcome'); ?>';
 					break;
 			}
 
@@ -215,6 +236,27 @@
 
 		// On load
 		$(function() {
+
+			// Detect framework
+			wsf_obj.api_test(function() {
+
+				// API test successful
+				var slide_next = $('.wsf-welcome-slide[data-id="1"]');
+				slide_next.fadeIn(200);
+
+			}, function() {
+
+				// API test failed, show error page
+				$('.wsf-welcome-slide[data-id="1"]').fadeOut(200, function() {
+
+					// Hide all other slides just in case
+					$('.wsf-welcome-slide').hide();
+
+					// Show error slide
+					var slide_next = $('.wsf-welcome-slide[data-id="6"]');
+					slide_next.fadeIn(200);
+				});
+			});
 
 			// Detect framework
 			wsf_obj.framework_detect(function(framework) {

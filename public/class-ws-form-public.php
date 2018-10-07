@@ -261,7 +261,11 @@
 				'max_upload_size'		=> absint(WS_Form_Common::option_get('max_upload_size', 0)),
 
 				// Field prefix
-				'field_prefix'			=> WS_FORM_FIELD_PREFIX
+				'field_prefix'			=> WS_FORM_FIELD_PREFIX,
+
+				// Date / time format
+				'date_format'			=> get_option('date_format'),
+				'time_format'			=> get_option('time_format'),
 			);
 
 			// Pass through post ID
@@ -313,18 +317,17 @@
 			// Is user logged in?
 			if($current_user->ID === 0) { return false; }
 
-			// Get user email address
-			$user_email = $current_user->user_email;
-
 			// Set list ID
 			$action->list_id = $form_populate_list_id;
 
 			// Try to get user data
 			try {
 
-				$get_array = $action->get($user_email);
+				$get_array = $action->get($form_object, $current_user);
 
 			} catch(Exception $e) { return false; }
+
+			if($get_array === false) { return false; }
 
 			$return_array = array();
 
@@ -346,9 +349,16 @@
 
 				foreach($get_array['fields'] as $id => $value) {
 
-					if(isset($field_mapping_lookup[$id])) {
+					if(is_numeric($id)) {
 
-						$return_array[WS_FORM_FIELD_PREFIX . $field_mapping_lookup[$id]] = $value;
+						$return_array[WS_FORM_FIELD_PREFIX . $id] = $value;
+
+					} else {
+
+						if(isset($field_mapping_lookup[$id])) {
+
+							$return_array[WS_FORM_FIELD_PREFIX . $field_mapping_lookup[$id]] = $value;
+						}
 					}
 				}
 			}

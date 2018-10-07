@@ -1600,7 +1600,6 @@
 									'public'		=>	true,
 									'condition'	=>	array('framework' => 'ws-form')
 								),
-
 								'comments_html'	=>	array(
 
 									'label'		=>	__('HTML Comments', 'ws-form'),
@@ -5676,12 +5675,11 @@
 					'variables'	=> array(
 
 						'server_time' => array('label' => __('Current Time', 'ws-form'), 'value' => date(get_option('time_format'), current_time('timestamp'))),
-						// http://blog.stevenlevithan.com/archives/date-time-format
 						'server_date_custom' => array(
 
 							'label' => __('Custom Date', 'ws-form'),
 
-							'value' => date('c', current_time('timestamp')),
+							'value' => current_time('mysql'),
 
 							'attributes' => array(
 
