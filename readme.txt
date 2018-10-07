@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -105,6 +105,13 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.0.5 =
+* Added: More variables that reference customize appearance values
+* Added: Improved Welcome screen error detection to ensure WordPress is installed correctly
+* Added: Run hook function now supports firing a message or redirect on complete (PRO)
+* Added: Support for new Slack add-on (PRO)
+* Bug Fix: Error handling bug fix on public script
 
 = 1.0.4 =
 * Added: Conversion Tracking action for Google and Facebook (PRO)

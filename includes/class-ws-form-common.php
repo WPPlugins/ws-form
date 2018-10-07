@@ -1175,9 +1175,18 @@
 			// Submit
 			if(strpos($parse_string, 'submit')) {
 
-				$variables['submit_id'] = $submit->id;
+				$variables['submit_id'] = $submit_meta['id'];
 				$variables['submit_user_id'] = $submit_meta['user_id'];
 				$variables['submit_hash'] = $submit_meta['hash'];
+
+				if($form_meta['id'] && $submit_meta['id']) {
+
+					$variables['submit_admin_url'] = get_admin_url(null, 'admin.php?page=ws-form-submit&id=' . $form_meta['id'] . '#' . $submit_meta['id']);
+
+				} else {
+
+					$variables['submit_admin_url'] = get_admin_url(null, 'admin.php?page=ws-form');
+				}
 			}
 
 			// WS Form
@@ -1366,8 +1375,6 @@
 		// Parse form data for use with parse_variables
 		public static function parse_variables_form_meta($form) {
 
-			if($form === false) { return array(); }
-
 			$form_meta = array(
 
 				'id'					=>	isset($form->id) ? $form->id : '',
@@ -1381,10 +1388,9 @@
 		// Parse submit data for use with parse_variables
 		public static function parse_variables_submit_meta($submit) {
 
-			if($submit === false) { return array(); }
-
 			$submit_meta = array(
 
+				'id'		=>	isset($submit->id) ? $submit->id : '',
 				'hash'		=>	isset($submit->hash) ? $submit->hash : '',
 				'user_id'	=>	isset($submit->user_id) ? $submit->user_id : '',
 			);
