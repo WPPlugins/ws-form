@@ -115,6 +115,8 @@
 		// Required
 		this.form_required();
 
+		// Input masks
+		this.form_input_mask();
 
 		// Text input and textarea character and word count
 		this.form_character_word_count();

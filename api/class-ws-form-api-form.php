@@ -14,7 +14,7 @@
 		public function api_get_full($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -56,7 +56,7 @@
 		public function api_get_checksum($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -76,7 +76,7 @@
 		public function api_post($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('create_form')) { return false; }
+			if(!WS_Form_Common::can_user('create_form')) { parent::api_access_denied(); }
 
 			$api_json_response = [];
 
@@ -102,7 +102,7 @@
 		public function api_post_upload_json($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('import_form')) { return false; }
+			if(!WS_Form_Common::can_user('import_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -185,7 +185,7 @@
 		public function api_post_download_json($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('export_form')) { return false; }
+			if(!WS_Form_Common::can_user('export_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -226,7 +226,7 @@
 		public function api_put($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -258,7 +258,7 @@
 		public function api_put_full($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -290,7 +290,7 @@
 		public function api_put_publish($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('publish_form')) { return false; }
+			if(!WS_Form_Common::can_user('publish_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
@@ -306,7 +306,7 @@
 		public function api_delete($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('delete_form')) { return false; }
+			if(!WS_Form_Common::can_user('delete_form')) { parent::api_access_denied(); }
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);

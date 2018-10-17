@@ -8,8 +8,8 @@
  * @wordpress-plugin
  * Plugin Name:       WS Form
  * Plugin URI:        https://wsform.com/
- * Description:       The Ultimate WordPress Form Builder.
- * Version:           1.0.5
+ * Description:       Build Faster, Effective, User Friendly WordPress Forms
+ * Version:           1.0.6
  * Author:            Westguard Solutions
  * Author URI:        https://wsform.com/
  * License:           GPL-2.0+
@@ -38,7 +38,7 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 	define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 	define('WS_FORM_UPLOAD_DIR', 'ws-form');
 	define('WS_FORM_IDENTIFIER', 'ws_form');
-	define('WS_FORM_VERSION', '1.0.5');
+	define('WS_FORM_VERSION', '1.0.6');
 	define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 	define('WS_FORM_SHORTCODE', 'ws_form');
 	define('WS_FORM_CAPABILITY_PREFIX', 'wsf_');
@@ -71,6 +71,7 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 
 	define('WS_FORM_PLUGIN_ROOT_FILE', __FILE__);
 	define('WS_FORM_PLUGIN_DIR_PATH', plugin_dir_path(__FILE__));
+	define('WS_FORM_PLUGIN_DIR_URL', plugin_dir_url(__FILE__));
 	define('WS_FORM_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
 	define('WS_FORM_SETTINGS_IMAGE_PREVIEW_SIZE', 'full');

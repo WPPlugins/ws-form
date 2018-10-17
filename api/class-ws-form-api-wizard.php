@@ -12,7 +12,7 @@
 		public function api_get_actions($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('create_form')) { return false; }
+			if(!WS_Form_Common::can_user('create_form')) { parent::api_access_denied(); }
 
 			$ws_form_wizard = new WS_Form_Wizard();
 
@@ -34,7 +34,7 @@
 		public function api_get_action_wizards($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('create_form')) { return false; }
+			if(!WS_Form_Common::can_user('create_form')) { parent::api_access_denied(); }
 
 			$ws_form_wizard = new WS_Form_Wizard();
 			$ws_form_wizard->action_id = self::api_get_action_id($parameters);

@@ -14,7 +14,7 @@
 		public function api_get($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
@@ -27,7 +27,7 @@
 		public function api_post($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
@@ -67,7 +67,7 @@
 		public function api_post_download_csv($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('export_form')) { return false; }
+			if(!WS_Form_Common::can_user('export_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
@@ -161,7 +161,7 @@
 		public function api_post_upload_csv($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
@@ -433,7 +433,7 @@
 		public function api_put($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
@@ -470,7 +470,7 @@
 		public function api_put_sort_index($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$api_json_response = [];
 
@@ -506,7 +506,7 @@
 		public function api_put_clone($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$api_json_response = [];
 
@@ -559,7 +559,7 @@
 		public function api_delete($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);

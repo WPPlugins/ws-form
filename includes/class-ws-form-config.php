@@ -36,6 +36,7 @@
 				$config['settings_form'] = self::get_settings_form_public();
 				$config['frameworks'] = self::get_frameworks();
 				$config['parse_variables'] = self::get_parse_variables();
+				$config['external'] = self::get_external();
 			}
 
 			// Add generic settings (Shared between both admin and public, e.g. language)
@@ -146,7 +147,7 @@
 
 							// Fields
 							'mask_field'					=>	'<input type="text" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'placeholder', 'pattern', 'list', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'list', 'aria_describedby', 'aria_labelledby', 'aria_label'),
 							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -156,7 +157,7 @@
 								'basic'	=>	array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value', 'help_count_char_word'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value', 'placeholder', 'help_count_char_word'),
 
 									'fieldsets'	=>	array(
 
@@ -181,7 +182,7 @@
 
 										array(
 											'label'		=>	__('Restrictions', 'ws-form'),
-											'meta_keys'	=>	array('disabled','readonly', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'pattern')
+											'meta_keys'	=>	array('disabled','readonly', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'pattern')
 										),
 
 										array(
@@ -215,7 +216,7 @@
 
 							// Fields
 							'mask_field'					=>	'<textarea id="#id" name="#name"#attributes>#value</textarea>#invalid_feedback#help',
-							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'placeholder', 'pattern', 'spellcheck', 'cols', 'rows', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'spellcheck', 'cols', 'rows', 'aria_describedby', 'aria_labelledby', 'aria_label'),
 							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -225,7 +226,7 @@
 								'basic'	=>	array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_textarea', 'help_count_char_word_with_default'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value_textarea', 'placeholder', 'help_count_char_word_with_default'),
 
 									'fieldsets'		=>	array(
 
@@ -250,7 +251,7 @@
 
 										array(
 											'label'		=>	__('Restrictions', 'ws-form'),
-											'meta_keys'	=> array('disabled', 'readonly', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'pattern', 'cols', 'rows')
+											'meta_keys'	=> array('disabled', 'readonly', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'pattern', 'cols', 'rows')
 										),
 
 										array(
@@ -368,7 +369,7 @@
 
 							// Fields
 							'mask_field'									=>	'<input type="tel" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'disabled', 'readonly', 'min_length', 'max_length', 'pattern_tel', 'list', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'				=>	array('class', 'disabled', 'readonly', 'min_length', 'max_length', 'pattern_tel', 'list', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'input_mask'),
 							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -378,7 +379,7 @@
 								'basic'	=>	array(
 
 									'label'				=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_tel', 'help_count_char'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value_tel', 'placeholder', 'help_count_char'),
 
 									'fieldsets'		=>	array(
 
@@ -403,7 +404,7 @@
 
 										array(
 											'label'			=>	__('Restrictions', 'ws-form'),
-											'meta_keys'	=> array('disabled','readonly', 'min_length', 'max_length', 'pattern_tel')
+											'meta_keys'	=> array('disabled','readonly', 'min_length', 'max_length', 'input_mask', 'pattern_tel')
 										),
 
 										array(
@@ -645,35 +646,35 @@
 
 						'select' => array (
 
-							'label'					=>	__('Select', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('New select field', 'ws-form'),
+							'label'				=>	__('Select', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('New select field', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_select'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
-							'submit_array'	=>	true,
+							'submit_array'		=>	true,
 							'events'	=>	array(
 
 								'event'						=>	'change',
-								'event_category'	=>	'Field'
+								'event_category'			=>	'Field'
 							),
 
 							// Groups
-							'mask_group'				=>	'<optgroup label="#group_label"#disabled>#group</optgroup>',
-							'mask_group_label'	=>	'#group_label',
+							'mask_group'					=>	'<optgroup label="#group_label"#disabled>#group</optgroup>',
+							'mask_group_label'				=>	'#group_label',
 
 							// Rows
-							'mask_row'							=>	'<option id="#row_id" data-id="#data_id" value="#select_field_value"#attributes>#select_field_label</option>',
-							'mask_row_placeholder'	=>	'<option value="">#value</option>',
-							'mask_row_attributes'		=>	array('default', 'disabled'),
-							'mask_row_lookups'			=>	array('select_field_value', 'select_field_label'),
-							'datagrid_column_value'	=>	'select_field_value',
-							'mask_row_default' 			=>	' selected',
+							'mask_row'						=>	'<option id="#row_id" data-id="#data_id" value="#select_field_value"#attributes>#select_field_label</option>',
+							'mask_row_placeholder'			=>	'<option value="">#value</option>',
+							'mask_row_attributes'			=>	array('default', 'disabled'),
+							'mask_row_lookups'				=>	array('select_field_value', 'select_field_label'),
+							'datagrid_column_value'			=>	'select_field_value',
+							'mask_row_default' 				=>	' selected',
 
 							// Fields
-							'mask_field'									=>	'<select id="#id" name="#name"#attributes>#data</select>#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'size', 'multiple', 'required', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
-							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
+							'mask_field'					=>	'<select id="#id" name="#name"#attributes>#data</select>#invalid_feedback#help',
+							'mask_field_attributes'			=>	array('class', 'size', 'multiple', 'required', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
 							'fieldsets'	=> array(
@@ -682,12 +683,12 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'	=> array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder_row', 'size', 'multiple', 'help'),
+									'meta_keys'		=> array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder_row', 'size', 'multiple', 'help'),
 
-									'fieldsets'	=>	array(
+									'fieldsets'		=>	array(
 
 										array(
-											'label'			=>	__('Accessibility', 'ws-form'),
+											'label'		=>	__('Accessibility', 'ws-form'),
 											'meta_keys'	=>	array('aria_label')
 										),
 									)
@@ -701,17 +702,17 @@
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Classes', 'ws-form'),
+											'label'		=>	__('Classes', 'ws-form'),
 											'meta_keys'	=> array('class_field_wrapper', 'class_field')
 										),
 
 										array(
-											'label'			=>	__('Restrictions', 'ws-form'),
+											'label'		=>	__('Restrictions', 'ws-form'),
 											'meta_keys'	=> array('disabled')
 										),
 
 										array(
-											'label'			=>	__('Validation', 'ws-form'),
+											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
 									)
@@ -721,7 +722,7 @@
 								'options'	=> array(
 
 									'label'			=>	__('Options', 'ws-form'),
-									'meta_keys'	=> array('data_grid_select', 'select_field_label', 'select_field_value', 'data_grid_rows_randomize')
+									'meta_keys'		=> array('data_grid_select', 'select_field_label', 'select_field_value', 'data_grid_rows_randomize')
 								)
 							)
 						),
@@ -1600,6 +1601,7 @@
 									'public'		=>	true,
 									'condition'	=>	array('framework' => 'ws-form')
 								),
+
 								'comments_html'	=>	array(
 
 									'label'		=>	__('HTML Comments', 'ws-form'),
@@ -1740,7 +1742,8 @@
 									'help'		=>	__('#value will be replaced with latitude,longitude.', 'ws-form')
 								)
 							)
-						)
+						),
+
 					)
 				),
 
@@ -3204,6 +3207,21 @@
 					'help'						=>	__('Can multiple email addresses be entered?', 'ws-form'),
 				),
 
+				'input_mask'			=> array(
+
+					'label'						=>	__('Input Mask', 'ws-form'),
+					'mask'						=>	'data-inputmask="\'mask\': \'#value\'"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'text',
+					'help'						=>	__('Input mask for the field, e.g. (999) 999-9999', 'ws-form'),
+					'select_list'				=>	array(
+
+						array('text' => __('US Phone Number', 'ws-form'), 'value' => '(999) 999-9999'),
+						array('text' => __('US Zip Code', 'ws-form'), 'value' => '99999'),
+						array('text' => __('US Zip Code +4', 'ws-form'), 'value' => '99999[-9999]'),
+						array('text' => __('Short Date', 'ws-form'), 'value' => 'dd/mm/yyyy'),
+					)
+				),
 
 				'pattern'			=> array(
 
@@ -4437,6 +4455,7 @@
 
 		// Configuration - Frameworks
 		public static function get_frameworks($public = true) {
+
 			$framework_foundation_init_js =	"if(typeof $(document).foundation === 'function') {
 
 				// Abide
@@ -4482,6 +4501,11 @@
 						'name'						=>	__('WS Form', 'ws-form'),
 
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
+
+						'minicolors_args' 			=>	array(
+
+							'theme' 					=> 'ws-form'
+						),
 
 						'columns'					=>	array(
 
@@ -4671,6 +4695,13 @@
 
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
 
+						'minicolors_args'			=>	array(
+
+							'changeDelay' 	=> 200,
+							'letterCase' 	=> 'uppercase',
+							'theme' 		=> 'bootstrap'
+						),
+
 						'columns'					=>	array(
 
 							'column_count' 			=> 	12,
@@ -4830,6 +4861,13 @@
 						'css_file'					=>	'bootstrap4.css',
 
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
+
+						'minicolors_args'			=>	array(
+
+							'changeDelay' 	=> 200,
+							'letterCase' 	=> 'uppercase',
+							'theme' 		=> 'bootstrap'
+						),
 
 						'columns'					=>	array(
 
@@ -5020,6 +5058,13 @@
 
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
 
+						'init_js'					=>	"if(typeof $(document).foundation === 'function') { $(document).foundation('tab', 'reflow'); }",
+
+						'minicolors_args'			=>	array(
+
+							'theme' 					=> 'foundation'
+						),
+
 						'columns'					=>	array(
 
 							'column_count' 			=> 	12,
@@ -5052,8 +5097,6 @@
 								'attributes' => array('data-abide' => '')
 							),
 						),
-
-						'init_js'	=>	"if(typeof $(document).foundation === 'function') { $(document).foundation('tab', 'reflow'); }",
 
 						'tabs' => array(
 
@@ -5200,7 +5243,16 @@
 
 						'default'					=>	false,
 
+						'css_file'					=>	'foundation6.css',
+
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
+
+						'init_js'					=>	$framework_foundation_init_js,
+
+						'minicolors_args'			=>	array(
+
+							'theme' 					=> 'foundation'
+						),
 
 						'columns'					=>	array(
 
@@ -5234,8 +5286,6 @@
 								'attributes' => array('data-abide' => '')
 							),
 						),
-
-						'init_js'	=>	$framework_foundation_init_js,
 
 						'tabs' => array(
 
@@ -5383,7 +5433,16 @@
 
 						'default'					=>	false,
 
+						'css_file'					=>	'foundation64.css',
+
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
+
+						'init_js'					=>	$framework_foundation_init_js,
+
+						'minicolors_args'			=>	array(
+
+							'theme' 					=> 'foundation'
+						),
 
 						'columns'					=>	array(
 
@@ -5417,8 +5476,6 @@
 								'attributes' => array('data-abide' => '')
 							),
 						),
-
-						'init_js'	=>	$framework_foundation_init_js,
 
 						'tabs' => array(
 
@@ -6336,5 +6393,27 @@
 			$system = apply_filters('wsf_config_system', $system);
 
 			return $system;
+		}
+
+		// Javascript
+		public static function get_external() {
+
+			$jquery_source = WS_Form_Common::option_get('jquery_source', 'cdn');
+
+			$external = array(
+
+				// Input mask bundle - v3.3.4
+				'inputmask_bundle'	=> (($jquery_source == 'local') ? 
+
+					WS_FORM_PLUGIN_DIR_URL . 'public/js/external/jquery.inputmask.bundle.min.js' :
+					'https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/3.3.4/jquery.inputmask.bundle.min.js'
+				),
+
+			);
+
+			// Apply filter
+			$external = apply_filters('wsf_config_external', $external);
+
+			return $external;
 		}
 	}

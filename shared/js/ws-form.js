@@ -2538,6 +2538,15 @@
 		return field_html;
 	}
 
+	// Input masks
+	$.WS_Form.prototype.form_input_mask = function(obj) {
+
+		var ws_this = this;
+		if(typeof(obj) === 'undefined') { var obj = this.form_obj; }
+
+		// Run through each field that has an input mask
+		$('[data-inputmask]', obj).inputmask();
+	}
 
 	$.WS_Form.prototype.set_invalid_feedback = function(obj, invalid_feedback_obj, value, object_id, object_row_id) {
 

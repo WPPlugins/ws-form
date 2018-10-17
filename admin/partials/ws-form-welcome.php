@@ -9,7 +9,7 @@
 
 <div class="wsf-welcome-copy">
 <div class="wsf-welcome-title"><?php _e(sprintf('This is %s', WS_FORM_NAME_PRESENTABLE), 'ws-form'); ?></div>
-<div class="wsf-welcome-intro"><?php _e('The Ultimate WordPress Form Builder', 'ws-form'); ?></div>
+<div class="wsf-welcome-intro"><?php _e('Build Better WordPress Forms.', 'ws-form'); ?></div>
 </div>
 
 <button class="wsf-welcome-button" data-slide-next-id="2"><?php _e('Click To Start', 'ws-form'); ?></button>
@@ -190,28 +190,32 @@
 				// Get next slide object
 				var slide_next = $('.wsf-welcome-slide[data-id="' + slide_next_id + '"]');
 
-				// Start video
-				if(slide_next_id == '5') {
-
-					setTimeout(function() {
-
-						var iframe = $('#wsf-video-welcome');
-						var player = new Vimeo.Player(iframe[0]);
-						player.play();
-
-					}, 200);
-				}
-
 				// Process action
 				var action_slide = slide_next.attr('data-action');
 				switch(action_slide) {
 
 					case 'wsf-setup-push' :
 
+						// Turn on loader
+						wsf_obj.loader_on();
+
+						// Push setup via API
 						wsf_obj.setup_push(params_setup, function() {
 
 							// Success
 							slide_next.fadeIn(200);
+
+							// Start video
+							if(slide_next_id == '5') {
+
+								setTimeout(function() {
+
+									var iframe = $('#wsf-video-welcome');
+									var player = new Vimeo.Player(iframe[0]);
+									player.play();
+
+								}, 200);
+							}
 
 							// Turn off loader
 							wsf_obj.loader_off();
@@ -237,12 +241,36 @@
 		// On load
 		$(function() {
 
+			// Turn on loader
+			wsf_obj.loader_on();
+
 			// Detect framework
 			wsf_obj.api_test(function() {
 
 				// API test successful
 				var slide_next = $('.wsf-welcome-slide[data-id="1"]');
 				slide_next.fadeIn(200);
+
+				// Detect framework
+				wsf_obj.framework_detect(function(framework) {
+
+					// Remember framework detected
+					framework_detected = framework;
+
+					// Set framework name
+					$('#wsf-welcome-framework').html(framework.name);
+
+					// Reconfigure path
+					$('.wsf-welcome-slide[data-id="2"] .wsf-welcome-button[data-value="advanced"]').attr('data-slide-next-id', '3');
+
+					// Turn off loader
+					wsf_obj.loader_off();
+
+				}, function() {
+
+					// Turn off loader
+					wsf_obj.loader_off();
+				});
 
 			}, function() {
 
@@ -255,28 +283,10 @@
 					// Show error slide
 					var slide_next = $('.wsf-welcome-slide[data-id="6"]');
 					slide_next.fadeIn(200);
+
+					// Turn off loader
+					wsf_obj.loader_off();
 				});
-			});
-
-			// Detect framework
-			wsf_obj.framework_detect(function(framework) {
-
-				// Remember framework detected
-				framework_detected = framework;
-
-				// Set framework name
-				$('#wsf-welcome-framework').html(framework.name);
-
-				// Reconfigure path
-				$('.wsf-welcome-slide[data-id="2"] .wsf-welcome-button[data-value="advanced"]').attr('data-slide-next-id', '3');
-
-				// Turn off loader
-				wsf_obj.loader_off();
-
-			}, function() {
-
-				// Turn off loader
-				wsf_obj.loader_off();
 			});
 		});
 

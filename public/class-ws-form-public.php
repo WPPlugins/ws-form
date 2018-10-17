@@ -84,6 +84,13 @@
 			// Enqueued scripts settings
 			$ws_form_settings = self::localization_object($this->debug);
 
+			// External
+			$external = WS_Form_Config::get_external();
+
+			// External - Input Mask Bundle
+			wp_register_script($this->plugin_name . '-external-inputmask-bundle', $external['inputmask_bundle'], array('jquery'), $this->version, false);
+			wp_enqueue_script($this->plugin_name . '-external-inputmask-bundle');
+
 			// Form class
 			wp_register_script($this->plugin_name . '-form-common', plugin_dir_url(__DIR__) . 'shared/js/ws-form.js', array('jquery'), $this->version, false);
 			wp_localize_script($this->plugin_name . '-form-common', 'ws_form_settings', $ws_form_settings);
@@ -143,6 +150,10 @@
 		// Footer scripts
 		public function wp_footer() {
 
+			global $wsf_form_json;
+
+			if(count($wsf_form_json) == 0) { return; };
+
 			echo "<script>\n\n";
 
 			// Embed config data (Avoids an API call)
@@ -161,6 +172,8 @@
 
 		// Form - HTML
 		public function form_html($form_instance, $form_id, $form_array, $published = true) {
+
+			global $wsf_form_json;
 
 			if($form_array === false) { return __('Unpublished form', 'ws-form'); }
 			if(!is_array($form_array)) { return __('Invalid form data', 'ws-form'); }

@@ -134,7 +134,6 @@
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/ws_form_css/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_ws_form_css')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/ws_form_css_skin/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_ws_form_css_skin')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/ws_form_css_admin/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_ws_form_css_admin')));
-			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/preview/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_form_preview')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/file_download/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_file_download')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/user_meta_hidden_column/', array('methods' => 'POST', 'callback' => array($plugin_api_helper, 'api_user_meta_hidden_columns')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/helper/variables/', array('methods' => 'GET', 'callback' => array($plugin_api_helper, 'api_variables')));
@@ -198,5 +197,12 @@
 			$plugin_api_wizard = new WS_Form_API_Wizard();
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/wizard/action/', array('methods' => 'GET', 'callback' => array($plugin_api_wizard, 'api_get_actions')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/wizard/action/(?P<action_id>[a-zA-Z0-9]+)/', array('methods' => 'GET', 'callback' => array($plugin_api_wizard, 'api_get_action_wizards')));
+		}
+
+		// Access denied
+		public function api_access_denied() {
+
+			echo json_encode(array('edition' => WS_FORM_EDITION, 'error' => true, 'error_message' => __('Access denied', 'ws-form')));
+			exit;
 		}
 	}

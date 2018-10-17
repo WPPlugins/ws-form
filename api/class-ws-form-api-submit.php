@@ -24,7 +24,7 @@
 		public function api_get($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+			if(!WS_Form_Common::can_user('read_submission')) { parent::api_access_denied(); }
 
 			$this->ws_form_submit->id = self::api_get_id($parameters);
 
@@ -272,7 +272,7 @@
 			try {
 
 				// User capability check
-				if(!WS_Form_Common::can_user('edit_submission')) { return false; }
+				if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
 
 				$this->ws_form_submit->id = self::api_get_id($parameters);
 				$action_index = self::api_get_action_index($parameters);
@@ -319,7 +319,7 @@
 		public function api_repost_complete($return_array) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_submission')) { return false; }
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
 
 			// Send response
 			parent::api_json_response($return_array, false, false);
@@ -329,7 +329,7 @@
 		public function api_put($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_submission')) { return false; }
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
 
 			$ws_form_submit = new WS_Form_Submit();
 			$ws_form_submit->form_id = self::api_get_form_id($parameters);

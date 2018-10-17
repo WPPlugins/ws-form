@@ -881,6 +881,12 @@
 					$field['meta']['default_value'] = $list_field['default_value'];
 				}
 
+				// Set meta - Input Mask
+				if(isset($list_field['input_mask']) && ($list_field['input_mask'] !== false)) {
+
+					$field['meta']['input_mask'] = $list_field['input_mask'];
+				}
+
 				// Set meta - Placeholder
 				if(isset($list_field['placeholder']) && ($list_field['placeholder'] !== false)) {
 

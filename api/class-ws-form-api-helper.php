@@ -11,6 +11,9 @@
 		// API - Detect framework
 		public function api_framework_detect($parameters) {
 
+			// User capability check
+			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
+
 			// Get file path if provided
 			$path = WS_Form_Common::get_query_var('path', '', $parameters);
 
@@ -111,7 +114,7 @@
 		public function api_setup_push($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('manage_options_wsform')) { return false; }
+			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
 
 			// Get framework
 			$framework = WS_Form_Common::get_query_var('framework', '', $parameters);
@@ -185,6 +188,9 @@
 
 		// API - Support contact submit
 		public function api_support_contact_submit() {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
 
 			// Read support inquiry fields
 			$data = array(
@@ -322,77 +328,11 @@
 			exit;
 		}
 
-		// API - Detect framework
-		public function api_form_preview($parameters) {
-
-			// Enable wizard mode
-			global $wizard;
-			$wizard = true;
-
-			// Get wizard ID
-			$wizard_id = intval(WS_Form_Common::get_query_var('id', '', $parameters));
-			if($wizard_id == 0) { exit; }
-
-			// Read wizard data
-			$ws_form_wizard = new WS_Form_Wizard();
-			$ws_form_wizard->id = $wizard_id;
-			$ws_form_wizard->db_read();
-
-			// Public data
-			$ws_form_public = new WS_Form_Public(WS_FORM_NAME, WS_FORM_VERSION);
-			$ws_form_settings = json_encode($ws_form_public->localization_object(false));
-			$ws_form_html = $ws_form_public->form_html(1, 1, $ws_form_wizard->form);
-
-			// Set content type
-			header("Content-type: text/html; charset: UTF-8");
-?>
-<html>
-
-<head>
-
-<title>Form Preview</title>
-
-<style>
-
-body { padding: 40px; }
-
-</style>
-
-<link rel='stylesheet' href='<?php echo WS_Form_Common::get_api_base_path() . 'helper/ws_form_css'; ?>' type='text/css' media='all' />
-<link rel='stylesheet' href='<?php echo WS_Form_Common::get_api_base_path() . 'helper/ws_form_css_skin?wizard=1'; ?>' type='text/css' media='all' />
-
-<script type='text/javascript' src='<?php echo includes_url('js/jquery/jquery.js'); ?>'></script>
-
-<script>
-
-	// Localization
-	var ws_form_settings = <?php echo $ws_form_settings; ?>;
-
-</script>
-
-<script type='text/javascript' src='<?php plugin_dir_url(__DIR__) . 'shared/js/ws-form.js'; ?>'></script>
-<script type='text/javascript' src='<?php plugin_dir_url(__DIR__) . 'public/js/ws-form-public.js'; ?>'></script>
-
-</head>
-
-<body>
-<?php
-
-	// Render form HTML
-	echo $ws_form_html;
-?>
-</body>
-
-</html>
-<?php
-			exit;
-		}
-
 		// API - File download
 		public function api_file_download($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+			if(!WS_Form_Common::can_user('read_submission')) { parent::api_access_denied(); }
 
 			// Get submit hash
 			$hash = WS_Form_Common::get_query_var('hash', '', $parameters);
@@ -462,7 +402,7 @@ body { padding: 40px; }
 		public function api_user_meta_hidden_columns($parameters) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+			if(!WS_Form_Common::can_user('read_submission')) { parent::api_access_denied(); }
 
 			$form_id = intval(WS_Form_Common::get_query_var('form_id', '', $parameters));
 			if($form_id == 0) { exit; }
@@ -480,8 +420,11 @@ body { padding: 40px; }
 			self::api_json_response();
 		}
 
-		// Get variables for TinyMCE editor ListBox
+		// Get variables for help
 		public function api_variables($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			// Get form ID
 			$form_id = intval(WS_Form_Common::get_query_var('form_id', 0, $parameters));
@@ -502,6 +445,9 @@ body { padding: 40px; }
 
 		// API - System
 		public function api_system($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
 
 			echo json_encode(WS_Form_Config::get_system());
 			exit;
