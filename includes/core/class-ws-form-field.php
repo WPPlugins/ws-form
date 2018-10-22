@@ -80,10 +80,10 @@
 		}
 
 		// Read record to array
-		public function db_read($get_meta = true) {
+		public function db_read($get_meta = true, $bypass_user_capability_check = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_form')) { return false; }
 
 			global $wpdb;
 

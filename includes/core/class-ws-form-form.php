@@ -223,10 +223,10 @@
 		}
 
 		// Read - All
-		public function db_read_all($join = '', $where = '', $order_by = '', $limit = '', $offset = '', $count_submit_update_all = true) {
+		public function db_read_all($join = '', $where = '', $order_by = '', $limit = '', $offset = '', $count_submit_update_all = true, $bypass_user_capability_check = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_form')) { return false; }
 
 			global $wpdb;
 

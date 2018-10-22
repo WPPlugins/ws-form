@@ -31,10 +31,10 @@
 		}
 
 		// Read all meta data
-		public function db_read_all() {
+		public function db_read_all($bypass_user_capability_check) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_submission')) { return false; }
 
 			$return_array = array();
 

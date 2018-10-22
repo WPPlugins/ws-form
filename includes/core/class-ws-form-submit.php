@@ -169,10 +169,10 @@
 		}
 
 		// Read - All
-		public function db_read_all($join = '', $where = '', $order_by = '', $limit = '', $offset = '', $get_meta = true, $get_expanded = true) {
+		public function db_read_all($join = '', $where = '', $order_by = '', $limit = '', $offset = '', $get_meta = true, $get_expanded = true, $bypass_user_capability_check = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_submission')) { return false; }
 
 			$field_cache = array();
 
@@ -206,7 +206,7 @@
 				foreach($return_array as $key => $submit) {
 
 					// Get meta data
-					$submit_meta = self::db_get_submit_meta($submit);
+					$submit_meta = self::db_get_submit_meta($submit, $bypass_user_capability_check);
 
 					// Add meta to return array
 					$return_array[$key] = $return_array[$key] + $submit_meta;
@@ -600,7 +600,7 @@
 		}
 
 		// Get submit meta
-		public function db_get_submit_meta($submit) {
+		public function db_get_submit_meta($submit, $bypass_user_capability_check = false) {
 
 			// No capabilities required, this is a public method
 
@@ -612,7 +612,7 @@
 			// Read meta
 			$ws_form_submit_meta = New WS_Form_Submit_Meta();
 			$ws_form_submit_meta->parent_id = $submit_id;
-			$meta_array = $ws_form_submit_meta->db_read_all();
+			$meta_array = $ws_form_submit_meta->db_read_all($bypass_user_capability_check);
 
 			// Process meta data
 			foreach($meta_array as $index => $meta) {
@@ -637,7 +637,7 @@
 						// Read field data and get type
 						$ws_form_field = New WS_Form_Field();
 						$ws_form_field->id = $field_id;
-						$field = $ws_form_field->db_read(true);
+						$field = $ws_form_field->db_read(true, $bypass_user_capability_check);
 						$field_cache[$field_id] = $field;
 					}
 

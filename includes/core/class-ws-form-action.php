@@ -10,9 +10,7 @@
 		public static $user = false;
 
 		// Function required by each action add-on
-		abstract protected function post($form, &$submit, $config);
 		abstract protected function load_config($config);
-		abstract protected function get_action_settings();
 
 		// Run actions
 		public function actions_post($form, $submit, $complete_action = false, $spam_level = null) {
@@ -166,7 +164,10 @@
 			// Build action settings
 			foreach(self::$actions as $id => $action) {
 
-				$return_settings[$id] = $action->get_action_settings();
+				if(method_exists($action, 'get_action_settings')) {
+
+					$return_settings[$id] = $action->get_action_settings();
+				}
 			}
 
 			// Sort actions alphabetically
@@ -1057,7 +1058,7 @@
 
 									if(strpos($form_action_meta_value, '#' . $meta_key) !== false) {
 
-										$form_action_meta[$form_action_meta_key] = str_replace('#' . $meta_key, $form_field_id_lookup[$meta_key], $form_action_meta_value);
+										$form_action_meta_value = $form_action_meta[$form_action_meta_key] = str_replace('#' . $meta_key, $form_field_id_lookup[$meta_key], $form_action_meta_value);
 									}
 								}
 						}
