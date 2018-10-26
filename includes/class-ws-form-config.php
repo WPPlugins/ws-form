@@ -1920,6 +1920,13 @@
 									'meta_keys'	=>	array('action')
 								)
 							)
+						),
+
+						'actions_pro' => array(
+
+							__('Conversion Tracking (PRO)', 'ws-form'),
+							__('Run WordPress Hook (PRO)', 'ws-form'),
+							__('Run JavaScript (PRO)', 'ws-form'),
 						)
 					),
 
@@ -2392,7 +2399,6 @@
 
 					// Actions
 					'action_label_default'					=>	__('New action', 'ws-form'),
-
 
 					'column_size_change'						=>	__('Change column size', 'ws-form'),
 					'offset_change'								=>	__('Change offset', 'ws-form'),

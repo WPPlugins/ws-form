@@ -7,16 +7,14 @@
 
 			// These are set here to avoid problems if someone has both plugins installed and migrates from basic to PRO without de-activating the basic edition first. This ensures the PRO options are set up.
 			$ws_form_edition = 'basic';
-			$ws_form_version = '1.0.9';
-
-			// Include WordPress upgrade script (it isn't loaded by default)
-			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+			$ws_form_version = '1.1.0';
 
 			$run_version_check = true;
 
 			// Check for edition change
 			$edition = WS_Form_Common::option_get('edition');
 
+			// If upgrading from basic to pro, force activation scripts to run
 			if($edition == 'basic' && ($edition != $ws_form_edition)) {
 
 				$run_version_check = false;
@@ -41,6 +39,9 @@
 			// Initialize database
 			self::database_init();
 
+			// Initialize wizards
+			self::wizards_init();
+
 			// Initialize options
 			self::options_init();
 
@@ -51,6 +52,9 @@
 		private static function database_init() {
 
 			global $wpdb;
+
+			// Include WordPress upgrade script (it isn't loaded by default)
+			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 
 			// Charset
 			$charset_collate = $wpdb->get_charset_collate();
@@ -237,9 +241,6 @@
 			) $charset_collate;";
 			dbDelta($table_sql);
 
-			// Table populate: Wizards
-			include 'sql/wizard.php';	// Populate wizards
-
 			// Table: Wizard Category
 			$table_name = $table_prefix . 'wizard_category';
 			$table_sql = "CREATE TABLE $table_name (
@@ -249,8 +250,21 @@
 				PRIMARY KEY  (id)
 			) $charset_collate;";
 			dbDelta($table_sql);
+		}
+
+		public static function wizards_init() {
+
+			global $wpdb;
+
+			// Table prefix
+			$table_prefix = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX;
+
+			// Table populate: Wizards
+			$table_name = $table_prefix . 'wizard';
+			include 'sql/wizard.php';	// Populate wizards
 
 			// Table populate: Wizard Categories
+			$table_name = $table_prefix . 'wizard_category';
 			include 'sql/wizard_category.php';	// Populate wizard categories
 		}
 

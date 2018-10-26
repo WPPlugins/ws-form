@@ -107,6 +107,9 @@ final class WS_Form {
 		require_once $plugin_path . 'includes/actions/class-ws-form-action-database.php';
 		require_once $plugin_path . 'includes/actions/class-ws-form-action-message.php';
 		require_once $plugin_path . 'includes/actions/class-ws-form-action-redirect.php';
+		require_once $plugin_path . 'includes/actions/class-ws-form-action-email.php';
+		require_once $plugin_path . 'includes/actions/class-ws-form-action-data-erasure-request.php';
+		require_once $plugin_path . 'includes/actions/class-ws-form-action-data-export-request.php';
 
 		// API core
 		require_once $plugin_path . 'api/class-ws-form-api.php';

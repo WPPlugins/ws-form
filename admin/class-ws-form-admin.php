@@ -32,6 +32,10 @@
 
 			$edition = WS_Form_Common::option_get('edition');
 			$test = WS_Form_Common::option_get('test');
+
+			// Activator to check for edition and version changes
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-activator.php';
+			WS_Form_Activator::activate();
 		}
 
 		// Register the stylesheets for the admin area.

@@ -9,7 +9,7 @@
  * Plugin Name:       WS Form
  * Plugin URI:        https://wsform.com/
  * Description:       Build Faster, Effective, User Friendly WordPress Forms
- * Version:           1.0.9
+ * Version:           1.1.0
  * Author:            Westguard Solutions
  * Author URI:        https://wsform.com/
  * License:           GPL-2.0+
@@ -38,7 +38,7 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 	define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 	define('WS_FORM_UPLOAD_DIR', 'ws-form');
 	define('WS_FORM_IDENTIFIER', 'ws_form');
-	define('WS_FORM_VERSION', '1.0.9');
+	define('WS_FORM_VERSION', '1.1.0');
 	define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 	define('WS_FORM_SHORTCODE', 'ws_form');
 	define('WS_FORM_CAPABILITY_PREFIX', 'wsf_');
@@ -92,21 +92,21 @@ function activate_ws_form() {
 		deactivate_plugins('ws-form-pro/ws-form.php');
 	}
 
-	require_once plugin_dir_path(__FILE__) . 'includes/class-ws-form-activator.php';
+	require_once WS_FORM_PLUGIN_DIR_PATH. 'includes/class-ws-form-activator.php';
 	WS_Form_Activator::activate();
 }
 
 // Deactivate
 function deactivate_ws_form() {
 
-	require_once plugin_dir_path(__FILE__) . 'includes/class-ws-form-deactivator.php';
+	require_once WS_FORM_PLUGIN_DIR_PATH. 'includes/class-ws-form-deactivator.php';
 	WS_Form_Deactivator::deactivate();
 }
 
 // Uninstall
 function uninstall_ws_form() {
 
-	require_once plugin_dir_path(__FILE__) . 'includes/class-ws-form-uninstaller.php';
+	require_once WS_FORM_PLUGIN_DIR_PATH. 'includes/class-ws-form-uninstaller.php';
 	WS_Form_Uninstaller::uninstall();
 }
 
@@ -117,7 +117,7 @@ register_uninstall_hook(__FILE__, 'uninstall_ws_form');
 
 if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 
-	require plugin_dir_path(__FILE__) . 'includes/class-ws-form.php';
+	require WS_FORM_PLUGIN_DIR_PATH. 'includes/class-ws-form.php';
 
 	function run_ws_form() {
 
