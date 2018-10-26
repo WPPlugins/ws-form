@@ -197,9 +197,9 @@
  			// Conditional check
  			if($conditional_check) {
 
-				$ws_form_api_form = New WS_Form_Form();
-				$ws_form_api_form->id = $this->form_id;
-				$ws_form_api_form->conditional_check();
+				$ws_form_form = New WS_Form_Form();
+				$ws_form_form->id = $this->form_id;
+				$ws_form_form->db_conditional_check();
 			}
 
 			return true;
