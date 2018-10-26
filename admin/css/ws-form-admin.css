@@ -1817,6 +1817,9 @@ body.wsf-column-size-change-body * {
   overflow: hidden;
   white-space: nowrap; }
 
+.wsf-field-id {
+  margin-left: 10px; }
+
 #poststuff .wsf-field-preview h1, #poststuff .wsf-field-preview h2, #poststuff .wsf-field-preview h3, #poststuff .wsf-field-preview h4, #poststuff .wsf-field-preview h5, #poststuff .wsf-field-preview h6 {
   font-weight: bold;
   line-height: 1.2;

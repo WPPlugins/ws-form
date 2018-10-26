@@ -936,7 +936,9 @@
 		// Label
 		var field_html = '<div class="wsf-field-inner">';
 		field_html += '<div class="wsf-field-label">' + field_type_icon + (field_required ? '<span class="wsf-required"></span>' : '') + (field_disabled ? this.svg('disabled') : '') + (field_readonly ? this.svg('readonly') : '') + '<input type="text" value="' + this.html_encode(this_field_label) + '" data-label="' + field_id + '" readonly></div>';
-		field_html += '<div class="wsf-field-type">' + this.html_encode(field_type_label) + '</div>';
+		field_html += '<div class="wsf-field-type">' + this.html_encode(field_type_label);
+		if($.WS_Form.settings_plugin.helper_field_id) { field_html += '<span class="wsf-field-id">ID: ' + field_id + '</span>'; }
+		field_html += '</div>';
 
 		if(field_type_has_mask_preview) {
 

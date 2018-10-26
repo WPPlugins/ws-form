@@ -1675,7 +1675,12 @@
 									'label'		=>	__('Field IDs', 'ws-form'),
 									'type'		=>	'checkbox',
 									'help'		=>	__('Show #field(nnn) titles when you hover over a field?', 'ws-form'),
-									'default'	=>	true
+									'default'	=>	true,
+									'mode'		=>	array(
+
+										'basic'		=>	false,
+										'advanced'	=>	true
+									)
 								)
 							)
 						),
