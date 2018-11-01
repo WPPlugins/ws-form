@@ -401,6 +401,22 @@
 		return parseInt(group_index);
 	}
 
+	// Get section id object resides in
+	$.WS_Form.prototype.get_section_id = function(obj) {
+
+		var section_id = obj.closest('[id^="' + this.form_id_prefix + 'section-"]').attr('data-id');
+		if(!section_id) { return false; }
+		return parseInt(section_id);
+	}
+
+	// Get field id object resides in
+	$.WS_Form.prototype.get_field_id = function(obj) {
+
+		var field_id = obj.closest('[data-type]').attr('data-id');
+		if(!field_id) { return false; }
+		return parseInt(field_id);
+	}
+
 
 	// Form preview
 	$.WS_Form.prototype.form_preview = function() {
@@ -888,7 +904,21 @@
 						case 'section' :
 						case 'field' :
 
-							if(value === 'off') { obj_wrapper.hide(); } else { obj_wrapper.show(); }
+							if(value === 'off') {
+
+								// Hide object
+								obj_wrapper.hide();
+
+							} else {
+
+								// Show object
+								obj_wrapper.show();
+
+								// Redraw signatures for section objects
+								if(object == 'section') { this.signatures_redraw(false, object_id); }
+								if(object == 'field') { this.signatures_redraw(false, false, object_id); }
+							}
+
 							debug_action_value = this.language('debug_action_' + ((value == 'off') ? 'hide' : 'show'));
 							break;
 					}

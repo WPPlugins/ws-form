@@ -107,12 +107,21 @@
 
 			// Read form ID
 			if(isset($atts['id'])) { $form_id = absint($atts['id']); } else { return ''; }
+
+			// Published?
 			$published = isset($atts['published']) ? ($atts['published'] == 'true') : true;
 
+			// Preview?
+			$preview = isset($atts['preview']) ? ($atts['preview'] == 'true') : false;
+
+			// Query string overrides
+			if(WS_Form_Common::get_query_var('wsf_published') === 'false') { $published = false; }
+
 			// Check for preview mode
-			if(isset($atts['preview'])) {
+			if($preview) {
 
 				// Reset form instance (This is required to ensure wp_head calls resulting in do_shortocde('ws-form') don't stack up on each other)
+				$this->footer_js = '';
 				$this->form_instance = 1;
 			}
 
@@ -154,20 +163,20 @@
 
 			if(count($wsf_form_json) == 0) { return; };
 
-			echo "<script>\n\n";
+			echo "\n<script>\n\n";
 
 			// Embed config data (Avoids an API call)
 			$json_config = json_encode(WS_Form_Config::get_config());
 			echo sprintf("\tvar wsf_form_json_config = %s;\n", $json_config);
 
 			// Init form data
-			echo "var wsf_form_json = [];\n";
-			echo "var wsf_form_json_populate = [];\n\n";
+			echo "\tvar wsf_form_json = [];\n";
+			echo "\tvar wsf_form_json_populate = [];\n";
 
 			// Footer JS
 			echo $this->footer_js;
 
-			echo "</script>\n\n";
+			echo "\n</script>\n\n";
 		}
 
 		// Form - HTML
@@ -227,13 +236,13 @@
 			if(!isset($wsf_form_json[$form_id])) {
 
 				// Form JSON
-				$this->footer_js .= sprintf("wsf_form_json[%u] = %s;", $form_id, $form_json);
+				$this->footer_js .= sprintf("\twsf_form_json[%u] = %s;", $form_id, $form_json) . "\n";
 
 				// Form JSON populate
 				$populate_array = self::get_populate_array($form_json);
 				if(($populate_array !== false) && count($populate_array) > 0) {
 
-					$this->footer_js .= sprintf("wsf_form_json_populate[%u] = %s;", $form_id, json_encode($populate_array));
+					$this->footer_js .= sprintf("\twsf_form_json_populate[%u] = %s;", $form_id, json_encode($populate_array)) . "\n";
 				}
 
 				$wsf_form_json[$form_id] = true;

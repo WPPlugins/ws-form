@@ -932,7 +932,7 @@
 
 						'recaptcha' => array (
 
-							'label'									=>	__('reCAPTCHA', 'ws-form'),
+							'label'							=>	__('reCAPTCHA', 'ws-form'),
 							'pro_required'					=>	!WS_Form_Common::is_edition('pro'),
 						),
 
@@ -3990,25 +3990,41 @@
 			// Apply filter
 			$meta_keys = apply_filters('wsf_config_meta_keys', $meta_keys, $form_id);
 
-			// Public parseing (To cut down on only output needed to render form
+			// Public parsing (To cut down on only output needed to render form
 			if($public) {
 
-				$public_attributes = array('key' => 'k', 'mask' => 'm', 'mask_disregard_on_empty' => 'e', 'mask_disregard_on_zero' => 'z');
+				$public_attributes_public = array('key' => 'k', 'mask' => 'm', 'mask_disregard_on_empty' => 'e', 'mask_disregard_on_zero' => 'z');
+
+				foreach($meta_keys as $key => $meta_key) {
+
+					$meta_key_keep = false;
+
+					foreach($public_attributes_public as $attribute => $attribute_public) {
+
+						if(isset($meta_keys[$key][$attribute])) {
+
+							$meta_key_keep = true;
+							break;
+						}
+					}
+
+					// Remove this meta key from public if it doesn't contain the keys we want for public
+					if(!$meta_key_keep) { unset($meta_keys[$key]); }
+				}
 
 				$meta_keys_new = array();
 
 				foreach($meta_keys as $key => $meta_key) {
 
 					$meta_key_source = $meta_keys[$key];
-					$meta_key_new = $meta_key_source;
+					$meta_key_new = array();
 
-					foreach($public_attributes as $attribute => $attribute_public) {
+					foreach($public_attributes_public as $attribute => $attribute_public) {
 
 						if(isset($meta_key_source[$attribute])) {
 
 							unset($meta_key_new[$attribute]);
 							$meta_key_new[$attribute_public] = $meta_key_source[$attribute];
-
 						}
 					}
 
@@ -6175,11 +6191,21 @@
 			// Public - Optimize
 			if($public) {
 
+				$parameters_exclude = array('label', 'description', 'limit', 'kb_slug');
+
 				foreach($parse_variables as $variable_group => $variable_group_config) {
 
-					foreach($variable_group_config as $variable => $variable_config) {
+					foreach($variable_group_config['variables'] as $variable => $variable_config) {
 
-						unset($parse_variables[$variable_group]['variables'][$variable]['label']);
+						unset($parse_variables[$variable_group]['label']);
+
+						foreach($parameters_exclude as $parameter_exclude) {
+
+							if(isset($parse_variables[$variable_group]['variables'][$variable][$parameter_exclude])) {
+
+								unset($parse_variables[$variable_group]['variables'][$variable][$parameter_exclude]);
+							}
+						}
 					}
 				}
 			}
