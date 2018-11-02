@@ -95,6 +95,11 @@
 	}
 
 
+	// Render an error message
+	$.WS_Form.prototype.error = function(language_id, variable, error_class) {
+		if (window.console) { console.log(this.language(language_id).replace(/%s/g, variable)); }
+	}
+
 	// Render any interface elements that rely on the form object
 	$.WS_Form.prototype.form_render = function() {
 
@@ -632,20 +637,20 @@
 
 
 	// Convert hex color to RGB values
-	$.WS_Form.prototype.conditional_hex_to_hsl = function(color) {
+	$.WS_Form.prototype.hex_to_hsl = function(color) {
 
 		// Get RGB of hex color
-		var rgb = this.conditional_hex_to_rgb(color);
+		var rgb = this.hex_to_rgb(color);
 		if(rgb === false) { return false; }
 
 		// Get HSL of RGB
-		var hsl = this.conditional_rgb_to_hsl(rgb);
+		var hsl = this.rgb_to_hsl(rgb);
 
 		return hsl;
 	}
 
 	// Convert hex color to RGB values
-	$.WS_Form.prototype.conditional_hex_to_rgb = function(color) {
+	$.WS_Form.prototype.hex_to_rgb = function(color) {
 
 		// If empty, return false
 		if(color == '') { return false; }
@@ -669,7 +674,7 @@
 	}
 
 	// Convert RGB to HSL
-	$.WS_Form.prototype.conditional_rgb_to_hsl = function(rgb) {
+	$.WS_Form.prototype.rgb_to_hsl = function(rgb) {
 
 		if(typeof rgb.r === 'undefined') { return false; }
 		if(typeof rgb.g === 'undefined') { return false; }
@@ -909,10 +914,18 @@
 								// Hide object
 								obj_wrapper.hide();
 
+								// Process fields that are disabled
+								if(object == 'section') { this.required_toggle(object_id, false, false); }
+								if(object == 'field') { this.required_toggle(false, object_id, false); }
+
 							} else {
 
 								// Show object
 								obj_wrapper.show();
+
+								// Process fields that are disabled
+								if(object == 'section') { this.required_toggle(object_id, false, true); }
+								if(object == 'field') { this.required_toggle(false, object_id, true); }
 
 								// Redraw signatures for section objects
 								if(object == 'section') { this.signatures_redraw(false, object_id); }
@@ -1261,6 +1274,17 @@
 			form_data.append('post_id', ws_form_settings.post_id);
 		}
 
+		// Work out which required fields to skip
+		var form_field_bypass = $('[data-required-bypass]').map(function() {
+
+			// Signature canvases use data-name instead of name
+			var name = ($(this).attr('data-name')) ? $(this).attr('data-name') : $(this).attr('name');
+			return name;
+
+		}).get().join();
+		form_data.append('bypass', form_field_bypass);
+
+		// Submit?
 		if(submit) { form_data.append('submit', 'yes'); }
 
 		// Safari bug fix (Empty file fields cause Safari to bug out)

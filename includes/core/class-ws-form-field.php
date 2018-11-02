@@ -60,7 +60,7 @@
 			global $wpdb;
 
 			// Add field
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, NOW(), NOW(), %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($field_label), esc_sql($this->type), WS_Form_Common::get_user_id(), $sort_index, $this->section_id);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($field_label), esc_sql($this->type), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_user_id(), $sort_index, $this->section_id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding field', 'ws-form')); }
 
 			// Get inserted ID
@@ -271,7 +271,7 @@
 			global $wpdb;
 
 			// Clone field
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, NOW(), NOW(), %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($this->label), esc_sql($this->type), WS_Form_Common::get_user_id(), $this->sort_index, $this->section_id);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($this->label), esc_sql($this->type), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $this->sort_index, $this->section_id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error cloning field', 'ws-form')); }
 
 			// Get new field ID

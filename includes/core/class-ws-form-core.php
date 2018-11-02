@@ -2,19 +2,6 @@
 
 	class WS_Form_Core {
 
-		// Get MySQL date
-		public function get_mysql_date($date = false) {
-
-			if($date) {
-
-				return date("Y-m-d H:i:s", $date);
-
-			} else {
-
-				return date("Y-m-d H:i:s");
-			}
-		}
-
 		// Get SET SQL from data array (key => value pairs) for each field in $fields
 		public function get_wpdb_data($fields, $array, $insert = false) {
 
@@ -48,12 +35,12 @@
 
 					case 'date_added' :
 
-						if($insert) { $value = self::get_mysql_date(); }
+						if($insert) { $value = WS_Form_Common::get_mysql_date(); }
 						break;
 
 					case 'date_updated' :
 
-						$value = self::get_mysql_date();
+						$value = WS_Form_Common::get_mysql_date();
 						break;
 
 					case 'user_id' :

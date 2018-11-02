@@ -119,6 +119,9 @@
 		// Form locking
 		this.form_post_locked = false;
 
+		// Required fields bypass
+		this.field_required_bypass = [];
+
 	}
 
 	// Render
@@ -1009,7 +1012,11 @@
 		var variables = {};
 
 		// Check for too many iterations
-		if(depth > 100) { this.error('error_parse_variable_syntax_error_depth', '', 'parse_variables'); return ''; }
+		if(depth > 100) {
+
+			this.error('error_parse_variable_syntax_error_depth', '', 'parse_variables');
+			return this.language('error_parse_variable_syntax_error_depth');
+		}
 
 		// Process each parse variable key
 		for(var parse_variables_key in $.WS_Form.parse_variables) {
@@ -1043,11 +1050,21 @@
 
 						// Find position of variable and brackets
 						var variable_index_of = parse_string.indexOf('#' + parse_variable, variable_index_start);
-						var variable_index_of_bracket_start = parse_string.indexOf('(', variable_index_of + parse_variable.length);
-						var variable_index_of_bracket_finish = parse_string.indexOf(')', variable_index_of_bracket_start);
 
 						// No more instances of variable found
 						if(variable_index_of === -1) { continue; }
+
+						// Find bracket positions
+						var variable_index_of_bracket_start = -1;
+						var variable_index_of_bracket_finish = -1;
+						var parse_string_function = parse_string.substring(variable_index_of + parse_variable.length + 1);
+
+						// Bracket should immediately follow the variable name
+						if(parse_string_function.substring(0, 1) == '(') {
+
+							variable_index_of_bracket_start = variable_index_of + parse_variable.length + 1;
+							variable_index_of_bracket_finish = parse_string.indexOf(')', variable_index_of_bracket_start);
+						}
 
 						// Check brackets found
 						if(	(variable_index_of_bracket_start === -1) ||
@@ -1056,8 +1073,11 @@
 							// Shift index to look for next instance
 							variable_index_start += parse_variable.length + 1;
 
+							// Get full string to parse
+							parse_variable_full = '#' + parse_variable;
+
 							// No brackets found so set attributes as blank
-							var variable_attribute_array_raw = [];
+							var variable_attribute_array = [];
 
 						} else {
 
@@ -1098,7 +1118,7 @@
 
 								// Syntax error - Attribute count
 								this.error('error_parse_variable_syntax_error_attribute', '#' + parse_variable + ' (Expected ' + parse_variable_attribute_id + ')', 'parse-variables');
-								continue;
+								return this.language('error_parse_variable_syntax_error_attribute', '#' + parse_variable + ' (Expected ' + parse_variable_attribute_id + ')');
 							}
 
 							// Check default
@@ -1106,6 +1126,18 @@
 							if((parse_variable_attribute_default !== false) && !parse_variable_attribute_supplied) {
 
 								variable_attribute_array[parse_variable_attributes_index] = parse_variable_attribute_default;
+							}
+
+							// Check valid
+							var parse_variable_attribute_valid = (typeof(parse_variable_attribute['valid']) !== 'undefined') ? parse_variable_attribute['valid'] : false;
+							if(parse_variable_attribute_valid !== false) {
+
+								if(!parse_variable_attribute_valid.includes(variable_attribute_array[parse_variable_attributes_index])) {
+
+									// Syntax error - Invalid attribute value
+									this.error('error_parse_variable_syntax_error_attribute_invalid', '#' + parse_variable + ' (Expected ' + parse_variable_attribute_valid.join(', ') + ')', 'parse-variables');
+									return this.language('error_parse_variable_syntax_error_attribute_invalid', '#' + parse_variable + ' (Expected ' + parse_variable_attribute_valid.join(', ') + ')');
+								}
 							}
 						}
 
@@ -1120,7 +1152,11 @@
 
 							case 'field' :
 
-								if(isNaN(variable_attribute_array[0])) { this.error('error_parse_variable_syntax_error_field_id', variable_attribute_array[0], 'parse-variables'); break; }
+								if(isNaN(variable_attribute_array[0])) {
+
+									this.error('error_parse_variable_syntax_error_field_id', variable_attribute_array[0], 'parse-variables');
+									return this.language('error_parse_variable_syntax_error_field_id', variable_attribute_array[0]);
+								}
 
 								var field_id = variable_attribute_array[0];
 
@@ -1133,7 +1169,12 @@
 								} else {
 
 									// Use default value
-									if(typeof(this.field_data_cache[field_id]) === 'undefined') { this.error('error_parse_variable_syntax_error_field_id', variable_attribute_array[0], 'parse-variables'); break; }
+									if(typeof(this.field_data_cache[field_id]) === 'undefined') {
+
+										this.error('error_parse_variable_syntax_error_field_id', variable_attribute_array[0], 'parse-variables');
+										return this.language('error_parse_variable_syntax_error_field_id', variable_attribute_array[0]);
+									}
+
 									parsed_variable = this.get_object_meta_value(this.field_data_cache[field_id], 'default_value', '');
 									parsed_variable = this.parse_variables_process(parsed_variable, depth + 1);
 								}
@@ -1143,6 +1184,12 @@
 							case 'server_date_custom' :
 
 								var parsed_variable_date = new Date(parse_variable_value);
+								parsed_variable = parsed_variable_date.format(variable_attribute_array[0]);
+								break;
+
+							case 'client_date_custom' :
+
+								var parsed_variable_date = new Date();
 								parsed_variable = parsed_variable_date.format(variable_attribute_array[0]);
 								break;
 						}
@@ -1170,6 +1217,15 @@
 		if(parse_string.indexOf('submit') != -1) {
 
 			variables['submit_hash'] = this.hash;
+		}
+
+		// Client
+		if(parse_string.indexOf('client') != -1) {
+
+			var client_date_time = new Date();
+
+			variables['client_date'] = client_date_time.format(ws_form_settings.date_format);
+			variables['client_time'] = client_date_time.format(ws_form_settings.time_format);
 		}
 
 		// Progress
@@ -2081,7 +2137,7 @@
 			var datagrid_column_value 	=	this.get_field_value_fallback(field.type, label_position, 'datagrid_column_value', false);
 
 			var mask_row_default 		= 	this.get_field_value_fallback(field.type, label_position, 'mask_row_default', '');
-			var mask_row_required 		= 	this.get_field_value_fallback(field.type, label_position, 'mask_row_required', ' required');
+			var mask_row_required 		= 	this.get_field_value_fallback(field.type, label_position, 'mask_row_required', ' required data-required');
 			var mask_row_disabled 		= 	this.get_field_value_fallback(field.type, label_position, 'mask_row_disabled', ' disabled');
 			var mask_row_visible 		= 	this.get_field_value_fallback(field.type, label_position, 'mask_row_visible', ' visible');
 

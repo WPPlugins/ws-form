@@ -73,7 +73,7 @@
 			global $wpdb;
 
 			// get_user_id(false) = Does not exit on zero
-			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, NOW(), NOW(), %s, %u, '%s', '%s', '%s', %u, %s);", $this->table_name, self::DB_INSERT, $this->form_id, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), 'draft', esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level));
+			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', '%s', '%s', %u, %s);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), 'draft', esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level));
 			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adding submit', 'ws-form')); }
 
 			// Get inserted ID
@@ -355,7 +355,7 @@
 			global $wpdb;
 
 			// Date updated, count submit + 1
-			$sql = sprintf("UPDATE %s SET date_updated = NOW(), count_submit = count_submit + 1, duration = %u WHERE id=%u LIMIT 1", $this->table_name, $this->duration, $this->id);
+			$sql = sprintf("UPDATE %s SET date_updated = '%s', count_submit = count_submit + 1, duration = %u WHERE id=%u LIMIT 1", $this->table_name, WS_Form_Common::get_mysql_date(), $this->duration, $this->id);
 			if($wpdb->query($sql) === false) { parent::error(__('Error updating submit date updated', 'ws-form')); }
 			$this->count_submit++;
 
@@ -572,7 +572,7 @@
 
 			global $wpdb;
 
-			$sql = sprintf("UPDATE %s SET status = 'trash' WHERE (NOT date_expire IS NULL) AND (NOT date_expire = '0000-00-00 00:00:00') AND (NOT status = 'trash') AND (date_expire < NOW())", $this->table_name);
+			$sql = sprintf("UPDATE %s SET status = 'trash' WHERE (NOT date_expire IS NULL) AND (NOT date_expire = '0000-00-00 00:00:00') AND (NOT status = 'trash') AND (date_expire < '%s')", $this->table_name, WS_Form_Common::get_mysql_date());
 			$rows_affected = $wpdb->query($sql);
 
 			return $rows_affected;

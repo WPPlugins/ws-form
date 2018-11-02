@@ -433,8 +433,6 @@
 
 				// Checkbox field
 				case 'checkbox' :
-
-					$value = ($value == 1);
 ?>
 <input name="<?php echo $field; ?>" type="checkbox" id="wsf_<?php echo $field; ?>" value="1"<?php if($value) { ?> checked="checked"<?php } ?> />
 <?php

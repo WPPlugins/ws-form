@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,16 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.1.3 =
+* Added: Signature cropping, JPG background colors and inline embedding in emails (PRO)
+* Added: Option to exclude empty fields in email submissions
+* Change: Improved built in email template
+* Bug Fix: Improved variable parsing
+
+= 1.1.2 =
+* Added: Client side date variables
+* Added: Automatic handling of hidden required fields
 
 = 1.1.1 =
 * Change: Optimized client side JavaScript

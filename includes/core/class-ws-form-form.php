@@ -36,7 +36,7 @@
 			global $wpdb;
 
 			// Add form
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, NOW(), NOW(), '%s');", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_FORM_NAME), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', '%s');", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_FORM_NAME), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding form', 'ws-form')); }
 
 			// Get inserted ID
@@ -201,7 +201,7 @@
 			global $wpdb;
 
 			// Set form as published
-			$sql = sprintf("UPDATE %s SET status = 'publish', date_publish = NOW(), date_updated = NOW() WHERE id = %u LIMIT 1;", $this->table_name, $this->id);
+			$sql = sprintf("UPDATE %s SET status = 'publish', date_publish = '%s', date_updated = '%s' WHERE id = %u LIMIT 1;", $this->table_name, WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $this->id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error publishing form', 'ws-form')); }
 
 			// Read full form
@@ -326,7 +326,7 @@
 			$form = json_decode(json_encode($form), true);
 
 			// Clone form
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, NOW(), NOW(), '%s');", $this->table_name, self::DB_INSERT, esc_sql(sprintf(__('%s (Copy)', 'ws-form'), $this->label)), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', '%s');", $this->table_name, self::DB_INSERT, esc_sql(sprintf(__('%s (Copy)', 'ws-form'), $this->label)), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error cloning form', 'ws-form')); }
 
 			// Get new form ID

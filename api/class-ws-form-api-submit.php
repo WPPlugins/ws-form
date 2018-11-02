@@ -56,7 +56,6 @@
 		public function api_post($parameters) {
 
 			// No capabilities required, this is a public method
-
 			$this->ws_form_submit->form_id = self::api_get_form_id($parameters);
 			$this->ws_form_submit->hash = self::api_get_hash($parameters);
 
@@ -77,6 +76,10 @@
 				// Preview submit?
 				$preview = (WS_Form_Common::get_query_var('preview', false) !== false);
 				$this->ws_form_submit->preview = $preview;
+
+				// Bypass fields
+				$bypass = WS_Form_Common::get_query_var('bypass', '');
+				$bypass_array = explode(',', $bypass);
 
 				// Read  form data
 				$this->ws_form_form->id = $this->ws_form_submit->form_id;
@@ -140,6 +143,9 @@
 					// Field required
 					$field_required = WS_Form_Common::get_object_meta_value($field, 'required', false);
 
+
+					// Check for bypass
+					if(in_array($field_name, $bypass_array)) { $field_required = false; }
 
 					// Handle required fields
 					if($form_submit && $field_required && ($field_value == '')) {
@@ -426,7 +432,7 @@
 		// Get hash
 		public function api_get_hash($parameters) {
 
-			return WS_Form_Common::get_query_var('hash', 0, $parameters, true);
+			return WS_Form_Common::get_query_var('hash', '', $parameters, true);
 		}
 
 		// Get hash

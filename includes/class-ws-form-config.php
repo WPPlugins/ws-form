@@ -1319,7 +1319,7 @@
 
 							'label'			=>	__('Enabled', 'ws-form'),
 							'type'			=>	'checkbox',
-							'default'		=>	'true',
+							'default'		=>	true,
 							'description'	=>	__('When checked, borders will be shown.')
 							),
 
@@ -1369,7 +1369,7 @@
 
 							'label'			=>	__('Enabled', 'ws-form'),
 							'type'			=>	'checkbox',
-							'default'		=>	'true',
+							'default'		=>	true,
 							'description'	=>	__('When checked, transitions will be used on the form.')
 						),
 
@@ -3345,7 +3345,7 @@
 				'required'				=> array(
 
 					'label'						=>	__('Required', 'ws-form'),
-					'mask'						=>	'required',
+					'mask'						=>	'required data-required',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'',
@@ -5751,6 +5751,29 @@
 					)
 				),
 
+				// Client
+				'client'	=>	array(
+
+					'label'		=>__('Client', 'ws-form'),
+
+					'variables'	=> array(
+
+						'client_time' => array('label' => __('Current Time', 'ws-form')),
+						'client_date_custom' => array(
+
+							'label' => __('Custom Date', 'ws-form'),
+
+							'attributes' => array(
+
+								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
+							),
+
+							'kb_slug' => 'date-formats'
+						),
+						'client_date' => array('label' => __('Current Date', 'ws-form')),
+					)
+ 				),
+
 				// Server
 				'server'	=>	array(
 
@@ -5767,7 +5790,7 @@
 
 							'attributes' => array(
 
-								array('id' => 'format', 'required' => false, 'default' => '"dddd, mmmm dS, yyyy, h:MM:ss TT"'),
+								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
 							),
 
 							'kb_slug' => 'date-formats'
@@ -5893,13 +5916,15 @@
 
 							'attributes' => array(
 
-								array('id' => 'group_labels', 'required' => false, 'default' => 'auto', 'valid' => array('true', 'false', 'auto')),
-								array('id' => 'section_labels', 'required' => false, 'default' => 'auto', 'valid' => array('true', 'false', 'auto')),
-								array('id' => 'blank_fields', 'required' => false, 'default' => 'auto', 'valid' => array('true', 'false', 'auto')),
+								array('id' => 'group_labels', 'required' => false, 'default' => WS_Form_Common::option_get('action_email_group_labels', 'auto'), 'valid' => array('true', 'false', 'auto')),
+								array('id' => 'section_labels', 'required' => false, 'default' => WS_Form_Common::option_get('action_email_section_labels', 'auto'), 'valid' => array('true', 'false', 'auto')),
+								array('id' => 'blank_fields', 'required' => false, 'default' => (WS_Form_Common::option_get('action_email_exclude_empty') ? 'false' : 'true'), 'valid' => array('true', 'false')),
+								array('id' => 'static_fields', 'required' => false, 'default' => (WS_Form_Common::option_get('action_email_static_fields') ? 'true' : 'false'), 'valid' => array('true', 'false')),
 							)
 						),
 						'email_tracking'		=>	array('label' => __('Tracking data', 'ws-form'), 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
-						'email_logo'			=>	array('label' => __('Logo'), 'value' => $email_logo, 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email')
+						'email_logo'			=>	array('label' => __('Logo'), 'value' => $email_logo, 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
+						'email_pixel'			=>	array('label' => __('Pixel'), 'value' => '<img src="' . WS_FORM_PLUGIN_DIR_URL . '/public/images/email/p.gif" width="100%" height="5" />', 'description' => 'Outputs a transparent gif. We use this to avoid Mac Mail going into dark mode when viewing emails.')
 					)
 				),
 
@@ -6099,7 +6124,7 @@
 
 							'attributes' => array(
 
-								array('id' => 'format', 'required' => false, 'default' => '"dddd, mmmm dS, yyyy, h:MM:ss TT"'),
+								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
 							),
 
 							'kb_slug' => 'date-formats'
@@ -6356,6 +6381,7 @@
 
 						'version'		=> array('label' => __('Version', 'ws-form'), 'value' => WS_FORM_VERSION),
 						'edition'		=> array('label' => __('Edition', 'ws-form'), 'value' => WS_FORM_EDITION, 'type' => 'edition'),
+						'framework'		=> array('label' => __('Framework', 'ws-form'), 'value' => WS_Form_Common::option_get('framework')),
 					)
 				),
 

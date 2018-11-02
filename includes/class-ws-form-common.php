@@ -102,7 +102,7 @@
 		// Remove plugin option key value
 		public static function option_remove($key) {
 
-			$options = get_option(WS_FORM_IDENTIFIER, $default);
+			$options = get_option(WS_FORM_IDENTIFIER, false);
 			$options_array = (is_array($options)) ? $options : array();
 
 			// If key exists, return the value
@@ -238,7 +238,8 @@
 
 			$time = ($date === false) ? time() : strtotime($date);
 			if($time === false) { return false; }
-			return date('Y-m-d H:i:s', $time);
+			$date = gmdate('Y-m-d H:i:s', $time);
+			return $date;
 		}
 
 		// Get request method
@@ -946,26 +947,35 @@
 									// No more instances of variable found
 									if($variable_index_of === false) { continue; }
 
-									$variable_index_of_bracket_start = strpos($parse_string, '(', $variable_index_of + strlen($parse_variable));
-									$variable_index_of_bracket_finish = strpos($parse_string, ')', $variable_index_of_bracket_start);
+									// Find bracket positions
+									$variable_index_of_bracket_start = false;
+									$variable_index_of_bracket_finish = false;
+									$parse_string_function = substr($parse_string, $variable_index_of + strlen('#' . $parse_variable));
+
+									// Bracket should immediately follow the variable name
+									if(substr($parse_string_function, 0, 1) == '(') {
+
+										$variable_index_of_bracket_start = $variable_index_of + strlen('#' . $parse_variable);
+										$variable_index_of_bracket_finish = strpos($parse_string, ')', $variable_index_of_bracket_start);
+									}
 
 									// Check brackets found
 									if(	($variable_index_of_bracket_start === false) ||
 										($variable_index_of_bracket_finish === false) ) {
 
 										// Shift index to look for next instance
-										$variable_index_start += strlen('#' . $parse_variable);
+										$variable_index_start = $variable_index_of + strlen('#' . $parse_variable);
 
 										// Get full string to parse
 										$parse_variable_full = '#' . $parse_variable;
 
 										// No brackets found so set attributes as blank
-										$variable_attribute_array_raw = [];
+										$variable_attribute_array = [];
 
 									} else {
 
 										// Shift index to look for next instance
-										$variable_index_start = $variable_index_of_bracket_finish;
+										$variable_index_start = $variable_index_of_bracket_finish + 1;
 
 										// Ensure bracket starts immediate after parse_variable
 										if((($variable_index_of_bracket_start - $variable_index_of) - strlen('#' . $parse_variable)) !== 0) { continue; };
@@ -992,7 +1002,6 @@
 									foreach($parse_variable_attributes as $parse_variable_attributes_index => $parse_variable_attribute) {
 
 										$parse_variable_attribute_id = $parse_variable_attribute['id'];
-										$parse_variable_attribute_valid = isset($parse_variable_attribute['valid']) ? $parse_variable_attribute['valid'] : false;
 
 										// Was attribute provided for this index?
 										$parse_variable_attribute_supplied = isset($variable_attribute_array[$parse_variable_attributes_index]);
@@ -1015,11 +1024,13 @@
 										}
 
 										// Check validity
+										$parse_variable_attribute_valid = isset($parse_variable_attribute['valid']) ? $parse_variable_attribute['valid'] : false;
 										if($parse_variable_attribute_valid !== false) {
 
 											if(!in_array($variable_attribute_array[$parse_variable_attributes_index], $parse_variable_attribute_valid)) {
 
-												$parse_variable_attribute_valid = $parse_variable_attribute_default;
+												// Syntax error - Attribute count
+												self::throw_error(sprintf(__('Syntax error, invalid attribute: %s (Expected: %s)', 'ws-form'), '#' . $parse_variable, implode(', ', $parse_variable_attribute_valid)));
 											}
 										}
 									}
@@ -1039,9 +1050,10 @@
 
 											$render_group_labels = $variable_attribute_array[0];
 											$render_section_labels = $variable_attribute_array[1];
-											$render_blank_fields = $variable_attribute_array[2];
+											$render_blank_fields = ($variable_attribute_array[2] == 'true');
+											$render_static_fields = ($variable_attribute_array[3] == 'true');
 
-											$value = self::parse_variables_fields_all((object) $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields);
+											$value = self::parse_variables_fields_all((object) $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields, $render_static_fields);
 
 											$parsed_variable = self::parse_variables_process($value, $form, $submit, $content_type, $depth + 1);
 
@@ -1062,7 +1074,6 @@
 											$value = self::parse_variables_meta_value($form, $meta, $content_type);
 
 											$parsed_variable = self::parse_variables_process($value, $form, $submit, $content_type, $depth + 1);
-											if($content_type == 'text/html') { $parsed_variable = htmlentities($parsed_variable); }
 
 											break;
 
@@ -1342,10 +1353,45 @@
 
 						$file_name = $file['name'];
 						$file_size = self::get_file_size($file['size']);
+						$file_type = $file['type'];
+						$file_path = $file['path'];
 
-						$value_array[] = $file_name . ' (' . $file_size . ')';
+						$file_data = false;
+						$file_html = $file_name . ' (' . $file_size . ')';
+
+						switch($file_type) {
+
+							case 'image/png':
+							case 'image/jpeg':
+							case 'image/svg+xml':
+
+								// Get base upload_dir
+								$upload_dir = wp_upload_dir()['basedir'];
+								$filename_source = $upload_dir . '/' . $file_path;
+
+								$file_data = file_get_contents($filename_source);
+						}
+
+						if($file_data !== false) {
+
+							switch($file_type) {
+
+								case 'image/png':
+								case 'image/jpeg':
+
+									$file_html = sprintf('<img src="data:%s;base64,%s" style="max-width: 100%%;" />', $file_type, base64_encode($file_data));
+									break;
+
+								case 'image/svg+xml':
+
+									$file_html = $file_data;
+									break;
+							}
+						}
+
+						$value_array[] = $file_html;
 					}
-
+	
 					$value = implode((($content_type == 'text/html') ? '<br />' : "\n"), $value_array);
 
 					break;
@@ -1399,15 +1445,15 @@
 		}
 
 		// Add populate values to fields
-		public static function parse_variables_fields_all($form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields) {
+		public static function parse_variables_fields_all($form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields, $render_static_fields) {
 
-			$fields_all = self::parse_variables_fields_all_group($form->groups, $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields);
+			$fields_all = self::parse_variables_fields_all_group($form->groups, $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields, $render_static_fields);
 
 			return $fields_all;
 		}
 
 		// Run through each group
-		public static function parse_variables_fields_all_group($groups, $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields) {
+		public static function parse_variables_fields_all_group($groups, $form, $submit, $content_type, $render_group_labels, $render_section_labels, $render_blank_fields, $render_static_fields) {
 
 			$fields_all = '';
 
@@ -1422,7 +1468,7 @@
 
 				if(isset($groups[$key]->sections)) {
 
-					$section_fields = self::parse_variables_fields_all_section($group->sections, $form, $submit, $content_type, $render_section_labels, $render_blank_fields);
+					$section_fields = self::parse_variables_fields_all_section($group->sections, $form, $submit, $content_type, $render_section_labels, $render_blank_fields, $render_static_fields);
 
 					if(($group_count > 0) && ($section_fields != '') && $render_group_labels) {
 
@@ -1450,7 +1496,7 @@
 		}
 
 		// Run through each section
-		public static function parse_variables_fields_all_section($sections, $form, $submit, $content_type, $render_section_labels, $render_blank_fields) {
+		public static function parse_variables_fields_all_section($sections, $form, $submit, $content_type, $render_section_labels, $render_blank_fields, $render_static_fields) {
 
 			$fields_all = '';
 
@@ -1468,7 +1514,7 @@
 
 				if(isset($sections[$key]->children)) {
 
-					$fields_all .= self::parse_variables_fields_all_section($section->children, $form, $submit, $content_type, $render_section_labels, $render_blank_fields);
+					$fields_all .= self::parse_variables_fields_all_section($section->children, $form, $submit, $content_type, $render_section_labels, $render_blank_fields, $render_static_fields);
 				}
 
 				if(isset($sections[$key]->fields)) {
@@ -1495,6 +1541,25 @@
 
 						$type = $field->type;
 						$field_type = $field_types[$type];
+
+						// Check for static fields
+						if($render_static_fields) {
+
+							switch($type) {
+
+								case 'texteditor' :
+
+									$fields_all .= WS_Form_Common::get_object_meta_value($field, 'text_editor', '');
+									continue;
+
+								case 'html' :
+
+									$fields_all .= WS_Form_Common::get_object_meta_value($field, 'html_editor', '');
+									continue;
+							}
+						}
+
+						// Check to ensure this field is saved
 						$submit_save = isset($field_type['submit_save']) ? $field_type['submit_save'] : false;
 						if(!$submit_save) { continue; }
 

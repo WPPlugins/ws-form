@@ -73,7 +73,7 @@
 			}
 
 			// Add section
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', 0, %u, NOW(), NOW(), %u, %u, 0);", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_SECTION_NAME), WS_Form_Common::get_user_id(), $sort_index, $this->group_id);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', 0, %u, '%s', '%s', %u, %u, 0);", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_SECTION_NAME), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $sort_index, $this->group_id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding section', 'ws-form')); }
 
 			// Get inserted ID
@@ -314,7 +314,7 @@
 			global $wpdb;
 
 			// Clone section
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, %u, NOW(), NOW(), %u, %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($this->label), $this->child_count, WS_Form_Common::get_user_id(), $this->sort_index, $this->group_id, $this->parent_section_id);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, %u, '%s', '%s', %u, %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($this->label), $this->child_count, WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $this->sort_index, $this->group_id, $this->parent_section_id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error cloning section', 'ws-form')); }
 
 			// Get new section ID

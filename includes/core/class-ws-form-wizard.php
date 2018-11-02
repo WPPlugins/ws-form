@@ -38,8 +38,8 @@
 			$sort_index = self::object_sort_index_get($this->table_name, 'wizard_category_id', $this->wizard_category_id);
 
 			// Add wizard
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, NOW(), NOW(), %u, %u, 
-				'%s', %u);", $this->table_name, self::DB_INSERT, $this->id, esc_sql($this->label), esc_sql($this->form), $this->wizard_category_id, ($this->pro_required ? 1 : 0), $this->svg, $sort_index);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, '%s', '%s', %u, %u, 
+				'%s', %u);", $this->table_name, self::DB_INSERT, $this->id, esc_sql($this->label), esc_sql($this->form), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $this->wizard_category_id, ($this->pro_required ? 1 : 0), $this->svg, $sort_index);
 			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adding field', 'ws-form')); }
 
 			// Get inserted ID

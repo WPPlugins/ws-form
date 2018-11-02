@@ -620,22 +620,81 @@
 			$options['action_' . $this->id] = array(
 
 				'label'		=>	$this->label,
-				'fields'	=>	array(
 
-					'action_' . $this->id . '_logo'	=>	array(
+				'groups'	=>	array(
 
-						'label'		=>	__('Email Logo', 'ws-form'),
-						'type'		=>	'image',
-						'button'	=>	'wsf-image',
-						'help'		=>	__('Use #email_logo in your email template to add this logo', 'ws-form')
+					'logo'	=>	array(
+
+						'heading'		=>	__('Logo', 'ws-form'),
+
+						'fields'	=>	array(
+
+							'action_' . $this->id . '_logo'	=>	array(
+
+								'label'		=>	__('Image', 'ws-form'),
+								'type'		=>	'image',
+								'button'	=>	'wsf-image',
+								'help'		=>	__('Use #email_logo in your email template to add this logo.', 'ws-form')
+							),
+
+							'action_' . $this->id . '_logo_size'	=>	array(
+
+								'label'		=>	__('Size', 'ws-form'),
+								'type'		=>	'image_size',
+								'default'	=>	'full',
+								'help'		=>	__('Recommended max dimensions: 400 x 200 pixels.')
+							)
+						)
 					),
 
-					'action_' . $this->id . '_logo_size'	=>	array(
+					'email_submission'	=>	array(
 
-						'label'		=>	__('Email Logo Size', 'ws-form'),
-						'type'		=>	'image_size',
-						'default'	=>	'full',
-						'help'		=>	__('Recommended max dimensions: 400 x 200 pixels')
+						'heading'		=>	__('#email_submission', 'ws-form'),
+
+						'fields'	=>	array(
+
+							'action_' . $this->id . '_group_labels'	=> array(
+
+								'label'		=>	__('Render Tab Labels', 'ws-form'),
+								'type'		=>	'select',
+								'default'	=>	'auto',
+								'options'	=>	array(
+
+									'auto'				=>	array('text' => __('Auto (Hidden if no sections in tab)', 'ws-form')),
+									'true'				=>	array('text' => __('Yes', 'ws-form')),
+									'false'				=>	array('text' => __('No', 'ws-form'))
+								)
+							),
+
+							'action_' . $this->id . '_section_labels'	=> array(
+
+								'label'		=>	__('Render Section Labels', 'ws-form'),
+								'type'		=>	'select',
+								'default'	=>	'auto',
+								'options'	=>	array(
+
+									'auto'				=>	array('text' => __('Auto (Hidden if no fields in section)', 'ws-form')),
+									'true'				=>	array('text' => __('Yes', 'ws-form')),
+									'false'				=>	array('text' => __('No', 'ws-form'))
+								)
+							),
+
+							'action_' . $this->id . '_static_fields'	=>	array(
+
+								'label'		=>	__('Render Static Fields', 'ws-form'),
+								'type'		=>	'checkbox',
+								'default'	=>	false,
+								'help'		=>	__('Render static fields such as text and HTML.')
+							),
+
+							'action_' . $this->id . '_exclude_empty'	=>	array(
+
+								'label'		=>	__('Exclude Empty Fields', 'ws-form'),
+								'type'		=>	'checkbox',
+								'default'	=>	true,
+								'help'		=>	__('Exclude empty fields in email templates.')
+							)
+						)
 					)
 				)
 			);

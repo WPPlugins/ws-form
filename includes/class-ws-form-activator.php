@@ -7,7 +7,7 @@
 
 			// These are set here to avoid problems if someone has both plugins installed and migrates from basic to PRO without de-activating the basic edition first. This ensures the PRO options are set up.
 			$ws_form_edition = 'basic';
-			$ws_form_version = '1.1.1';
+			$ws_form_version = '1.1.3';
 
 			$run_version_check = true;
 
@@ -15,13 +15,13 @@
 			$edition = WS_Form_Common::option_get('edition');
 
 			// If upgrading from basic to pro, force activation scripts to run
-			if($edition == 'basic' && ($edition != $ws_form_edition)) {
+			if($edition != $ws_form_edition) {
 
-				$run_version_check = false;
+				// Set edition
+				WS_Form_Common::option_set('edition', $ws_form_edition);
+
+				if($edition == 'basic') { $run_version_check = false; }
 			}
-
-			// Set edition
-			WS_Form_Common::option_set('edition', $ws_form_edition);
 
 			// Get current plug-in version
 			$version = WS_Form_Common::option_get('version');
@@ -333,7 +333,7 @@
 						// Use mode specific values
 						$value = $attributes['mode'][$mode];
 
-						WS_Form_Common::option_set($key, $value);
+						WS_Form_Common::option_set($key, $value, false);
 
 					} else if(isset($attributes['default'])) {
 
