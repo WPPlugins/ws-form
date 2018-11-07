@@ -145,16 +145,8 @@
 			// Check stamps
 			if($form['identifier'] != WS_FORM_IDENTIFIER) { self::api_throw_error(__('JSON corrupt (Not a WS Form JSON file)', 'ws-form')); }
 
-			// Delete meta
-			$ws_form_meta = New WS_Form_Meta();
-			$ws_form_meta->object = 'form';
-			$ws_form_meta->parent_id = $ws_form_form->id;
-			$ws_form_meta->db_delete_by_object();
-
-			// Delete form groups
-			$ws_form_group = New WS_Form_Group();
-			$ws_form_group->form_id = $ws_form_form->id;
-			$ws_form_group->db_delete_by_form();
+			// Reset form
+			$ws_form_form->db_import_reset();
 
 			// Build form
 			$ws_form_form->db_update_from_object($form, true, true);

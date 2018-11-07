@@ -208,9 +208,13 @@
 
 							return self::activate_error(sprintf(__('This appears to be an invalid license key for %s.', 'ws-form'), $this->name));
 
-						case 'no_activations_left':
+						case 'no_activations_left' :
 
 							return self::activate_error(__('Your license key has reached its activation limit.', 'ws-form'));
+
+						case 'invalid_item_id' :
+
+							return self::activate_error(__('Invalid item ID.', 'ws-form'));
 
 						default :
 

@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,12 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.1.4 =
+* Added: Option to include file and signature fields in emails (PRO)
+* Added: Image optimization and MIME type selector in file field type (PRO)
+* Bug Fix: Blank signature detection (PRO)
+* Bug Fix: Publish button fix on JSON form upload
 
 = 1.1.3 =
 * Added: Signature cropping, JPG background colors and inline embedding in emails (PRO)

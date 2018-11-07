@@ -1253,6 +1253,8 @@
 			$type = $meta['type'];
 			$value = $meta['value'];
 
+			if($value == '') { return ''; }
+
 			// HTML encode values
 			if($content_type == 'text/html' && !is_array($value)) {
 
@@ -1347,6 +1349,9 @@
 
 					if(empty($files)) { break; }
 
+					// Get embed setting
+					$action_email_embed_images = self::option_get('action_email_embed_images', true);
+
 					$value_array = array();
 
 					foreach($files as $file) {
@@ -1359,33 +1364,38 @@
 						$file_data = false;
 						$file_html = $file_name . ' (' . $file_size . ')';
 
-						switch($file_type) {
-
-							case 'image/png':
-							case 'image/jpeg':
-							case 'image/svg+xml':
-
-								// Get base upload_dir
-								$upload_dir = wp_upload_dir()['basedir'];
-								$filename_source = $upload_dir . '/' . $file_path;
-
-								$file_data = file_get_contents($filename_source);
-						}
-
-						if($file_data !== false) {
+						if($action_email_embed_images) {
 
 							switch($file_type) {
 
+								case 'image/gif':
 								case 'image/png':
 								case 'image/jpeg':
-
-									$file_html = sprintf('<img src="data:%s;base64,%s" style="max-width: 100%%;" />', $file_type, base64_encode($file_data));
-									break;
-
 								case 'image/svg+xml':
 
-									$file_html = $file_data;
-									break;
+									// Get base upload_dir
+									$upload_dir = wp_upload_dir()['basedir'];
+									$filename_source = $upload_dir . '/' . $file_path;
+
+									$file_data = @file_get_contents($filename_source);
+							}
+
+							if($file_data !== false) {
+
+								switch($file_type) {
+
+									case 'image/gif':
+									case 'image/png':
+									case 'image/jpeg':
+
+										$file_html = sprintf('<img src="data:%s;base64,%s" style="max-width: 100%%;" />', $file_type, base64_encode($file_data));
+										break;
+
+									case 'image/svg+xml':
+
+										$file_html = $file_data;
+										break;
+								}
 							}
 						}
 

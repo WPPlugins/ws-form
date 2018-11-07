@@ -351,27 +351,37 @@
 					// Set progress bar to 100%
 					status_bar.set_progress(100);
 
-					if(typeof response.form !== 'undefined') {
+					if(typeof(response.form) !== 'undefined') {
 
 						// If full form returned by API, load it
-						if((typeof response.form_full !== 'undefined') && response.form_full) {
+						if((typeof(response.form_full) !== 'undefined') && response.form_full) {
 
 							$.WS_Form.this.form = response.form;
 
 							// Build data cache
 							$.WS_Form.this.data_cache_build();
+
+							// Look for checksum
+							if(typeof(response.form.checksum) !== 'undefined' && typeof(response.form.published_checksum) !== 'undefined') {
+
+								// Save published checksum
+								$.WS_Form.this.published_checksum = response.form.published_checksum;
+
+								// Render publish button
+								$.WS_Form.this.publish_render(response.form.checksum);
+							}
 						}
 					}
 
 					// Save if we are using undo function (Called after success_callback to ensure response returned is in caches)
-					if(typeof response.history !== 'undefined') {
+					if(typeof(response.history) !== 'undefined') {
 
 						// Push to history stack
 						$.WS_Form.this.history_push(response);
 					}
 
 					// Call success script
-					if(typeof success_callback === 'function') { success_callback(response); }
+					if(typeof(success_callback) === 'function') { success_callback(response); }
 				},
 
 				// Bad request (Error from API)

@@ -665,7 +665,7 @@
 
 							// Rows
 							'mask_row'						=>	'<option id="#row_id" data-id="#data_id" value="#select_field_value"#attributes>#select_field_label</option>',
-							'mask_row_placeholder'			=>	'<option value="">#value</option>',
+							'mask_row_placeholder'			=>	'<option data-id="0" value="">#value</option>',
 							'mask_row_attributes'			=>	array('default', 'disabled'),
 							'mask_row_lookups'				=>	array('select_field_value', 'select_field_label'),
 							'datagrid_column_value'			=>	'select_field_value',
@@ -2394,8 +2394,8 @@
 					'sidebar_title_history'					=>	__('History', 'ws-form'),
 
 					// Sidebar - Expand / Contract
-					'data_sidebar_expand'				=>	__('Expand', 'ws-form'),
-					'data_sidebar_contract'				=>	__('Contract', 'ws-form'),
+					'data_sidebar_expand'					=>	__('Expand', 'ws-form'),
+					'data_sidebar_contract'					=>	__('Contract', 'ws-form'),
 
 					// Actions
 					'action_label_default'					=>	__('New action', 'ws-form'),

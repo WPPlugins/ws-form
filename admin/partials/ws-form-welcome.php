@@ -83,7 +83,7 @@
 
 <div class="wsf-welcome-copy">
 <div class="wsf-welcome-title"><?php _e('All Done!', 'ws-form') ?></div>
-<div class="wsf-welcome-intro"><?php _e('You\'re ready to create your first form', 'ws-form'); ?></div>
+<div class="wsf-welcome-intro"><?php _e('You\'re ready to create your first form.', 'ws-form'); ?></div>
 </div>
 
 <div class="wsf-container">

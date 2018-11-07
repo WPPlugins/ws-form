@@ -726,7 +726,7 @@
 			var object = action_single['object'];
 			var object_id = action_single['object_id'];
 			var object_row_id = (typeof action_single['object_row_id'] === 'undefined') ? false : action_single['object_row_id'];
-			if(object_row_id < 1) { object_row_id = false; }
+			if(object_row_id < 0) { object_row_id = false; }
 			var action = action_single['action'];
 			var value = (typeof action_single['value'] === 'undefined') ? false : this.parse_variables_process(action_single['value']);
 			var debug_action_value = value;

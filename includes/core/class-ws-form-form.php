@@ -222,6 +222,30 @@
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error publishing form', 'ws-form')); }
 		}
 
+		// Import reset
+		public function db_import_reset() {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('publish_form')) { return false; }
+
+			global $wpdb;
+
+			// Delete meta
+			$ws_form_meta = New WS_Form_Meta();
+			$ws_form_meta->object = 'form';
+			$ws_form_meta->parent_id = $this->id;
+			$ws_form_meta->db_delete_by_object();
+
+			// Delete form groups
+			$ws_form_group = New WS_Form_Group();
+			$ws_form_group->form_id = $this->id;
+			$ws_form_group->db_delete_by_form();
+
+			// Set form as published
+			$sql = sprintf("UPDATE %s SET status = 'draft', date_publish = NULL, date_updated = '%s', published = '', published_checksum = NULL WHERE id = %u LIMIT 1;", $this->table_name, WS_Form_Common::get_mysql_date(), $this->id);
+			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error resetting form', 'ws-form')); }
+		}
+
 		// Read - All
 		public function db_read_all($join = '', $where = '', $order_by = '', $limit = '', $offset = '', $count_submit_update_all = true, $bypass_user_capability_check = false) {
 
@@ -451,7 +475,6 @@
 			// Remove any variables that change each time checksum calculated or don't affect the public form
 			unset($form_array['checksum']);
 			unset($form_array['published_checksum']);
-			unset($form_array['published']);
 			unset($form_array['meta']->tab_index);
 			unset($form_array['meta']->breakpoint);
 

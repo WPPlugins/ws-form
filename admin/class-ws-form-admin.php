@@ -172,7 +172,11 @@
 				'edition'					=> WS_FORM_EDITION,
 
 				// Version
-				'version'					=> WS_FORM_VERSION
+				'version'					=> WS_FORM_VERSION,
+
+				// Date / time format
+				'date_format'				=> get_option('date_format'),
+				'time_format'				=> get_option('time_format')
 			);
 
 			// Form class

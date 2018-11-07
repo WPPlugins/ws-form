@@ -693,6 +693,14 @@
 								'type'		=>	'checkbox',
 								'default'	=>	true,
 								'help'		=>	__('Exclude empty fields in email templates.')
+							),
+
+							'action_' . $this->id . '_embed_images'	=>	array(
+
+								'label'		=>	__('Embed Images', 'ws-form'),
+								'type'		=>	'checkbox',
+								'default'	=>	true,
+								'help'		=>	__('If checked, file and signature images will be embedded in the email template.')
 							)
 						)
 					)
