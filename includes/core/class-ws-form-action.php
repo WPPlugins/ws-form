@@ -745,6 +745,18 @@
 			return array('error' => $api_response_error, 'error_message' => $api_response_error_message, 'response' => $api_response_body, 'http_code' => $api_response_http_code, 'headers' => $api_response_headers);
 		}
 
+		// Get API call header
+		public function api_get_header($response, $header) {
+
+			if(
+				!isset($response['headers']) ||
+				!isset($response['headers'][$header])
+
+			) { return false; }
+
+			return $response['headers'][$header];
+		}
+
 		// Get value of an object, otherwise return false if not set
 		public function get_object_value($field, $key) {
 

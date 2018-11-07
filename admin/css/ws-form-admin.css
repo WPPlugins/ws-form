@@ -108,7 +108,6 @@ body.admin_page_ws-form-welcome .error {
     max-width: 300px; }
 
 [data-action="wsf-image-reset"] {
-  opacity: 0;
   position: absolute;
   right: 6px;
   top: 6px; }

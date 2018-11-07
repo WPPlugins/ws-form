@@ -115,7 +115,7 @@
 			$api_response = parent::api_call($this->api_endpoint, 'comment-check', 'POST', $query_string, false, false, false, false, 'text/plain', 'application/x-www-form-urlencoded');
 
 			// Check for X-akismet-pro-tip header
-			if(($pro_tip = parent::api_get_header('X-akismet-pro-tip')) !== false) {
+			if(($pro_tip = parent::api_get_header($api_response, 'X-akismet-pro-tip')) !== false) {
 
 				switch($pro_tip) {
 
