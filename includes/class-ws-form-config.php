@@ -585,9 +585,9 @@
 
 						'divider' => array (
 
-							'label'					=>	__('Divider', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('Divider', 'ws-form'),
+							'label'				=>	__('Divider', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('Divider', 'ws-form'),
 							'mask_field'		=>	'<hr />',
 							'submit_save'		=>	false,
 							'submit_edit'		=>	false,
@@ -926,7 +926,7 @@
 
 						'hidden' => array (
 
-							'label'								=>	__('Hidden', 'ws-form'),
+							'label'						=>	__('Hidden', 'ws-form'),
 							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
 						),
 
@@ -964,6 +964,7 @@
 							'mask_preview'		=>	'#text_editor',
 							'submit_save'		=>	false,
 							'submit_edit'		=>	false,
+							'static'			=>	'text_editor',
 
 							'fieldsets'			=>	array(
 

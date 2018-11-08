@@ -670,6 +670,9 @@
 							break;
 					}
 
+					// Action
+					do_action('wsf_table_submit_action', $action, $submit_id);
+
 					// Process hidden columns
 					if($this->form_id == 0) { break; }
 

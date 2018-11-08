@@ -120,6 +120,7 @@
 
 			// Build attachments
 			$email_attachments = array();
+			$temp_path = get_temp_dir() . 'ws-form-' . $submit->hash;
 			if(is_array($this->attachments) && isset($submit->meta)) {
 
 				foreach($this->attachments as $attachment) {
@@ -136,8 +137,10 @@
 					if(!isset($field['value'])) { continue; }
 					$files = $field['value'];
 
+					// Check files
+					if(!is_array($files)) { continue; }
+
 					// Create temporary directory for storing attachment files
-					$temp_path = get_temp_dir() . 'ws-form-' . $submit->hash;
 					if(!file_exists($temp_path)) { mkdir($temp_path); }
 
 					// Get base upload_dir
@@ -146,13 +149,13 @@
 					// Process each file
 					foreach($files as $file) {
 
-						// Get filename
-						if(!isset($file['name'])) { continue; }
-						$filename_destination = $temp_path . '/' . $file['name'];
-
-						// Build file path
+						// Source
 						if(!isset($file['path'])) { continue; }
 						$filename_source = $upload_dir . '/' . $file['path'];
+
+						// Destination
+						if(!isset($file['name'])) { continue; }
+						$filename_destination = $temp_path . '/' . $file['name'];
 
 						// Copy file
 						if(!copy($filename_source, $filename_destination)) { self::error(sprintf(__('Unable to process attachment: %s', 'ws-form'), $file->name)); continue; }
@@ -162,6 +165,9 @@
 					}
 				}
 			}
+
+			// Attachments filter
+			$email_attachments = apply_filters('wsf_action_email_email_attachments', $email_attachments, $form, $submit, $config, $temp_path);
 
 			// Build headers
 			if(is_array($this->headers)) {

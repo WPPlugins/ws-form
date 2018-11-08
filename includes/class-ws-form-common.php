@@ -1416,6 +1416,9 @@
 
 					$input_type_datetime = WS_Form_Common::get_object_meta_value((object)$field, 'input_type_datetime', 'date');
 
+					// If submit is read from database, it is split into MySQL and presentable formats
+					if(is_array($value) && isset($value['mysql'])) { $value = $value['mysql']; }
+
 					$value = WS_Form_Common::get_date_by_type($value, $input_type_datetime);
 
 					break;
@@ -1553,20 +1556,21 @@
 						$field_type = $field_types[$type];
 
 						// Check for static fields
-						if($render_static_fields) {
+						$field_static = isset($field_type['static']) ? $field_type['static'] : false;
+						if($render_static_fields && $field_static) {
 
-							switch($type) {
+							if($field_static === true) {
 
-								case 'texteditor' :
+								// If static set to true, we use the mask_field
+								$mask_field = isset($field_type['mask_field']) ? $field_type['mask_field'] : '';
+								$fields_all .= self::parse_variables_process($mask_field, $form, $submit, $content_type);
 
-									$fields_all .= WS_Form_Common::get_object_meta_value($field, 'text_editor', '');
-									continue;
+							} else {
 
-								case 'html' :
-
-									$fields_all .= WS_Form_Common::get_object_meta_value($field, 'html_editor', '');
-									continue;
+								// Get meta value
+								$fields_all .= self::parse_variables_process(self::get_object_meta_value($field, $field_static, ''));
 							}
+							continue;
 						}
 
 						// Check to ensure this field is saved

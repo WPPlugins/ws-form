@@ -417,8 +417,6 @@
 			}
 			echo $api_json_response;
 
-			header("connection: close");
-
 			// Stop execution
 			exit;
 		}

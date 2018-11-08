@@ -257,6 +257,8 @@
 						$actions['edit'] = 		sprintf('<a href="#%1$u" data-action="wsf-edit" data-id="%1$u">%2$s</a>', $id, __('Edit', 'ws-form'));
 					}
 
+					$actions['view'] = 			sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
+
 					// User capability check
 					if(WS_Form_Common::can_user('delete_submission')) {
 
@@ -268,9 +270,10 @@
 
 						$actions['export'] = 	sprintf('<a href="#" data-action="wsf-export" data-id="%u">%s</a>',$id, __('Export CSV', 'ws-form'));
 					}
-
-					$actions['view'] = 		sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
 			}
+
+			// Apply filter
+			$actions = apply_filters('wsf_table_submit_column_actions', $actions, $item, $status);
 
 			return $title . $this->row_actions($actions);
 		}
