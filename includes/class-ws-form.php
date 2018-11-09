@@ -149,7 +149,8 @@ final class WS_Form {
 		$plugin_admin = new WS_Form_Admin($this->get_plugin_name(), $this->get_version());
 
 		// Actions
-		$this->loader->add_action('init', $plugin_admin, 'init');
+		$this->loader->add_action('init', $plugin_admin, 'register_block');
+		$this->loader->add_action('enqueue_block_editor_assets', $plugin_admin, 'enqueue_block_editor_assets');
 		$this->loader->add_action('wp_loaded', $plugin_admin, 'wp_loaded');
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_styles');
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts');

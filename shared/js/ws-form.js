@@ -990,11 +990,13 @@
 	// Get object meta value
 	$.WS_Form.prototype.has_object_meta_key = function (object, key) {
 
-		if(typeof object === 'undefined') { return false; }
+		return (
 
-		if(typeof object.meta === 'undefined') { return false; }
-
-		return (typeof object.meta[key] !== 'undefined');
+			(typeof object !== 'undefined') &&
+			(typeof object.meta !== 'undefined') &&
+			(typeof object.meta[key] !== 'undefined') &&
+			(object.meta[key] != '')
+		);
 	}
 
 	// Parse WS Form variables

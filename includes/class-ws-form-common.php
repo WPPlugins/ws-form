@@ -900,10 +900,6 @@
 			$current_user = WS_Form_Action::get_user();
 			if($current_user === false) {
 
-				if(!function_exists('wp_get_current_user')) {
-
-					include_once(ABSPATH . 'wp-includes/pluggable.php');
-				}
 				$current_user = wp_get_current_user();
 			}
 
@@ -1624,11 +1620,6 @@
 
 		// Check if user can do a WordPress capability (current_user_can not available on public side)
 		public static function can_user($capability) {
-
-			if(!function_exists('wp_get_current_user')) {
-
-				include_once(ABSPATH . 'wp-includes/pluggable.php');
-			}
 
 			return current_user_can($capability);
 		}

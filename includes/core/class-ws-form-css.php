@@ -637,10 +637,6 @@
 	margin-bottom: <?php echo $grid_gutter . $unit_of_measurement; ?>;
 }
 
-.wsf-field-wrapper[data-type="texteditor"] {
-	margin-bottom: 0;
-}
-
 .wsf-inline {
 <?php if ($flex) { ?>
 	align-items: baseline;

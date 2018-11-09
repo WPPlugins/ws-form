@@ -550,45 +550,61 @@
 		    return $init_array;
 		}
 
-		public function init() {
-
-			if(!function_exists('register_block_type')) { return false; }
-
-			wp_register_script(
-
-				'wsf-block',
-				plugins_url('admin/js/ws-form-block.js', WS_FORM_PLUGIN_ROOT_FILE),
-				array('wp-blocks', 'wp-element')
-			);
+		// Gutenberg Editor Block
+		public function enqueue_block_editor_assets() {
 
 			// Get forms from API
 			$ws_form_form = New WS_Form_Form();
 			$forms = $ws_form_form->db_read_all('', 'NOT status="trash"', 'label', '', '', false);
 
+			// Enqueue block JavaScript in footer
+			wp_enqueue_script(
+
+				'wsf-block',
+				plugins_url('admin/js/ws-form-block.js', WS_FORM_PLUGIN_ROOT_FILE),
+				array('wp-blocks', 'wp-element', 'wp-components', 'wp-editor'),
+				$this->version,
+				true
+			);
+
+			// Localize block JavaScript
 			wp_localize_script('wsf-block', 'wsf_settings_block', array(
 
-				'forms'						=> $forms,
+				'title'						=> __('WS Form', 'ws-form'),
 				'intro'						=> __('Select the form you would like to insert into this block:', 'ws-form'),
 				'intro_no_forms'			=> __("You haven't created any forms yet.", 'ws-form'),
 				'intro_no_forms_link'		=> WS_Form_Common::get_admin_url('ws-form-add'),
 				'intro_no_forms_link_text'	=> __('Click here to create a form', 'ws-form'),
 				'select'					=> __('Select form...', 'ws-form'),
+				'forms'						=> $forms
 			));
+		}
 
-			register_block_type('wsf-block/form-add', array(
+		// Gutenberg Editor Block - Register
+		public function register_block() {
 
-				'editor_script' => 'wsf-block',
-				'render_callback' => array($this, 'block_render'),
-			));
+			if(function_exists('register_block_type')) {
+
+				register_block_type('wsf-block/form-add', array(
+
+					'editor_script' => 'wsf-block',
+					'render_callback' => array($this, 'block_render'),
+				));
+			}
 		}
 
 		// Block rendering
 		public function block_render($attributes, $content) {
 
+			// Do not render on preview
+			if(isset($_GET['wsf_preview_form_id'])) { return ''; }
+
+			// Do not render if form ID is not set
 			if(!isset($attributes['form_id'])) { return ''; }
 
 			$form_id = absint($attributes['form_id']);
 
+			// Do not render if form ID = 0
 			if($form_id == 0) { return ''; }
 
 			return sprintf('[%s id="%u"]', WS_FORM_SHORTCODE, $form_id);
@@ -1136,7 +1152,6 @@
 
 			// Upgrade to PRO
 			array_unshift($links, sprintf('<a href="%s">%s</a>', WS_Form_Common::get_plugin_website_url('', 'plugins'), __('Upgrade to PRO', 'ws-form')));
-
 			// Settings
 			array_unshift($links, sprintf('<a href="%s">%s</a>', WS_Form_Common::get_admin_url('ws-form-settings'), __('Settings', 'ws-form')));
 

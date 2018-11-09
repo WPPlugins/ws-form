@@ -81,7 +81,6 @@
 				// Load template into string
 				$template_html = file_get_contents($template_file);
 
-
 				// Look for the_content(
 				if(strpos($template_html, 'the_content(') !== false) {
 

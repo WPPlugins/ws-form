@@ -1,7 +1,9 @@
-var el = wp.element.createElement,
+'use strict';
+
+var el 					= wp.element.createElement,
 	register_block_type = wp.blocks.registerBlockType,
-	block_style = { backgroundColor: '#900', color: '#fff', padding: '20px' },
-	icon_el = el(
+	block_style			= { backgroundColor: '#900', color: '#fff', padding: '20px' },
+	icon_el 			= el(
 
 		'svg',
 		{ width: 20, height: 20, class: 'dashicon' },
@@ -13,7 +15,7 @@ var el = wp.element.createElement,
 
 register_block_type('wsf-block/form-add', {
 
-    title: 'WS Form',
+    title: wsf_settings_block.title,
 
     icon: icon_el,
 
@@ -23,8 +25,8 @@ register_block_type('wsf-block/form-add', {
 
 		form_id: {
 
-			type: 'integer',
-			default: 0
+			type: 'string',
+			default: '0'
 		}
 	},
 

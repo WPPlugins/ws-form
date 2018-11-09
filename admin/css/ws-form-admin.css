@@ -21,6 +21,7 @@ body.admin_page_ws-form-welcome #wpfooter p {
   color: #A7A8AA; }
 
 body.admin_page_ws-form-welcome .update-nag,
+body.admin_page_ws-form-welcome .updated,
 body.admin_page_ws-form-welcome .notice,
 body.admin_page_ws-form-welcome .error {
   display: none !important; }
@@ -410,6 +411,27 @@ body.ws-form_page_ws-form-settings {
   body.ws-form_page_ws-form-settings .wp-header-end {
     margin: -2px 0 0;
     visibility: hidden; }
+  body.toplevel_page_ws-form .update-nag,
+  body.toplevel_page_ws-form .updated,
+  body.toplevel_page_ws-form .notice,
+  body.toplevel_page_ws-form .error,
+  body.ws-form_page_ws-form-add .update-nag,
+  body.ws-form_page_ws-form-add .updated,
+  body.ws-form_page_ws-form-add .notice,
+  body.ws-form_page_ws-form-add .error,
+  body.admin_page_ws-form-edit .update-nag,
+  body.admin_page_ws-form-edit .updated,
+  body.admin_page_ws-form-edit .notice,
+  body.admin_page_ws-form-edit .error,
+  body.ws-form_page_ws-form-submit .update-nag,
+  body.ws-form_page_ws-form-submit .updated,
+  body.ws-form_page_ws-form-submit .notice,
+  body.ws-form_page_ws-form-submit .error,
+  body.ws-form_page_ws-form-settings .update-nag,
+  body.ws-form_page_ws-form-settings .updated,
+  body.ws-form_page_ws-form-settings .notice,
+  body.ws-form_page_ws-form-settings .error {
+    position: relative; }
 
 body.admin_page_ws-form-edit #wpcontent {
   overflow-y: auto; }
@@ -418,7 +440,10 @@ body.admin_page_ws-form-edit #wpbody-content {
   padding-bottom: 74px; }
 
 @media only screen and (min-width: 851px) {
-  body.admin_page_ws-form-edit .notice {
+  body.admin_page_ws-form-edit .update-nag,
+  body.admin_page_ws-form-edit .updated,
+  body.admin_page_ws-form-edit .notice,
+  body.admin_page_ws-form-edit .error {
     margin-right: 307px; } }
 
 body.admin_page_ws-form-edit.mobile .wsf-column-size,
@@ -3038,7 +3063,10 @@ body.ws-form_page_ws-form-submit a:focus {
   -webkit-box-shadow: none;
           box-shadow: none; }
 
+body.ws-form_page_ws-form-submit .update-nag,
+body.ws-form_page_ws-form-submit .updated,
 body.ws-form_page_ws-form-submit .notice,
+body.ws-form_page_ws-form-submit .error,
 body.ws-form_page_ws-form-submit #screen-meta,
 body.ws-form_page_ws-form-submit #screen-meta-links,
 body.ws-form_page_ws-form-submit .wsf-heading,
@@ -3047,7 +3075,10 @@ body.ws-form_page_ws-form-submit #wsf-submissions {
   transition: margin-right 400ms ease-in-out; }
 
 @media only screen and (min-width: 851px) {
-  body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open .notice {
+  body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open .update-nag,
+  body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open .updated,
+  body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open .notice,
+  body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open .error {
     margin-right: 307px; }
   body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open #screen-meta,
   body.ws-form_page_ws-form-submit #wpcontent.wsf-sidebar-open #screen-meta-links {
@@ -3133,7 +3164,10 @@ body.ws-form_page_ws-form-submit .alignleft.actions input[type=text] {
     body.ws-form_page_ws-form-submit .wp-header-end,
     body.ws-form_page_ws-form-submit .subsubsub,
     body.ws-form_page_ws-form-submit .wrap h1.wp-heading-inline,
+    body.ws-form_page_ws-form-submit .update-nag,
+    body.ws-form_page_ws-form-submit .updated,
     body.ws-form_page_ws-form-submit .notice,
+    body.ws-form_page_ws-form-submit .error,
     body.ws-form_page_ws-form-submit #wsf-submissions,
     body.ws-form_page_ws-form-submit .wsf-button,
     body.ws-form_page_ws-form-submit .wsf-submit-file-view,

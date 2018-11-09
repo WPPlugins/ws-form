@@ -21,6 +21,13 @@
 		this.window_resize_init();
 
 		// Key down events
+		this.keydown_events_init();
+	};
+
+	// Key down events
+	$.WS_Form.prototype.keydown_events_init = function() {
+
+		// Key down events
 		$(document).keydown(function(e) {
 
 			// Command (Mac) / Ctrl (PC)
@@ -37,7 +44,7 @@
 				}
 			}
 		});
-	};
+	}
 
 	// Window - Resize - Init
 	$.WS_Form.prototype.window_resize_init = function(sidebar_obj) {
@@ -8930,6 +8937,9 @@
 				// Initialize the submit page
 				$.WS_Form.this.wp_list_table_submit_init();
 
+				// Initialize key down events
+				$.WS_Form.this.keydown_events_init();
+
 				// Loader off
 				$.WS_Form.this.loader_off()
 
@@ -9569,38 +9579,7 @@
 			// Save
 			$('[data-action="wsf-sidebar-save"]', sidebar_outer_obj).click(function() {
 
-				// Build form data
-				var form_submit_obj = $('#ws-form-submit');
-				var form_data = new FormData(form_submit_obj[0]);
-
-				// Update submit meta data
-				for(var meta_key in submit_scratch.meta) {
-
-					// Only process field meta
-					if(meta_key.indexOf($.WS_Form.this.field_name_prefix) == -1) { continue; }
-
-					// Get value from form data and assign to submit meta value
-					var meta_value = (form_data.get(meta_key) !== null) ? form_data.get(meta_key) : (form_data.getAll(meta_key + '[]') ? form_data.getAll(meta_key + '[]') : '');
-					submit_scratch.meta[meta_key]['value'] = meta_value;
-
-					// Removed processed references
-					delete(submit_scratch.meta[meta_key]['processed']);
-				}
-
-				// Push to API
-				var params = {
-
-					'id' :			$.WS_Form.this.form_id,
-					'submit_id' :	submit_scratch.id,
-					'submit' :		submit_scratch
-				};
-
-				// Call AJAX request
-				$.WS_Form.this.api_call('submit/' + submit_scratch.id, 'PUT', params, function(response) {
-
-					// Reload
-					location.reload();
-				});
+				$.WS_Form.this.submit_button_save(submit_scratch);
 			});
 
 			// Trash
@@ -9614,9 +9593,12 @@
 			// Cancel
 			$('[data-action="wsf-sidebar-cancel"]', sidebar_outer_obj).click(function() {
 
-				// View submit
-				$.WS_Form.this.submit_render(submit_scratch.id, true);
+				$.WS_Form.this.submit_button_cancel(submit_scratch);
 			});
+
+			// Set up key shortcuts
+			$.WS_Form.this.keydown[27] = {'function': function() { $.WS_Form.this.submit_button_cancel(submit_scratch); }, 'ctrl_key': false};
+			$.WS_Form.this.keydown[83] = {'function': function() { $.WS_Form.this.submit_button_save(submit_scratch); }, 'ctrl_key': true};
 
 		}
 
@@ -9633,6 +9615,53 @@
 			$('html').css({'overflow':'hidden'});
 			$('body').css({'overflow':'auto','-webkit-overflow-scrolling':'touch'});
 		}
+	}
+
+	// Submit - Save
+	$.WS_Form.prototype.submit_button_save = function(submit_scratch) {
+
+		// Build form data
+		var form_submit_obj = $('#ws-form-submit');
+		var form_data = new FormData(form_submit_obj[0]);
+
+		// Update submit meta data
+		for(var meta_key in submit_scratch.meta) {
+
+			// Only process field meta
+			if(meta_key.indexOf(this.field_name_prefix) == -1) { continue; }
+
+			// Get value from form data and assign to submit meta value
+			var meta_value = (form_data.get(meta_key) !== null) ? form_data.get(meta_key) : (form_data.getAll(meta_key + '[]') ? form_data.getAll(meta_key + '[]') : '');
+			submit_scratch.meta[meta_key]['value'] = meta_value;
+
+			// Removed processed references
+			delete(submit_scratch.meta[meta_key]['processed']);
+		}
+
+		// Push to API
+		var params = {
+
+			'id' :			this.form_id,
+			'submit_id' :	submit_scratch.id,
+			'submit' :		submit_scratch
+		};
+
+		// Call AJAX request
+		this.api_call('submit/' + submit_scratch.id, 'PUT', params, function(response) {
+
+			// Reload
+			location.reload();
+		});
+	}
+
+	// Submit - Cancel
+	$.WS_Form.prototype.submit_button_cancel = function(submit_scratch) {
+
+		// Clear keyup functions
+		$.WS_Form.this.keydown = [];
+
+		// View submit
+		$.WS_Form.this.submit_render(submit_scratch.id, true);
 	}
 
 	// Submit - Actions HTML

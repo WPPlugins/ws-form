@@ -1631,14 +1631,24 @@
 
 			var field = this.field_data_cache[field_id];
 
-			if(
+			// Process help?
+			var help = this.get_object_meta_value(field, 'help', '', false, true);
+			var process_help = (
 
-				// Check if field has these meta keys
+				(help.indexOf('#character_') !== -1) ||
+				(help.indexOf('#word_') !== -1)
+			);
+
+			// Process min or max?
+			var process_min_max = (
+
 				this.has_object_meta_key(field, 'min_length') ||
 				this.has_object_meta_key(field, 'max_length') ||
 				this.has_object_meta_key(field, 'min_length_words') ||
 				this.has_object_meta_key(field, 'max_length_words')
-			) {
+			);
+
+			if(process_min_max || process_help) {
 
 				// Process count functionality on field
 				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id, obj);
@@ -1659,15 +1669,8 @@
 		var field_wrapper_obj = obj.closest('[data-type]');
 		var field_id = field_wrapper_obj.attr('data-id');
 		var field = this.field_data_cache[field_id];
-		var help = this.get_object_meta_value(field, 'help', '', false, true);
 
-		// If #character_ and #word_ not present, don't bother processing
-		if(
-			(help.indexOf('#character_') === -1) &&
-			(help.indexOf('#word_') === -1)
-		) {
-			return false;
-		}
+		// Process invalid feedback
 
 		// Get minimum and maximum character count
 		var min_length = this.get_object_meta_value(field, 'min_length', '');
@@ -1735,6 +1738,17 @@
 
 			// Reset invalid feedback
 			this.set_invalid_feedback(obj, invalid_feedback_obj, '', object_id);
+		}
+
+		// Process help
+		var help = this.get_object_meta_value(field, 'help', '', false, true);
+
+		// If #character_ and #word_ not present, don't bother processing
+		if(
+			(help.indexOf('#character_') === -1) &&
+			(help.indexOf('#word_') === -1)
+		) {
+			return true;
 		}
 
 		// Get language

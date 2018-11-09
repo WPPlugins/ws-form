@@ -376,31 +376,6 @@
 			// Set HTTP content type head
 			header('Content-Type: application/json');
 
-			// API error
-			if($this->ws_form_submit->error) {
-
-				// Set error message
-				$json_array['error_message'] = $this->ws_form_submit->error_message;
-
-				// Set response code
-				switch($this->ws_form_submit->error_code) {
-
-					case '403' :
-
-						header('HTTP/1.1 403 Forbidden', true, 403);
-						break;
-
-					case '404' :
-
-						header('HTTP/1.1 404 Not Found', true, 403);
-						break;
-
-					default :
-
-						header('HTTP/1.1 400 Bad Request', true, 400);
-				}
-			}
-
 			// Push JSON response
 			$api_json_response = json_encode($json_array);
 			if(json_last_error() !== 0) {
@@ -414,7 +389,35 @@
 					'error' => 			true,
 					'error_message' =>	'JSON encoding error: ' . json_last_error_msg() . ' (' . json_last_error() . ')'
 				]);
+
+			} else {
+
+				// API error
+				if($this->ws_form_submit->error) {
+
+					// Set error message
+					$json_array['error_message'] = $this->ws_form_submit->error_message;
+
+					// Set response code
+					switch($this->ws_form_submit->error_code) {
+
+						case '403' :
+
+							header('HTTP/1.1 403 Forbidden', true, 403);
+							break;
+
+						case '404' :
+
+							header('HTTP/1.1 404 Not Found', true, 403);
+							break;
+
+						default :
+
+							header('HTTP/1.1 400 Bad Request', true, 400);
+					}
+				}
 			}
+
 			echo $api_json_response;
 
 			// Stop execution

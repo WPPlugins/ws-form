@@ -36,7 +36,7 @@
 			global $wpdb;
 
 			// Add form
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', '%s');", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_FORM_NAME), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', '%s');", $this->table_name, self::DB_INSERT, esc_sql(__('New form', 'ws-form')), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_user_id(), WS_FORM_VERSION);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding form', 'ws-form')); }
 
 			// Get inserted ID
