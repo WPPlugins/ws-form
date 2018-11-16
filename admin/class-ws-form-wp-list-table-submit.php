@@ -211,7 +211,7 @@
 			$icon = isset($file_types[$mime_type]) ? $file_types[$mime_type]['icon'] : $file_types['default']['icon'];
 
 			// Download
-			$return_html = sprintf('<a href="%shelper/file_download?hash=%s&field_id=%u&file_index=%u&_wpnonce=%s&download=1" title="%s">%s</a>', WS_Form_Common::get_api_base_path(), urlencode($hash), $id, $index, wp_create_nonce('wp_rest'), htmlentities($name), WS_Form_Config::get_icon_16_svg($icon));
+			$return_html = sprintf('<a href="%s" title="%s">%s</a>', WS_Form_Common::get_api_path('helper/file_download', sprintf('hash=%s&field_id=%u&file_index=%u&_wpnonce=%s&download=1', urlencode($hash), $id, $index, wp_create_nonce('wp_rest'))), htmlentities($name), WS_Form_Config::get_icon_16_svg($icon));
 
 			return $return_html;
 		}

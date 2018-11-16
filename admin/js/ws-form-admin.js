@@ -9940,7 +9940,11 @@
 
 		if(typeof(download) === 'undefined') { var download = false; }
 
-		return ws_form_settings.url + 'helper/file_download?hash=' + hash + '&field_id=' + id + '&file_index=' + index + '&_wpnonce=' + ws_form_settings.nonce + (download ? '&download=1' : '');
+		var path = 'helper/file_download';
+
+		var query_string = 'hash=' + hash + '&field_id=' + id + '&file_index=' + index + '&_wpnonce=' + ws_form_settings.nonce + (download ? '&download=1' : '');
+
+		return ws_form_settings.url + (ws_form_settings.permalink_postname ? path + '?' + query_string : encodeURIComponent(path) + '&' + query_string);
 	}
 
 	// Render submit row

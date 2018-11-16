@@ -53,7 +53,7 @@
 				case 'ws-form_page_ws-form-add' : 		// Form - Add
 				case 'admin_page_ws-form-edit' :
 
-					wp_enqueue_style($this->plugin_name . '-css-layout', WS_Form_Common::get_api_base_path() . 'helper/ws_form_css_admin', array(), $this->version, 'all');
+					wp_enqueue_style($this->plugin_name . '-css-layout', WS_Form_Common::get_api_path('helper/ws_form_css_admin'), array(), $this->version, 'all');
 					break;
 
 				// CSS - JQuery UI
@@ -142,7 +142,10 @@
 				'nonce'						=>	wp_create_nonce('wp_rest'),
 
 				// URL
-				'url'						=>	WS_Form_Common::get_api_base_path(),
+				'url'						=>	WS_Form_Common::get_api_path(),
+
+				// Permalink
+				'permalink_postname'		=>	(get_option('permalink_structure') == '/%postname%/'),
 
 				// Admin framework
 				'framework_admin'			=> 'ws-form',

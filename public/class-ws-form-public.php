@@ -48,7 +48,7 @@
 			// CSS - Layout
 			if((WS_Form_Common::option_get('css_layout', true)) && (WS_Form_Common::option_get('framework', 'ws-form') == 'ws-form')) {
 
-				wp_enqueue_style($this->plugin_name . '-css-layout', WS_Form_Common::get_api_base_path() . 'helper/ws_form_css', array(), $this->version, 'all');
+				wp_enqueue_style($this->plugin_name . '-css-layout', WS_Form_Common::get_api_path('helper/ws_form_css'), array(), $this->version, 'all');
 			}
 
 
@@ -61,7 +61,7 @@
 
 				} else {
 
-					wp_enqueue_style($this->plugin_name . '-css-skin', WS_Form_Common::get_api_base_path() . 'helper/ws_form_css_skin', array(), $this->version, 'all');
+					wp_enqueue_style($this->plugin_name . '-css-skin', WS_Form_Common::get_api_path('helper/ws_form_css_skin'), array(), $this->version, 'all');
 				}
 			}
 		}
@@ -261,7 +261,7 @@
 				'nonce'					=>	wp_create_nonce('wp_rest'),
 
 				// URL
-				'url'					=>	WS_Form_Common::get_api_base_path(),
+				'url'					=>	WS_Form_Common::get_api_path(),
 
 				// Admin URL
 				'admin_url'				=>	admin_url(),

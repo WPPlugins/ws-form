@@ -417,13 +417,26 @@
 	    }
 
 		// Get API base path
-		public static function get_api_base_path() {
+		public static function get_api_path($path = '', $query_string = false) {
 
 			// Check permalinks
-			$api_base_path = (get_option('permalink_structure') == '/%postname%/') ? get_site_url() . '/wp-json/' : get_site_url() . '/?rest_route=/';
-			$api_base_path .= WS_FORM_RESTFUL_NAMESPACE . '/';
+			$permalink_post = (get_option('permalink_structure') == '/%postname%/');
 
-			return $api_base_path;
+			$api_path = get_site_url();
+
+			if($permalink_post) {
+
+				$api_path .= '/wp-json/' . WS_FORM_RESTFUL_NAMESPACE . '/' . $path;
+				if($query_string !== false) { $api_path .= '?' . $query_string; }
+
+			} else {
+
+				$path = '/' . WS_FORM_RESTFUL_NAMESPACE . '/' . $path;
+				$api_path .= '/?rest_route=' . rawurlencode($path);
+				if($query_string !== false) { $api_path .= '&' . $query_string; }
+			}
+
+			return $api_path;
 		}
 
 		// Is debug enabled?
