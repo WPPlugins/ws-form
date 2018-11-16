@@ -345,6 +345,12 @@
 			$submit = WS_Form_Common::get_query_var('submit', false, $parameters);
 			if(!$submit) { return false; }
 
+			// Serialize actions (We need to do this because the actions are sent to us as an array)
+			if(isset($submit['actions']) && is_array($submit['actions'])) {
+
+				$submit['actions'] = serialize($submit['actions']);
+			}
+
 			// Put field
 			$ws_form_submit->db_update_from_object($submit);
 

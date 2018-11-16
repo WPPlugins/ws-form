@@ -238,3 +238,9 @@
     fill: #000000; }
   #wsf-debug .wsf-debug-instance-panel {
     overflow-y: scroll; }
+
+.wsf-debug-scroll-lock {
+  height: 100%;
+  overflow: hidden;
+  width: 100%;
+  position: fixed; }

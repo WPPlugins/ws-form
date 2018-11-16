@@ -6690,11 +6690,13 @@
 		var object_data_old = $.WS_Form.this.get_object_data(object, object_id);
 		if(object_data_old === false) { $.WS_Form.this.error('error_object_data'); }
 
-		// Get data grid data of original old
+		// Get data grid data of original old (Will be false if no existing conditional exists)
 		var meta_value_old = $.WS_Form.this.get_object_meta_value(object_data_old, meta_key, false);
-		if(meta_value_old === false) { $.WS_Form.this.error('error_object_meta_value'); }
 
-		if(typeof meta_value_old.groups[group_index] !== 'undefined') {
+		if(
+			(meta_value_old !== false) &&
+			(typeof(meta_value_old.groups[group_index]) !== 'undefined')
+		) {
 
 			// Loader on
 			$.WS_Form.this.loader_on();

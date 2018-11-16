@@ -116,7 +116,6 @@
 		// Client side form validation
 		this.form_validation();
 
-
 		// Required
 		this.form_required();
 

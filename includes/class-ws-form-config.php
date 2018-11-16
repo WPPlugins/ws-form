@@ -2305,6 +2305,7 @@
 					'confirm_group_delete'				=>	__('Are you sure you want to delete this tab?', 'ws-form'),
 					'confirm_section_delete'			=>	__('Are you sure you want to delete this section?', 'ws-form'),
 					'confirm_field_delete'				=>	__('Are you sure you want to delete this field?', 'ws-form'),
+					'confirm_action_repost'				=>	__('Are you sure you want to re-run this action?', 'ws-form'),
 					'confirm_submit_delete'				=>	__('Are you sure you want to trash this submission', 'ws-form'),
 
 					// Blanks
