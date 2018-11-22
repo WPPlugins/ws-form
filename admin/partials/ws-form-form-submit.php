@@ -63,26 +63,30 @@
 <!-- /Submissions Table -->
 
 <!-- View / Edit Sidebar -->
-<div id="wsf-sidebar-submit" class="wsf-sidebar wsf-sidebar-closed">
+<div id="wsf-sidebars">
 
-	<!-- Header -->
-	<div class="wsf-sidebar-header">
+	<div id="wsf-sidebar-submit" class="wsf-sidebar wsf-sidebar-closed">
 
-		<h2>
-			
-			<?php
+		<!-- Header -->
+		<div class="wsf-sidebar-header">
 
-				WS_Form_Common::render_icon_16_svg('table'); _e('Submission', 'ws-form');
-			?>
+			<h2>
+				
+				<?php
 
-			<!-- Submit ID -->
-			<span></span>
+					WS_Form_Common::render_icon_16_svg('table'); _e('Submission', 'ws-form');
+				?>
 
-		</h2>
+				<!-- Submit ID -->
+				<span></span>
+
+			</h2>
+
+		</div>
+		<!-- /Header -->
 
 	</div>
-	<!-- /Header -->
-
+	
 </div>
 <!-- /View / Edit Sidebar -->
 
