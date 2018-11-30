@@ -22,8 +22,8 @@
 			$column_class = $framework['columns']['column_css_selector'];
 			$columns_default = $framework['columns']['column_count'];
 
-			// Is Flex enabled?
-			$flex = WS_Form_Common::option_get('flex_admin', false);
+			// Render method
+			$render_method_admin = WS_Form_Common::option_get('render_method_admin', 'flex');
 
 			// Get current framework breakpoints
 			$breakpoints_outer = $framework['breakpoints'];
@@ -33,6 +33,42 @@
 			$css_return = ".wsf-group:before {\n\tbackground-image: repeating-linear-gradient(to right, #E5E5E5, #E5E5E5 calc((100% / $columns) - 12px), transparent calc((100% / $columns) - 12px), transparent calc(100% / $columns));\n\tbackground-size: calc(100% + 12px) 100%;\n}\n\n";
 			$css_return .= ".wsf-section > .wsf-section-inner:before {\n\tbackground-image: repeating-linear-gradient(to right, #E5E5E5, #E5E5E5 calc((100% / $columns) - 12px), transparent calc((100% / $columns) - 12px), transparent calc(100% / $columns));\n\tbackground-size: calc(100% - 12px) 100%;\n\tbackground-position-x: 12px;\n}\n\n";
 
+			// Grid
+			$css_return .= ".wsf-sections, .wsf-fields {\n";
+
+			switch($render_method_admin) {
+
+				case 'flex' :
+
+					$css_return .= "\tdisplay: -webkit-box;\n";
+					$css_return .= "\tdisplay: -ms-flexbox;\n";
+					$css_return .= "\tdisplay: flex;\n";
+					$css_return .= "\t-ms-flex-wrap: wrap;\n";
+					$css_return .= "\tflex-wrap: wrap;\n";
+					break;
+
+				default :
+
+					$css_return .= "\tdisplay: block;\n";
+					$css_return .= "\tletter-spacing: -5px;\n";
+			}
+
+			$css_return .= "}\n\n";
+
+			// Tile
+			switch($render_method_admin) {
+
+				case 'flex' : break;
+
+				default :
+
+					$css_return .= ".wsf-section, .wsf-field-wrapper {\n";
+					$css_return .= "\tdisplay: inline-block;\n";
+					$css_return .= "\tletter-spacing: normal;\n";
+					$css_return .= "\tvertical-align: top;\n";
+					$css_return .= "}\n\n";
+			}
+			
 			$breakpoint_outer_index = 0;
 			foreach($breakpoints_outer as $key_outer => $breakpoint_outer) {
 
@@ -102,16 +138,21 @@
 
 							$css_return .= " {";
 
-							if($flex) {
+							switch($render_method_admin) {
 
-								// Build column CSS - Flex
-								$css_return .= "\n\t-webkit-box-flex: 0;";
-								$css_return .= "\n\t-ms-flex: 0 0 " . $column_width_percentage . "%;";
-								$css_return .= "\n\tflex: 0 0 " . $column_width_percentage . "%;";
+								case 'flex' :
 
+									$css_return .= "\n\t-webkit-box-flex: 0;";
+									$css_return .= "\n\t-ms-flex: 0 0 " . $column_width_percentage . "%;";
+									$css_return .= "\n\tflex: 0 0 " . $column_width_percentage . "%;";
+									$css_return .= "\n\tmax-width: " . $column_width_percentage . "%;";
+									break;
+
+								default :
+
+									$css_return .= "\n\tmax-width: " . $column_width_percentage . "%;";
 							}
 
-							$css_return .= "\n\tmax-width: " . $column_width_percentage . "%;";
 							$css_return .= "\n}\n\n";
 
 						} else {
@@ -240,8 +281,8 @@
 			$columns = abs(WS_Form_Common::option_get('framework_column_count', 0));
 			if($columns == 0) { self::db_throw_error(__('Invalid framework column count', 'ws-form')); }
 
-			// Is Flex enabled?
-			$flex = WS_Form_Common::option_get('flex_public', false);
+			// Render method
+			$render_method_public = WS_Form_Common::option_get('render_method_public', 'flex');
 
 			$grid_spacing = 0;
 			$grid_spacing_unit = 'px';
@@ -256,26 +297,48 @@
 			$css_return .= "}\n\n";
 
 			// Letter spacing on legends
-			if(!$flex) {
-				$css_return .= ".wsf-form legend { letter-spacing: normal; }\n\n";
+			switch($render_method_public) {
+
+				case 'grid' : break;
+				case 'flex' : break;
+
+				default :
+
+					$css_return .= ".wsf-form legend { letter-spacing: normal; }\n\n";
 			}
 
 			// Grid
 			$css_return .= ".wsf-grid {\n";
-			if($flex) {
-				$css_return .= "\tdisplay: -webkit-box;\n";
-				$css_return .= "\tdisplay: -ms-flexbox;\n";
-				$css_return .= "\tdisplay: flex;\n";
-				$css_return .= "\t-ms-flex-wrap: wrap;\n";
-				$css_return .= "\tflex-wrap: wrap;\n";
-			} else {
-				$css_return .= "\tdisplay: block;\n";
-				$css_return .= "\tletter-spacing: -5px;\n";
+
+			switch($render_method_public) {
+
+				case 'grid' :
+
+					$css_return .= "\tdisplay: grid;\n";
+					$css_return .= "\tgrid-template-columns: repeat(" . $columns . ", 1fr);\n";
+					break;
+
+				case 'flex' :
+
+					$css_return .= "\tdisplay: -webkit-box;\n";
+					$css_return .= "\tdisplay: -ms-flexbox;\n";
+					$css_return .= "\tdisplay: flex;\n";
+					$css_return .= "\t-ms-flex-wrap: wrap;\n";
+					$css_return .= "\tflex-wrap: wrap;\n";
+					break;
+
+				default :
+
+					$css_return .= "\tdisplay: block;\n";
+					$css_return .= "\tletter-spacing: -5px;\n";
 			}
+
 			if($grid_spacing > 0) {
+
 				$css_return .= "\tmargin-left: " . (($grid_spacing / 2) * -1) . $grid_spacing_unit . ";\n";
 				$css_return .= "\tmargin-right: " . (($grid_spacing / 2) * -1) . $grid_spacing_unit . ";\n";
 			}
+
 			$css_return .= "}\n\n";
 
 			// Tile
@@ -283,11 +346,20 @@
 			$css_return .= "\tposition: relative;\n";
 			$css_return .= "\twidth: 100%;\n";
 			$css_return .= "\tbox-sizing: border-box;\n";
-			if(!$flex) {
-				$css_return .= "\tdisplay: inline-block;\n";
-				$css_return .= "\tletter-spacing: normal;\n";
-				$css_return .= "\tvertical-align: top;\n";
+
+			switch($render_method_public) {
+
+				case 'grid' : break;
+
+				case 'flex' : break;
+
+				default :
+
+					$css_return .= "\tdisplay: inline-block;\n";
+					$css_return .= "\tletter-spacing: normal;\n";
+					$css_return .= "\tvertical-align: top;\n";
 			}
+
 			if($grid_spacing > 0) {
 				$css_return .= "\tpadding-left: " . ($grid_spacing / 2) . $grid_spacing_unit . ";\n";
 				$css_return .= "\tpadding-right: " . ($grid_spacing / 2) . $grid_spacing_unit . ";\n";
@@ -343,18 +415,25 @@
 
 					$css_return .= " {";
 
-					if($flex) {
+					switch($render_method_public) {
 
-						// Build CSS - Flex
-						$css_return .= "\n" . $css_indent . "\t-webkit-box-flex: 0;";
-						$css_return .= "\n" . $css_indent . "\t-ms-flex: 0 0 " . $column_width_percentage . "%;";
-						$css_return .= "\n" . $css_indent . "\tflex: 0 0 " . $column_width_percentage . "%;";
-						$css_return .= "\n" . $css_indent . "\tmax-width: " . $column_width_percentage . "%;";
+						case 'grid' :
 
-					} else {
+							$css_return .= "\n" . $css_indent . "\tgrid-column-start: span " . $column_index . ";";
+							break;
 
-						// Build CSS - Normal
-						$css_return .= "\n" . $css_indent . "\twidth: " . $column_width_percentage . "%;";
+						case 'flex' :
+
+							$css_return .= "\n" . $css_indent . "\t-webkit-box-flex: 0;";
+							$css_return .= "\n" . $css_indent . "\t-ms-flex: 0 0 " . $column_width_percentage . "%;";
+							$css_return .= "\n" . $css_indent . "\tflex: 0 0 " . $column_width_percentage . "%;";
+							$css_return .= "\n" . $css_indent . "\tmax-width: " . $column_width_percentage . "%;";
+							break;
+
+						default :
+
+							// Build CSS - Normal
+							$css_return .= "\n" . $css_indent . "\twidth: " . $column_width_percentage . "%;";
 					}
 
 					$css_return .= "\n" . $css_indent . "}\n\n";
@@ -431,8 +510,6 @@
 
 			return $css_return;
 		}
-
-
 
 		// Skin
 		public function render_skin() {

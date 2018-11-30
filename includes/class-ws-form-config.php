@@ -1557,13 +1557,17 @@
 							'heading'	=>	__('Admin', 'ws-form'),
 							'fields'	=>	array(
 
-								'flex_admin'	=>	array(
+								'render_method_admin' => array(
 
-									'label'		=>	__('Enable Flexbox', 'ws-form'),
-									'type'		=>	'checkbox',
-									'help'		=>	__('Method of positioning elements in horizontal or vertical stacks. If not enabled, CSS will fallback to inline-block.', 'ws-form'),
-									'default'	=>	true,
-									'public'	=>	true
+									'label'		=>	__('Render Method', 'ws-form'),
+									'type'		=>	'select',
+									'help'		=>	__('Select which render method should be used for positioning elements.', 'ws-form'),
+									'default'	=>	'flex',
+									'options'	=>	array(
+
+										'flex'		=>	array('text' => __('Flex', 'ws-form')),
+										''			=>	array('text' => __('Block', 'ws-form')),
+									)
 								)
 							)
 						),
@@ -1593,13 +1597,19 @@
 									'condition'	=>	array('framework' => 'ws-form')
 								),
 
-								'flex_public'	=>	array(
+								'render_method_public' => array(
 
-									'label'		=>	__('Enable Flexbox', 'ws-form'),
-									'type'		=>	'checkbox',
-									'help'		=>	__('Method of positioning elements in horizontal or vertical stacks. If not enabled, CSS will fallback to inline-block.', 'ws-form'),
-									'default'	=>	true,
+									'label'		=>	__('Render Method', 'ws-form'),
+									'type'		=>	'select',
+									'help'		=>	__('Select which render method should be used for positioning elements.', 'ws-form'),
+									'default'	=>	'flex',
 									'public'	=>	true,
+									'options'	=>	array(
+
+//										'grid'		=>	array('text' => __('Grid', 'ws-form')),
+										'flex'		=>	array('text' => __('Flex', 'ws-form')),
+										''			=>	array('text' => __('Block', 'ws-form')),
+									),
 									'condition'	=>	array('framework' => 'ws-form')
 								),
 
@@ -3115,18 +3125,17 @@
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'required',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'required',
+							'meta_value'		=>	'on'
 						),
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'readonly',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'readonly',
+							'meta_value'		=>	'on',
+							'logic_previous'	=>	'&&'
 						)
 					),
 				),
@@ -3326,18 +3335,17 @@
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'required',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'required',
+							'meta_value'		=>	'on'
 						),
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'disabled',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'disabled',
+							'meta_value'		=>	'on',
+							'logic_previous'	=>	'&&'
 						)
 					),
 					'help'						=>	__('User cannot modify the value.', 'ws-form'),
@@ -3356,18 +3364,17 @@
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'disabled',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'disabled',
+							'meta_value'		=>	'on'
 						),
 
 						array(
 
-							'logic'			=>	'!=',
-							'meta_key'		=>	'readonly',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic'				=>	'!=',
+							'meta_key'			=>	'readonly',
+							'meta_value'		=>	'on',
+							'logic_previous'	=>	'&&'
 						)
 					)
 				),
@@ -4624,7 +4631,7 @@
 
 								'mask_wrapper' 	=> '<ul class="wsf-sections" id="#id" data-id="#data_id">#sections</ul>',
 								'mask_single' 	=> '<li class="#class" id="#id" data-id="#data_id"><div class="wsf-section-inner">#label#section</div></li>',
-								'mask_label' 	=> '<div class="wsf-section-label"><input type="text" value="#label" data-label="#data_id" readonly></div>',
+								'mask_label' 	=> '<div class="wsf-section-label"><span class="wsf-section-disabled">' . self::get_icon_16_svg('disabled') . '</span><input type="text" value="#label" data-label="#data_id" readonly></div>',
 								'class_single'	=> array('wsf-section')
 							),
 

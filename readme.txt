@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 4.9.8
-Stable tag: 1.1.10
+Stable tag: 1.1.11
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -108,8 +108,14 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 == Changelog ==
 
+= 1.1.11 =
+* Added: Disabled icon on sections
+* Change: Additions to CSS to fix problems caused by third CSS implementations
+* Bug fix: DB inserts for form and field
+* Bug fix: Sidebar conditions
+
 = 1.1.10 =
-* Improved admin CSS to overcome third party CSS implementations
+* Change: Improved admin CSS to fix problems caused by third CSS implementations
 
 = 1.1.9 =
 * Change: Submit save now retains actions

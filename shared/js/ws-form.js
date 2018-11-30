@@ -635,7 +635,7 @@
 	}
 
 	// Get fields html
-	$.WS_Form.prototype.get_fields_html = function (section) {
+	$.WS_Form.prototype.get_fields_html = function(section) {
 
 		var fields_html = '';
 
@@ -694,7 +694,7 @@
 	}
 
 	// Get field html
-	$.WS_Form.prototype.get_field_html = function (field) {
+	$.WS_Form.prototype.get_field_html = function(field) {
 
 		// Get current framework for tabs
 		var framework_type = this.is_admin ? ws_form_settings.framework_admin : $.WS_Form.settings_plugin.framework;

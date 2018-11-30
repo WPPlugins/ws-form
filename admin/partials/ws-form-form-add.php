@@ -81,7 +81,15 @@
 <li>
 <div class="wsf-template" data-action="wsf-add-blank" data-id="1">
 <svg class="wsf-responsive" viewBox="0 0 140 180">
-	<text font-family="-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif" font-size="12" fill="#000">
+	<defs>
+		<style type="text/css">
+			.st0{fill:#CECED2;}
+			.st1{fill:#007AFF;}
+			.st2{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif}.st3{font-size:7px;}
+			.st4{fill:#FFFFFF;}
+		</style>
+	</defs>
+	<text class="st2"  font-size="12" fill="#000">
 			<tspan x="5" y="16"><?php _e('Blank', 'ws-form'); ?></tspan>
 	</text>
 	<g fill="none" fill-rule="evenodd" transform="translate(5 7)">

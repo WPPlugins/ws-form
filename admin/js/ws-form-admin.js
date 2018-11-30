@@ -733,6 +733,11 @@
 		// Get section ID
 		var section_id = obj.attr('data-id');
 
+		// Get whether disabled or not
+		var section = this.section_data_cache[section_id];
+		var section_disabled = this.get_object_meta_value(section, 'disabled_section', false);
+		if(section_disabled) { $('.wsf-section-disabled', obj).show(); } else { $('.wsf-section-disabled', obj).hide(); }
+
 		// Add column helper class
 		if($.WS_Form.settings_plugin.helper_columns == 'on') { obj.addClass('wsf-column-helper'); }
 
@@ -2501,6 +2506,7 @@
 
 						case 'required' :
 						case 'disabled' :
+						case 'disabled_section' :
 						case 'readonly' :
 
 							var data_change = ' data-change="update"';
@@ -2913,6 +2919,11 @@
 					$.WS_Form.this.sidebar_api_reload_init(obj_sidebar_inner);
 				}
 
+				// Initialize sidebar conditions
+				if(inits.indexOf('conditions') != -1) {
+
+					$.WS_Form.this.sidebar_conditions_init(obj_sidebar_outer);
+				}
 			});
 
 		} else {
@@ -3056,13 +3067,22 @@
 			// Object specific
 			switch(object) {
 
+				case 'section' :
+
+					// Render section
+					var object_data_old = $.extend(true, {}, $.WS_Form.this.section_data_cache[object_id]); // Deep clone
+					$.WS_Form.this.section_data_cache[object_id] = $.WS_Form.this.object_data_scratch;
+					$.WS_Form.this.section_render(obj);
+					$.WS_Form.this.section_data_cache[object_id] = object_data_old;
+					break;
+
 				case 'field' :
 
 					// Render field
 					var object_data_old = $.extend(true, {}, $.WS_Form.this.field_data_cache[object_id]); // Deep clone
 					$.WS_Form.this.field_data_cache[object_id] = $.WS_Form.this.object_data_scratch;
 					$.WS_Form.this.field_render(obj);
-					$.WS_Form.this.field_data_cache[object_id]= object_data_old;
+					$.WS_Form.this.field_data_cache[object_id] = object_data_old;
 					break;
 			}
 
