@@ -420,11 +420,11 @@
 		public static function get_api_path($path = '', $query_string = false) {
 
 			// Check permalinks
-			$permalink_post = (get_option('permalink_structure') == '/%postname%/');
+			$permalink_custom = (get_option('permalink_structure') != '');
 
 			$api_path = get_site_url();
 
-			if($permalink_post) {
+			if($permalink_custom) {
 
 				$api_path .= '/wp-json/' . WS_FORM_RESTFUL_NAMESPACE . '/' . $path;
 				if($query_string !== false) { $api_path .= '?' . $query_string; }

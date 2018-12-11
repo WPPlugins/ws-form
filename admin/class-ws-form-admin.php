@@ -135,6 +135,12 @@
 		// Load standard WS Form admin scripts
 		public function load_ws_form() {
 
+			// Get currency symbol
+			$currencies = WS_Form_Config::get_currencies();
+			$currency = WS_Form_Common::option_get('currency', 'USD');
+			$currency_found = isset($currencies[$currency]) && isset($currencies[$currency]['symbol']);
+			$currency_symbol = $currency_found ? $currencies[$currency]['symbol'] : '$';
+
 			// Enqueued scripts settings
 			$ws_form_settings = array(
 
@@ -145,7 +151,7 @@
 				'url'						=>	WS_Form_Common::get_api_path(),
 
 				// Permalink
-				'permalink_postname'		=>	(get_option('permalink_structure') == '/%postname%/'),
+				'permalink_custom'		=>	(get_option('permalink_structure') != ''),
 
 				// Admin framework
 				'framework_admin'			=> 'ws-form',
@@ -179,7 +185,10 @@
 
 				// Date / time format
 				'date_format'				=> get_option('date_format'),
-				'time_format'				=> get_option('time_format')
+				'time_format'				=> get_option('time_format'),
+
+				// E-Commerce
+				'currency_symbol'		=> $currency_symbol
 			);
 
 			// Form class

@@ -2,7 +2,7 @@
 
 	// Form - Admin Page
 ?>
-<div class="wrap">
+<div id="wsf-wrapper" class="wrap">
 
 <!-- Header -->
 <div class="wsf-heading">

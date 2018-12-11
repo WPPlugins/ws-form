@@ -24,7 +24,7 @@
 	$max_upload_size = $upload_checks['max_upload_size'];
 	$max_uploads = $upload_checks['max_uploads'];
 ?>
-<div id="wsf-settings" class="wrap">
+<div id="wsf-wrapper" class="wrap">
 
 <!-- Header -->
 <div class="wsf-heading">
@@ -348,7 +348,7 @@
 					break;
 
 				// File Get Content
-				case 'file_get_contents' :
+				case 'load' :
 
 					if(isset($attributes['url'])) {
 
@@ -371,20 +371,9 @@
 						);
 
 						$url = WS_Form_Common::mask_parse($attributes['url'], $url_variables);
+						$error_html = sprintf(__('<a href="%s" target="_blank">Click here</a> to learn more about WS Form PRO.', 'ws-form'), WS_Form_Common::get_plugin_website_url('', 'settings'));
 
-						echo '<div id="wsf-settings-content">';
-
-						$response = @file_get_contents($url);
-						if($response !== false) {
-
-							echo $response;
-
-						} else {
-
-							echo sprintf(__('<a href="%s" target="_blank">Click here</a> to learn more about WS Form PRO.', 'ws-form'), WS_Form_Common::get_plugin_website_url('', 'settings'));
-						}
-
-						echo '</div>';
+						echo '<div id="wsf-settings-content"><script>$(\'#wsf-settings-content\').load(\'' .  $url . '\', function(response, status, xhr) { if(status == \'error\') { $(\'#wsf-settings-content\').html(\'' . $error_html . '\'); }});</script></div>';
 					}
 					break;
 
@@ -585,7 +574,7 @@
 				echo '<p class="description" id="' . $field . '_description">' . $help . '</p>';
 			}
 
-			if(isset($attributes['reload_on_change']) && $attributes['reload_on_change']) {
+			if(isset($attributes['data_change']) && $attributes['data_change'] == 'reload') {
 
 				$js_on_change .= "\n			$('#wsf_$field').change(function() { $('#wsf_settings').submit(); });";
 			}

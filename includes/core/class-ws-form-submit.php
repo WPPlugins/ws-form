@@ -342,7 +342,7 @@
 		}
 
 		// Stamp submit with date updated, increase submit count and add duration (if available)
-		public function stamp() {
+		public function db_stamp() {
 
 			// No capabilities required, this is a public method
 

@@ -168,7 +168,7 @@
 					}
 				}
 
-				// Set up action for 
+				// Set up action
 				add_action('wsf_actions_post_complete', array($this, 'api_post_complete'), 10, 2);
 
 				// Actions

@@ -27,7 +27,7 @@
 		// Debug
 		public $debug = false;
 
-		// JSON arrays
+		// JSON
 		public $wsf_form_json = array();
 
 		// Footer JS
@@ -159,9 +159,7 @@
 		// Footer scripts
 		public function wp_footer() {
 
-			global $wsf_form_json;
-
-			if(count($wsf_form_json) == 0) { return; };
+			if(count($this->wsf_form_json) == 0) { return; };
 
 			echo "\n<script>\n\n";
 
@@ -181,8 +179,6 @@
 
 		// Form - HTML
 		public function form_html($form_instance, $form_id, $form_array, $published = true) {
-
-			global $wsf_form_json;
 
 			if($form_array === false) { return __('Unpublished form', 'ws-form'); }
 			if(!is_array($form_array)) { return __('Invalid form data', 'ws-form'); }
@@ -233,7 +229,7 @@
 			$form_json = json_encode($form_array);
 
 			// Form data (Only render once per form ID)
-			if(!isset($wsf_form_json[$form_id])) {
+			if(!isset($this->wsf_form_json[$form_id])) {
 
 				// Form JSON
 				$this->footer_js .= sprintf("\twsf_form_json[%u] = %s;", $form_id, $form_json) . "\n";
@@ -245,7 +241,7 @@
 					$this->footer_js .= sprintf("\twsf_form_json_populate[%u] = %s;", $form_id, json_encode($populate_array)) . "\n";
 				}
 
-				$wsf_form_json[$form_id] = true;
+				$this->wsf_form_json[$form_id] = true;
 			}
 
 			return $return_value;
@@ -255,6 +251,13 @@
 
 			global $post;
 
+			// Get currency symbol
+			$currencies = WS_Form_Config::get_currencies();
+			$currency = WS_Form_Common::option_get('currency', 'USD');
+			$currency_found = isset($currencies[$currency]) && isset($currencies[$currency]['symbol']);
+			$currency_symbol = $currency_found ? $currencies[$currency]['symbol'] : '$';
+
+			// Localization array
 			$return_array = array(
 
 				// Nonce
@@ -288,6 +291,12 @@
 				// Date / time format
 				'date_format'			=> get_option('date_format'),
 				'time_format'			=> get_option('time_format'),
+
+				// E-Commerce
+				'currency_symbol'		=> $currency_symbol,
+
+				// Locale
+				'locale'				=> get_locale()
 			);
 
 			// Pass through post ID

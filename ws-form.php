@@ -9,7 +9,7 @@
  * Plugin Name:       WS Form
  * Plugin URI:        https://wsform.com/
  * Description:       Build Faster, Effective, User Friendly WordPress Forms
- * Version:           1.1.11
+ * Version:           1.2.1
  * Author:            Westguard Solutions
  * Author URI:        https://wsform.com/
  * License:           GPL-2.0+
@@ -44,7 +44,7 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 	define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 	define('WS_FORM_UPLOAD_DIR', 'ws-form');
 	define('WS_FORM_IDENTIFIER', 'ws_form');
-	define('WS_FORM_VERSION', '1.1.11');
+	define('WS_FORM_VERSION', '1.2.1');
 	define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 	define('WS_FORM_SHORTCODE', 'ws_form');
 	define('WS_FORM_CAPABILITY_PREFIX', 'wsf_');
@@ -52,10 +52,10 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 	define('WS_FORM_AUTHOR', 'Westguard Solutions');
 
 	define('WS_FORM_DEFAULT_FORM_NAME', __('New form', 'ws-form'));
-	define('WS_FORM_DEFAULT_GROUP_NAME', __('New tab', 'ws-form'));
-	define('WS_FORM_DEFAULT_SECTION_NAME', __('New section', 'ws-form'));
-	define('WS_FORM_DEFAULT_FIELD_NAME', __('New field', 'ws-form'));
-	define('WS_FORM_DEFAULT_DATA_SOURCE_NAME', __('New data source', 'ws-form'));
+	define('WS_FORM_DEFAULT_GROUP_NAME', __('Tab', 'ws-form'));
+	define('WS_FORM_DEFAULT_SECTION_NAME', __('Section', 'ws-form'));
+	define('WS_FORM_DEFAULT_FIELD_NAME', __('Field', 'ws-form'));
+	define('WS_FORM_DEFAULT_DATA_SOURCE_NAME', __('Data source', 'ws-form'));
 	define('WS_FORM_DEFAULT_FRAMEWORK', 'ws-form');
 	define('WS_FORM_DEFAULT_MODE', 'basic');
 

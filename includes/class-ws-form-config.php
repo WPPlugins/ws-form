@@ -27,6 +27,7 @@
 				$config['parse_variables'] = self::get_parse_variables(false);
 				$config['parse_variable_help'] = self::get_parse_variable_help($form_id, false);
 				$config['actions'] = WS_Form_Action::get_settings();
+				$config['ecommerce'] = self::get_ecommerce();
 
 			} else {
 
@@ -126,7 +127,7 @@
 
 							'label'				=>	__('Text', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New text field', 'ws-form'),
+							'label_default'		=>	__('Text', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_datalist'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
@@ -205,7 +206,7 @@
 
 							'label'				=>	__('Text Area', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New text area field', 'ws-form'),
+							'label_default'		=>	__('Text Area', 'ws-form'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
 							'events'			=>	array(
@@ -267,7 +268,7 @@
 
 							'label'				=>	__('Number', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New number field', 'ws-form'),
+							'label_default'		=>	__('Number', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_datalist'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
@@ -347,7 +348,7 @@
 
 							'label'				=>	__('Phone', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New phone field', 'ws-form'),
+							'label_default'		=>	__('Phone', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_datalist'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
@@ -425,46 +426,46 @@
 
 						'email' => array (
 
-							'label'						=>	__('Email', 'ws-form'),
-							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New email field', 'ws-form'),
+							'label'					=>	__('Email', 'ws-form'),
+							'pro_required'			=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'			=>	__('Email', 'ws-form'),
 							'data_source'			=>	array('type' => 'data_grid', 'id' => 'data_grid_datalist'),
 							'submit_save'			=>	true,
 							'submit_edit'			=>	true,
 							'compatibility_id'	=>	'input-email-tel-url',
-							'events'						=>	array(
+							'events'				=>	array(
 
-								'event'						=>	'keyup',
+								'event'				=>	'keyup',
 								'event_category'	=>	'Field'
 							),
 
 							// Groups
-							'mask_group'				=>	"\n\n<datalist id=\"#group_id\">#group</datalist>",
-							'mask_group_always'	=> true,
+							'mask_group'			=>	"\n\n<datalist id=\"#group_id\">#group</datalist>",
+							'mask_group_always'		=> true,
 
 							// Rows
-							'mask_row'							=>	'<option value="#datalist_field_value">#datalist_field_text</option>',
-							'mask_row_lookups'			=>	array('datalist_field_value', 'datalist_field_text'),
+							'mask_row'				=>	'<option value="#datalist_field_value">#datalist_field_text</option>',
+							'mask_row_lookups'		=>	array('datalist_field_value', 'datalist_field_text'),
 							'datagrid_column_value'	=>	'datalist_field_value',
 
 							// Fields
-							'mask_field'									=>	'<input type="email" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
+							'mask_field'						=>	'<input type="email" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
 							'mask_field_attributes'				=>	array('class', 'multiple_email', 'min_length', 'max_length', 'list', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label'),
-							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
-							'mask_field_label_attributes'	=>	array('class'),
+							'mask_field_label'					=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
+							'mask_field_label_attributes'		=>	array('class'),
 
 							'fieldsets'	=> array(
 
 								// Tab: Basic
 								'basic'	=> array(
 
-									'label'			=>	__('Basic', 'ws-form'),
+									'label'		=>	__('Basic', 'ws-form'),
 									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_email', 'multiple_email', 'help_count_char'),
 
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Accessibility', 'ws-form'),
+											'label'		=>	__('Accessibility', 'ws-form'),
 											'meta_keys'	=>	array('aria_label')
 										),
 									)
@@ -473,22 +474,22 @@
 								// Tab: Advanced
 								'advanced'	=>	array(
 
-									'label'			=>	__('Advanced', 'ws-form'),
+									'label'		=>	__('Advanced', 'ws-form'),
 
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Classes', 'ws-form'),
+											'label'		=>	__('Classes', 'ws-form'),
 											'meta_keys'	=> array('class_field_wrapper', 'class_field')
 										),
 
 										array(
-											'label'			=>	__('Restrictions', 'ws-form'),
+											'label'		=>	__('Restrictions', 'ws-form'),
 											'meta_keys'	=> array('disabled','readonly', 'min_length', 'max_length', 'pattern')
 										),
 
 										array(
-											'label'			=>	__('Validation', 'ws-form'),
+											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
 									)
@@ -497,7 +498,7 @@
 								// Datalist
 								'datalist'	=> array(
 
-									'label'			=>	__('Datalist', 'ws-form'),
+									'label'		=>	__('Datalist', 'ws-form'),
 									'meta_keys'	=> array('data_grid_datalist', 'datalist_field_text', 'datalist_field_value')
 								)
 							)
@@ -505,9 +506,9 @@
 
 						'url' => array (
 
-							'label'					=>	__('URL', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('New URL field', 'ws-form'),
+							'label'				=>	__('URL', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('URL', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_datalist'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
@@ -648,7 +649,7 @@
 
 							'label'				=>	__('Select', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('New select field', 'ws-form'),
+							'label_default'		=>	__('Select', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_select'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
@@ -729,38 +730,38 @@
 
 						'checkbox' => array (
 
-							'label'					=>	__('Checkbox', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('New checkbox field', 'ws-form'),
+							'label'				=>	__('Checkbox', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('Checkbox', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_checkbox'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
-							'submit_array'	=>	true,
+							'submit_array'		=>	true,
 							'events'	=>	array(
 
-								'event'						=>	'change',
+								'event'				=>	'change',
 								'event_category'	=>	'Field'
 							),
 
 							// Groups
-							'mask_group'				=>	'<fieldset#disabled>#group_label#group</fieldset>',
+							'mask_group'		=>	'<fieldset#disabled>#group_label#group</fieldset>',
 							'mask_group_label'	=>	'<legend#attributes>#group_label</legend>',
 
 							// Rows
-							'mask_row'									=>	'<div#attributes>#row_label</div>',
-							'mask_row_attributes'				=>	array('class'),
-							'mask_row_label'						=>	'<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_field_label#required</label>#invalid_feedback',
+							'mask_row'					=>	'<div#attributes>#row_label</div>',
+							'mask_row_attributes'		=>	array('class'),
+							'mask_row_label'			=>	'<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_field_label#required</label>#invalid_feedback',
 							'mask_row_label_attributes'	=>	array('class'),
-							'mask_row_field'						=>	'<input type="checkbox" id="#row_id" name="#name" value="#checkbox_field_value"#attributes />',
+							'mask_row_field'			=>	'<input type="checkbox" id="#row_id" name="#name" value="#checkbox_field_value"#attributes />',
 							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required', 'aria_labelledby'),
-							'mask_row_lookups'					=>	array('checkbox_field_value', 'checkbox_field_label'),
-							'datagrid_column_value'			=>	'checkbox_field_value',
-							'mask_row_default' 					=>	' checked',
+							'mask_row_lookups'			=>	array('checkbox_field_value', 'checkbox_field_label'),
+							'datagrid_column_value'		=>	'checkbox_field_value',
+							'mask_row_default' 			=>	' checked',
 
 							// Fields
-							'mask_field'									=>	'#data#help',
-							'mask_field_attributes'				=>	array('class'),
-							'mask_field_label'						=>	'<label id="#label_id"#attributes>#label</label>',
+							'mask_field'					=>	'<div#attributes>#data</div>#help',
+							'mask_field_attributes'			=>	array('class'),
+							'mask_field_label'				=>	'<label id="#label_id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 //							'mask_field_label_hide_group'	=>	true,
 
@@ -769,13 +770,13 @@
 								// Tab: Basic
 								'basic'	=> array(
 
-									'label'			=>	__('Basic', 'ws-form'),
+									'label'		=>	__('Basic', 'ws-form'),
 									'meta_keys'	=>	array('label_render_off', 'label_position', 'label_column_width', 'class_inline', 'help'),
 
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Accessibility', 'ws-form'),
+											'label'		=>	__('Accessibility', 'ws-form'),
 											'meta_keys'	=>	array('aria_label')
 										),
 									)
@@ -789,12 +790,12 @@
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Classes', 'ws-form'),
+											'label'		=>	__('Classes', 'ws-form'),
 											'meta_keys'	=> array('class_field_wrapper', 'class_field')
 										),
 
 										array(
-											'label'			=>	__('Validation', 'ws-form'),
+											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
 									)
@@ -803,7 +804,7 @@
 								// Tab: Checkboxes
 								'checkboxes' 	=> array(
 
-									'label'			=>	__('Checkboxes', 'ws-form'),
+									'label'		=>	__('Checkboxes', 'ws-form'),
 									'meta_keys'	=> array('data_grid_checkbox', 'checkbox_field_label', 'checkbox_field_value', 'data_grid_rows_randomize')
 								)
 							)
@@ -811,42 +812,42 @@
 
 						'radio' => array (
 
-							'label'					=>	__('Radio', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('New radio field', 'ws-form'),
+							'label'				=>	__('Radio', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('Radio', 'ws-form'),
 							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_radio'),
 							'submit_save'		=>	true,
 							'submit_edit'		=>	true,
-							'submit_array'	=>	true,
+							'submit_array'		=>	true,
 							'events'	=>	array(
 
-								'event'						=>	'change',
+								'event'				=>	'change',
 								'event_category'	=>	'Field'
 							),
 
 							// Groups
-							'mask_group'				=>	'<fieldset#disabled>#group_label#group</fieldset>',
-							'mask_group_label'	=>	'<legend#attributes>#group_label</legend>',
+							'mask_group'			=>	'<fieldset#disabled>#group_label#group</fieldset>',
+							'mask_group_label'		=>	'<legend#attributes>#group_label</legend>',
 
 							// Rows
-							'mask_row'									=>	'<div#attributes>#row_label</div>',
-							'mask_row_attributes'				=>	array('class'),
-							'mask_row_label'						=>	'<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label</label>#invalid_feedback',
+							'mask_row'					=>	'<div#attributes>#row_label</div>',
+							'mask_row_attributes'		=>	array('class'),
+							'mask_row_label'			=>	'<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label</label>#invalid_feedback',
 							'mask_row_label_attributes'	=>	array('class'),
-							'mask_row_field'						=>	'<input type="radio" id="#row_id" name="#name" value="#radio_field_value"#attributes />',
+							'mask_row_field'			=>	'<input type="radio" id="#row_id" name="#name" value="#radio_field_value"#attributes />',
 							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required_row', 'aria_labelledby'),
-							'mask_row_lookups'					=>	array('radio_field_value', 'radio_field_label'),
-							'datagrid_column_value'			=>	'radio_field_value',
-							'mask_row_default' 					=>	' checked',
+							'mask_row_lookups'			=>	array('radio_field_value', 'radio_field_label'),
+							'datagrid_column_value'		=>	'radio_field_value',
+							'mask_row_default' 			=>	' checked',
 
 							// Fields
-							'mask_field'									=>	'#data#help',
-							'mask_field_attributes'				=>	array('class', 'required_attribute_no'),
-							'mask_field_label'						=>	'<label id="#label_id"#attributes>#label</label>',
+							'mask_field'					=>	'<div#attributes>#data</div>#help',
+							'mask_field_attributes'			=>	array('class', 'required_attribute_no'),
+							'mask_field_label'				=>	'<label id="#label_id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 //							'mask_field_label_hide_group'	=>	true,
 
-							'invalid_feedback_last_row'	=> true,
+							'invalid_feedback_last_row'		=> true,
 
 							'fieldsets'	=> array(
 
@@ -854,12 +855,12 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required_attribute_no', 'class_inline', 'help'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required_attribute_no', 'class_inline', 'help'),
 
-									'fieldsets'	=>	array(
+									'fieldsets'		=>	array(
 
 										array(
-											'label'			=>	__('Accessibility', 'ws-form'),
+											'label'		=>	__('Accessibility', 'ws-form'),
 											'meta_keys'	=>	array('aria_label')
 										),
 									)
@@ -873,12 +874,12 @@
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Classes', 'ws-form'),
+											'label'		=>	__('Classes', 'ws-form'),
 											'meta_keys'	=> array('class_field_wrapper', 'class_field')
 										),
 
 										array(
-											'label'			=>	__('Validation', 'ws-form'),
+											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
 									)
@@ -887,7 +888,7 @@
 								// Tab: Radios
 								'radios'	=> array(
 
-									'label'			=>	__('Radios', 'ws-form'),
+									'label'		=>	__('Radios', 'ws-form'),
 									'meta_keys'	=> array('data_grid_radio', 'radio_field_label', 'radio_field_value', 'data_grid_rows_randomize')
 								)
 							)
@@ -938,14 +939,14 @@
 
 						'signature' => array (
 
-							'label'												=>	__('Signature', 'ws-form'),
-							'pro_required'								=>	!WS_Form_Common::is_edition('pro'),
+							'label'								=>	__('Signature', 'ws-form'),
+							'pro_required'						=>	!WS_Form_Common::is_edition('pro'),
 						),
 
 						'progress' => array (
 
-							'label'					=>	__('Progress Bar', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('pro'),
+							'label'				=>	__('Progress Bar', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
 				),
@@ -959,7 +960,7 @@
 
 							'label'				=>	__('Text Editor', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('Text editor', 'ws-form'),
+							'label_default'		=>	__('Text Editor', 'ws-form'),
 							'mask_field'		=>	'#value',
 							'mask_preview'		=>	'#text_editor',
 							'submit_save'		=>	false,
@@ -979,8 +980,8 @@
 
 						'html' => array (
 
-							'label'					=>	__('HTML', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('pro'),
+							'label'				=>	__('HTML', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
 				),
@@ -992,18 +993,18 @@
 
 						'submit' => array (
 
-							'label'									=>	__('Submit', 'ws-form'),
+							'label'							=>	__('Submit', 'ws-form'),
 							'pro_required'					=>	!WS_Form_Common::is_edition('basic'),
 							'label_default'					=>	__('Submit', 'ws-form'),
-							'label_position_force'	=>	'top',
-							'mask_field'						=>	'<button type="submit" id="#id" name="#name"#attributes>#label</button>#help',
-							'mask_field_attributes'	=>	array('class', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
-							'mask_field_label'			=>	'#label',
-							'submit_save'						=>	false,
-							'submit_edit'						=>	false,
+							'label_position_force'			=>	'top',
+							'mask_field'					=>	'<button type="submit" id="#id" name="#name"#attributes>#label</button>#help',
+							'mask_field_attributes'			=>	array('class', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_label'				=>	'#label',
+							'submit_save'					=>	false,
+							'submit_edit'					=>	false,
 							'events'	=>	array(
 
-								'event'						=>	'click',
+								'event'				=>	'click',
 								'event_category'	=>	'Button'
 							),
 
@@ -1012,13 +1013,13 @@
 								// Tab: Basic
 								'basic'	=> array(
 
-									'label'			=>	__('Basic', 'ws-form'),
+									'label'		=>	__('Basic', 'ws-form'),
 									'meta_keys'	=>	array('help'),
 
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Accessibility', 'ws-form'),
+											'label'		=>	__('Accessibility', 'ws-form'),
 											'meta_keys'	=>	array('aria_label')
 										),
 									)
@@ -1027,7 +1028,7 @@
 								// Tab: Advanced
 								'advanced'	=>	array(
 
-									'label'			=>	__('Advanced', 'ws-form'),
+									'label'		=>	__('Advanced', 'ws-form'),
 
 									'fieldsets'	=>	array(
 
@@ -1059,14 +1060,14 @@
 
 						'reset' => array (
 
-							'label'									=>	__('Reset', 'ws-form'),
+							'label'							=>	__('Reset', 'ws-form'),
 							'pro_required'					=>	!WS_Form_Common::is_edition('pro'),
 						),
 
 						'tab_previous' => array (
 
-							'label'									=>	__('Previous Tab', 'ws-form'),
-							'pro_required'					=>	!WS_Form_Common::is_edition('pro'),
+							'label'						=>	__('Previous Tab', 'ws-form'),
+							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
 						),
 
 						'tab_next' => array (
@@ -1081,6 +1082,140 @@
 							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
+				),
+
+				'ecommerce' => array(
+
+					'label'	=> 'E-Commerce',
+					'types' => array(
+
+						'price' => array (
+
+							'label'				=>	__('Price', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+						),
+
+						'price_select' => array (
+
+							'label'				=>	__('Price Select', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+						),
+
+						'price_checkbox' => array (
+
+							'label'				=>	__('Price Checkbox', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+							'events'		=>	array(
+
+								'event'					=>	'change',
+								'event_category'		=>	'Field'
+							),
+
+							// Groups
+							'mask_group'				=>	'<fieldset#disabled>#group_label#group</fieldset>',
+							'mask_group_label'			=>	'<legend#attributes>#group_label</legend>',
+
+							// Rows
+							'mask_row'					=>	'<div#attributes>#row_label</div>',
+							'mask_row_attributes'		=>	array('class'),
+							'mask_row_label'			=>	'<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_price_field_label#required</label>#invalid_feedback',
+							'mask_row_label_attributes'	=>	array('class'),
+							'mask_row_field'			=>	'<input type="checkbox" id="#row_id" name="#name" value="#checkbox_price_field_value"data-ecommerce-price#attributes />',
+							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required', 'aria_labelledby'),
+							'mask_row_lookups'			=>	array('checkbox_price_field_value', 'checkbox_price_field_label'),
+							'datagrid_column_value'		=>	'checkbox_price_field_value',
+							'mask_row_default' 			=>	' checked',
+
+							// Fields
+							'mask_field'				=>	'<div#attributes>#data</div>#help',
+							'mask_field_attributes'		=>	array('class'),
+							'mask_field_label'				=>	'<label id="#label_id"#attributes>#label</label>',
+							'mask_field_label_attributes'	=>	array('class'),
+//							'mask_field_label_hide_group'	=>	true,
+
+							'fieldsets'	=> array(
+
+								// Tab: Basic
+								'basic'	=> array(
+
+									'label'			=>	__('Basic', 'ws-form'),
+									'meta_keys'		=>	array('label_render_off', 'label_position', 'label_column_width', 'class_inline', 'help'),
+
+									'fieldsets'	=>	array(
+
+										array(
+											'label'		=>	__('Accessibility', 'ws-form'),
+											'meta_keys'	=>	array('aria_label')
+										),
+									)
+								),
+
+								// Tab: Advanced
+								'advanced'	=>	array(
+
+									'label'	=>	__('Advanced', 'ws-form'),
+
+									'fieldsets'	=>	array(
+
+										array(
+											'label'		=>	__('Classes', 'ws-form'),
+											'meta_keys'	=> array('class_field_wrapper', 'class_field')
+										),
+
+										array(
+											'label'		=>	__('Validation', 'ws-form'),
+											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
+										),
+									)
+								),
+
+								// Tab: Checkboxes
+								'checkboxes' 	=> array(
+
+									'label'			=>	__('Products', 'ws-form'),
+									'meta_keys'		=> array('data_grid_checkbox_price', 'checkbox_price_field_label', 'checkbox_price_field_value', 'data_grid_rows_randomize')
+								)
+							)
+						),
+
+						'price_radio' => array (
+
+							'label'				=>	__('Price Radio', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+						),
+
+						'quantity' => array (
+
+							'label'				=>	__('Quantity', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'quantity',
+						),
+
+						'price_subtotal' => array (
+
+							'label'						=>	__('Price Subtotal', 'ws-form'),
+							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
+							'icon'						=>	'calculator',
+						),
+
+						'cart_price' => array (
+
+							'label'				=>	__('Cart Detail', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+						),
+
+						'cart_total' => array (
+
+							'label'					=>	__('Cart Total', 'ws-form'),
+							'pro_required'			=>	!WS_Form_Common::is_edition('pro'),
+							'icon'					=>	'calculator',
+						)
+					)
 				)
 			);
 
@@ -1093,7 +1228,8 @@
 					foreach($types as $field_key => $field_type) {
 
 						// Set icons
-						$field_types[$group_key]['types'][$field_key]['icon'] = self::get_icon_16_svg($field_key);
+						$field_icon = isset($field_type['icon']) ? $field_type['icon'] : $field_key;
+						$field_types[$group_key]['types'][$field_key]['icon'] = self::get_icon_16_svg($field_icon);
 
 						// Set compatibility
 						if(isset($field_type['compatibility_id'])) {
@@ -1520,7 +1656,7 @@
 									'default'			=>	WS_FORM_DEFAULT_FRAMEWORK,
 									'button'			=>	'wsf-framework-detect',
 									'public'			=>	true,
-									'reload_on_change'	=>	true 				// Reload settings on change
+									'data_change'		=>	'reload' 				// Reload settings on change
 								),
 
 								'framework_column_count'	=> array(
@@ -1531,7 +1667,8 @@
 									'minimum'	=>	1,
 									'maximum'	=>	24,
 									'public'	=>	true,
-									'absint'	=>	true
+									'absint'	=>	true,
+									'help'		=>	__('We recommend leaving this setting at 12.', 'ws-form')
 								)
 							)
 						),
@@ -1685,7 +1822,7 @@
 
 									'label'		=>	__('Field IDs', 'ws-form'),
 									'type'		=>	'checkbox',
-									'help'		=>	__('Show #field(nnn) titles when you hover over a field?', 'ws-form'),
+									'help'		=>	__('Show #field(nnn) titles?', 'ws-form'),
 									'default'	=>	true,
 									'mode'		=>	array(
 
@@ -1763,6 +1900,7 @@
 					)
 				),
 
+
 				// Data
 				'data'	=> array(
 
@@ -1793,7 +1931,7 @@
 						'upgrade_to_pro' => array(
 
 							'label'		=>	false,
-							'type'		=>	'file_get_contents',
+							'type'		=>	'load',
 							'url'		=>	'https://wsform.com/plugin-support/upgrade_to_pro.php?l=#locale&v=#version&a=#action_license_item_ids'
 						)
 					)
@@ -1807,7 +1945,7 @@
 						'add_ons' => array(
 
 							'label'		=>	false,
-							'type'		=>	'file_get_contents',
+							'type'		=>	'load',
 							'url'		=>	'https://wsform.com/plugin-support/add_ons.php?l=#locale&v=#version&a=#action_license_item_ids'
 						)
 					)
@@ -2022,7 +2160,7 @@
 
 										array(
 											'label'		=>	__('Form', 'ws-form'),
-											'meta_keys'	=> array('submit_reload', 'label_mask_form', 'class_form_wrapper')
+											'meta_keys'	=> array('label_mask_form', 'class_form_wrapper', 'submit_reload')
 										),
 
 										array(
@@ -2259,6 +2397,8 @@
 					'custom'		=>	'%s',
 
 					// Objects
+					'form'				=>	__('Form', 'ws-form'),
+					'forms'				=>	__('Forms', 'ws-form'),
 					'group'				=>	__('Tab', 'ws-form'),
 					'groups'			=>	__('Tabs', 'ws-form'),
 					'section'			=>	__('Section', 'ws-form'),
@@ -2445,6 +2585,7 @@
 					'submit_actions_errors'						=>	__('Errors', 'ws-form'),
 					'submit_action_logs'						=>	__('Action Logs', 'ws-form'),
 					'submit_action_errors'						=>	__('Action Errors', 'ws-form'),
+					'submit_ecommerce'							=>	__('E-Commerce', 'ws-form'),
 
 					// Add form
 					'form_add_create'	=>	__('Create', 'ws-form'),
@@ -2686,7 +2827,7 @@
 					'label'						=>	__('Reset Form On Submit', 'ws-form'),
 					'type'						=>	'checkbox',
 					'default'					=>	'on',
-					'help'						=>	__('Should the form be reset to its default state when submitted?', 'ws-form')
+					'help'						=>	__('Should the form be reset to its default state when submitted? (Note: E-Commerce forms are always reset)', 'ws-form')
 				),
 
 				// Render label checkbox (On by default)
@@ -2777,8 +2918,7 @@
 
 							'logic'				=>	'==',
 							'meta_key'			=>	'label_position',
-							'meta_value'		=>	'left',
-							'logic_previous'	=>	'||'
+							'meta_value'		=>	'left'
 						),
 
 						array(
@@ -3121,6 +3261,7 @@
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'condition'					=>	array(
 
 						array(
@@ -3147,7 +3288,87 @@
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'compatibility_id'			=>	'fieldset-disabled'
+				),
+
+				'ecommerce_price_negative'	=> array(
+
+					'label'						=>	__('Allow Negative Value', 'ws-form'),
+					'mask'						=>	'data-ecommerce-negative',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	''
+				),
+
+				'ecommerce_price_min'		=> array(
+
+					'label'						=>	__('Minimum', 'ws-form'),
+					'mask'						=>	'data-ecommerce-min="#value"',
+					'mask_disregard_on_empty'	=>	true,
+					'mask_disregard_on_zero'	=>	false,
+					'type'						=>	'text',
+					'help'						=>	__('Minimum value this field can have.', 'ws-form'),
+					'select_list'				=>	true
+				),
+
+				'ecommerce_price_max'		=> array(
+
+					'label'						=>	__('Maximum', 'ws-form'),
+					'mask'						=>	'data-ecommerce-max="#value"',
+					'mask_disregard_on_empty'	=>	true,
+					'mask_disregard_on_zero'	=>	false,
+					'type'						=>	'text',
+					'help'						=>	__('Maximum value this field can have.', 'ws-form'),
+					'select_list'				=>	true
+				),
+
+				'ecommerce_quantity_min'	=> array(
+
+					'label'						=>	__('Minimum', 'ws-form'),
+					'mask'						=>	'min="#value"',
+					'mask_disregard_on_empty'	=>	true,
+					'mask_disregard_on_zero'	=>	false,
+					'default'					=>	0,
+					'type'						=>	'text',
+					'help'						=>	__('Minimum value this field can have.', 'ws-form')
+				),
+
+				'ecommerce_field_id'	=> array(
+
+					'label'						=>	__('Related Price Field', 'ws-form'),
+					'mask'						=>	'data-ecommerce-field-id="#value"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'select',
+					'options'					=>	'fields',
+					'options_blank'				=>	__('Select...', 'ws-form'),
+					'fields_filter_attribute'	=>	array('ecommerce_price'),
+					'help'						=>	__('Price field that this field relates to.', 'ws-form'),
+					'required_setting'			=>	true,
+					'data_change'				=>	array('event' => 'change', 'action' => 'update')
+				),
+
+				'ecommerce_quantity_default_value' => array(
+
+					'label'						=>	__('Default Value', 'ws-form'),
+					'type'						=>	'number',
+					'default'					=>	'1',
+					'help'						=>	__('Default quantity value.', 'ws-form'),
+					'select_list'				=>	true,
+					'key'						=>	'default_value'
+				),
+
+				// Price type
+				'ecommerce_cart_price_type'	=> array(
+
+					'label'						=>	__('Type', 'ws-form'),
+					'mask'						=>	'data-ecommerce-cart-price-#value',
+					'type'						=>	'select',
+					'help'						=>	__("Select the type of cart detail.", 'ws-form'),
+					'options'					=>	array(),
+					'options_blank'				=>	__('Select...', 'ws-form'),
+					'required_setting'			=>	true,
+					'data_change'				=>	array('event' => 'change', 'action' => 'update')
 				),
 
 				'max_length'			=> array(
@@ -3239,6 +3460,7 @@
 					'select_list'				=>	array(
 
 						array('text' => __('US Phone Number', 'ws-form'), 'value' => '(999) 999-9999'),
+						array('text' => __('US Phone Number (International)', 'ws-form'), 'value' => '+1 (999) 999-9999'),
 						array('text' => __('US Zip Code', 'ws-form'), 'value' => '99999'),
 						array('text' => __('US Zip Code +4', 'ws-form'), 'value' => '99999[-9999]'),
 						array('text' => __('Short Date', 'ws-form'), 'value' => 'dd/mm/yyyy'),
@@ -3330,6 +3552,7 @@
 					'mask'						=>	'readonly',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'default'					=>	'',
 					'condition'					=>	array(
 
@@ -3348,8 +3571,36 @@
 							'logic_previous'	=>	'&&'
 						)
 					),
-					'help'						=>	__('User cannot modify the value.', 'ws-form'),
 					'compatibility_id'			=>	'readonly-attr'
+				),
+
+				'readonly_on'				=> array(
+
+					'label'						=>	__('Read Only', 'ws-form'),
+					'mask'						=>	'readonly',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	'on',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'!=',
+							'meta_key'			=>	'required',
+							'meta_value'		=>	'on'
+						),
+
+						array(
+
+							'logic'				=>	'!=',
+							'meta_key'			=>	'disabled',
+							'meta_value'		=>	'on',
+							'logic_previous'	=>	'&&'
+						)
+					),
+					'compatibility_id'			=>	'readonly-attr',
+					'key'						=>	'readonly'
 				),
 
 				'required'				=> array(
@@ -3360,6 +3611,7 @@
 					'type'						=>	'checkbox',
 					'default'					=>	'',
 					'compatibility_id'			=>	'form-validation',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'condition'					=>	array(
 
 						array(
@@ -3382,20 +3634,20 @@
 				'required_on'			=> array(
 
 					'label'						=>	__('Required', 'ws-form'),
-					'mask'						=>	'required',
+					'mask'						=>	'required data-required',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'on',
 					'compatibility_id'			=>	'form-validation',
 					'key'						=>	'required',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'condition'					=>	array(
 
 						array(
 
 							'logic'			=>	'!=',
 							'meta_key'		=>	'disabled',
-							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'meta_value'	=>	'on'
 						),
 
 						array(
@@ -3403,11 +3655,39 @@
 							'logic'			=>	'!=',
 							'meta_key'		=>	'readonly',
 							'meta_value'	=>	'on',
-							'logic_previous'	=>	'||'
+							'logic_previous'	=>	'&&'
 						)
 					)
 				),
 
+				'required'				=> array(
+
+					'label'						=>	__('Required', 'ws-form'),
+					'mask'						=>	'required data-required',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	'',
+					'compatibility_id'			=>	'form-validation',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'!=',
+							'meta_key'			=>	'disabled',
+							'meta_value'		=>	'on'
+						),
+
+						array(
+
+							'logic'				=>	'!=',
+							'meta_key'			=>	'readonly',
+							'meta_value'		=>	'on',
+							'logic_previous'	=>	'&&'
+						)
+					)
+				),
+				
 				'required_attribute_no'	=> array(
 
 					'label'						=>	__('Required', 'ws-form'),
@@ -3416,12 +3696,13 @@
 					'type'						=>	'checkbox',
 					'default'					=>	'',
 					'compatibility_id'			=>	'form-validation',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
 					'key'						=>	'required'
 				),
 
 				'required_row'				=> array(
 
-					'mask'						=>	'required',
+					'mask'						=>	'required data-required',
 					'mask_disregard_on_empty'	=>	true
 				),
 
@@ -3527,7 +3808,7 @@
 					'type'						=>	'select',
 					'options'					=>	'fields',
 					'options_blank'				=>	__('Select...', 'ws-form'),
-					'fields_filter_type'		=>	'submit_save',
+					'fields_filter_attribute'	=>	array('submit_save'),
 					'key'						=>	'ws_form_field'
 				),
 
@@ -3537,8 +3818,17 @@
 					'type'						=>	'select',
 					'options'					=>	'fields',
 					'options_blank'				=>	__('Select...', 'ws-form'),
-					'fields_filter_type'		=>	'submit_edit',
+					'fields_filter_attribute'	=>	array('submit_edit'),
 					'key'						=>	'ws_form_field'
+				),
+
+				'ws_form_field_ecommerce_price_cart'	=> array(
+
+					'label'						=>	__('Form Field', 'ws-form'),
+					'type'						=>	'select',
+					'options'					=>	'fields',
+					'options_blank'				=>	__('Select...', 'ws-form'),
+					'fields_filter_attribute'	=>	array('ecommerce_cart_price')
 				),
 
 				// Fields - Data grids
@@ -3829,7 +4119,8 @@
 					'label'						=>	__('Values', 'ws-form'),
 					'type'						=>	'data_grid_field',
 					'data_grid'					=>	'data_grid_checkbox',
-					'default'					=>	0
+					'default'					=>	0,
+					'html_encode'				=>	true
 				),
 
 				'checkbox_field_label'		=> array(
@@ -3942,6 +4233,289 @@
 					'default'					=>	''
 				),
 
+				'data_grid_select_price'	=>	array(
+
+					'label'					=>	__('Products', 'ws-form'),
+					'type'					=>	'data_grid',
+					'row_default'			=>	true,	// Is the default attribute supported on rows?
+					'row_disabled'			=>	true,	// Is the disabled attribute supported on rows?
+					'row_required'			=>	false,	// Is the required attribute supported on rows?
+					'row_hidden'			=>	true,	// Is the hidden supported on rows?
+					'groups_label'			=>	true,	// Is the group label feature enabled?
+					'groups_label_label'	=>	__('Label', 'ws-form'),
+					'groups_label_render'	=>	false,	// Is the group label render feature enabled?
+					'groups_label_render_label'	=>	__('Render Label', 'ws-form'),
+					'groups_auto_group'		=>	true,	// Is auto group feature enabled?
+					'groups_disabled'		=>	true,	// Is the group disabled attribute?
+					'groups_group'			=>	true,	// Is the group mask supported?
+					'groups_group_label'	=>	__('Wrap In Optgroup', 'ws-form'),
+					'upload_download'		=>	true,
+
+					'default'			=>	array(
+
+						// Config
+						'rows_per_page'		=>	10,
+						'group_index'		=>	0,
+						'default'			=>	array(),
+
+						// Columns
+						'columns' => array(
+
+							array('id' => 0, 'label' => __('Product', 'ws-form')),
+							array('id' => 1, 'label' => __('Price', 'ws-form')),
+						),
+
+						// Group
+						'groups' => array(
+
+							array(
+
+								'label' 		=> __('Products', 'ws-form'),
+								'page'			=> 0,
+								'disabled'		=> '',
+								'mask_group'	=> '',
+
+								// Rows (Only injected for a new data grid, blank for new groups)
+								'rows' 		=> array(
+									array(
+
+										'id'		=> 1,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 2,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 3,
+										'default'	=> '',
+										'disabled'	=> '',
+										'required'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+									)
+								)
+							)
+						)
+					)
+				),
+
+				'select_price_field_label'	=> array(
+
+					'label'						=>	__('Product Name', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_select_price',
+					'default'					=>	0
+				),
+
+				'select_price_field_value'		=> array(
+
+					'label'						=>	__('Price', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_select_price',
+					'default'					=>	1
+				),
+
+				'data_grid_checkbox_price'	=>	array(
+
+					'label'					=>	__('Products', 'ws-form'),
+					'type'					=>	'data_grid',
+					'row_default'			=>	true,	// Is the default attribute supported on rows?
+					'row_disabled'			=>	true,	// Is the disabled attribute supported on rows?
+					'row_required'			=>	true,	// Is the required attribute supported on rows?
+					'row_hidden'			=>	true,	// Is the hidden supported on rows?
+					'row_default_multiple'	=>	true,	// Can multiple defaults be selected?
+					'row_required_multiple'	=>	true,	// Can multiple requires be selected?
+					'groups_label'			=>	true,	// Is the group label feature enabled?
+					'groups_label_label'	=>	__('Label', 'ws-form'),
+					'groups_label_render'	=>	true,	// Is the group label render feature enabled?
+					'groups_label_render_label'	=>	__('Render Label', 'ws-form'),
+					'groups_auto_group'		=>	true,	// Is auto group feature enabled?
+					'groups_disabled'		=>	true,	// Is the group disabled attribute?
+					'groups_group'			=>	true,	// Is the group mask supported?
+					'groups_group_label'	=>	__('Wrap In Fieldset', 'ws-form'),
+					'upload_download'		=>	true,
+
+					'default'			=>	array(
+
+						// Config
+						'rows_per_page'		=>	10,
+						'group_index'		=>	0,
+						'default'			=>	array(),
+
+						// Columns
+						'columns' => array(
+
+							array('id' => 0, 'label' => __('Product', 'ws-form')),
+							array('id' => 1, 'label' => __('Price', 'ws-form')),
+						),
+
+						// Group
+						'groups' => array(
+
+							array(
+
+								'label' 		=> __('Products', 'ws-form'),
+								'page'			=> 0,
+								'disabled'		=> '',
+								'mask_group'	=> '',
+
+								// Rows (Only injected for a new data grid, blank for new groups)
+								'rows' 		=> array(
+									array(
+
+										'id'		=> 1,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 2,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 3,
+										'default'	=> '',
+										'disabled'	=> '',
+										'required'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+									)
+								)
+							)
+						)
+					)
+				),
+
+				'checkbox_price_field_label'		=> array(
+
+					'label'						=>	__('Product Name', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_checkbox_price',
+					'default'					=>	0
+				),
+
+				'checkbox_price_field_value'	=> array(
+
+					'label'						=>	__('Price', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_checkbox_price',
+					'default'					=>	1
+				),
+
+				'data_grid_radio_price'	=>	array(
+
+					'label'					=>	__('Products', 'ws-form'),
+					'type'					=>	'data_grid',
+					'row_default'			=>	true,	// Is the default attribute supported on rows?
+					'row_disabled'			=>	true,	// Is the disabled attribute supported on rows?
+					'row_required'			=>	false,	// Is the required attribute supported on rows?
+					'row_hidden'			=>	true,	// Is the hidden supported on rows?
+					'row_default_multiple'	=>	false,	// Can multiple defaults be selected?
+					'row_required_multiple'	=>	false,	// Can multiple requires be selected?
+					'groups_label'			=>	true,	// Is the group label feature enabled?
+					'groups_label_label'	=>	__('Label', 'ws-form'),
+					'groups_label_render'	=>	true,	// Is the group label render feature enabled?
+					'groups_label_render_label'	=>	__('Render Label', 'ws-form'),
+					'groups_auto_group'		=>	true,	// Is auto group feature enabled?
+					'groups_disabled'		=>	true,	// Is the group disabled attribute?
+					'groups_group'			=>	true,	// Is the group mask supported?
+					'groups_group_label'	=>	__('Wrap In Fieldset', 'ws-form'),
+					'upload_download'		=>	true,
+
+					'default'			=>	array(
+
+						// Config
+						'rows_per_page'		=>	10,
+						'group_index'		=>	0,
+						'default'			=>	array(),
+
+						// Columns
+						'columns' => array(
+
+							array('id' => 0, 'label' => __('Product', 'ws-form')),
+							array('id' => 1, 'label' => __('Price', 'ws-form')),
+						),
+
+						// Group
+						'groups' => array(
+
+							array(
+
+								'label' 		=> __('Products', 'ws-form'),
+								'page'			=> 0,
+								'disabled'		=> '',
+								'mask_group'	=> '',
+
+								// Rows (Only injected for a new data grid, blank for new groups)
+								'rows' 		=> array(
+									array(
+
+										'id'		=> 1,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 2,
+										'default'	=> '',
+										'required'	=> '',
+										'disabled'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+									),
+									array(
+
+										'id'		=> 3,
+										'default'	=> '',
+										'disabled'	=> '',
+										'required'	=> '',
+										'hidden'	=> '',
+										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+									)
+								)
+							)
+						)
+					)
+				),
+
+				'radio_price_field_label'		=> array(
+
+					'label'						=>	__('Product Name', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_radio_price',
+					'default'					=>	0
+				),
+
+				'radio_price_field_value'	=> array(
+
+					'label'						=>	__('Price', 'ws-form'),
+					'type'						=>	'data_grid_field',
+					'data_grid'					=>	'data_grid_radio_price',
+					'default'					=>	1
+				),
+
 				// Hidden (Never rendered but either have default values or are special attributes)
 
 				'breakpoint'			=> array(
@@ -4002,7 +4576,7 @@
 			// Public parsing (To cut down on only output needed to render form
 			if($public) {
 
-				$public_attributes_public = array('key' => 'k', 'mask' => 'm', 'mask_disregard_on_empty' => 'e', 'mask_disregard_on_zero' => 'z');
+				$public_attributes_public = array('key' => 'k', 'mask' => 'm', 'mask_disregard_on_empty' => 'e', 'mask_disregard_on_zero' => 'z', 'mask_placeholder' => 'p');
 
 				foreach($meta_keys as $key => $meta_key) {
 
@@ -4104,6 +4678,11 @@
 				case 'button' :
 
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M15 12h-14c-0.6 0-1-0.4-1-1v-6c0-0.6 0.4-1 1-1h14c0.6 0 1 0.4 1 1v6c0 0.6-0.4 1-1 1z" fill="#444"></path></svg>';
+					break;
+
+				case 'calculator' :
+
+					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M14.1 1.7v12.7c-.1.4-.2.8-.5 1-.4.4-.8.6-1.3.6h-9c-.4-.1-.8-.3-1.1-.6-.2-.4-.4-.7-.4-1.2V1.9c0-.3.1-.7.3-1 .3-.5.7-.8 1.2-.9h9.1c.2 0 .4.1.6.2.5.3.9.7 1 1.3.1.1.1.2.1.2zM7.9 5.6H12.3c.3-.1.5-.3.5-.6V1.9c0-.1 0-.2-.1-.3-.1-.2-.3-.3-.6-.3H3.6c-.3 0-.6.2-.6.6V5c0 .2.1.3.2.4.1.1.3.2.5.2h4.2zm3.7 3h.6c.3 0 .5-.3.6-.5v-.7-.1c-.1-.3-.3-.5-.6-.5H11h-.1c-.2 0-.5.3-.5.5V8.1c.1.3.3.5.6.5h.6zm0 3.1h.7c.3 0 .5-.3.6-.5v-.7c0-.3-.3-.6-.6-.6h-1.2-.1c-.3 0-.5.3-.5.5V11.2c.1.3.3.4.6.4.1.1.3.1.5.1zm0 3.1h.8c.3-.1.5-.3.5-.5v-.7c0-.3-.3-.6-.6-.6h-1.2-.1c-.2 0-.5.3-.5.5v.8c0 .3.3.5.6.5h.5zM4.3 8.6h.6c.3 0 .6-.3.6-.6v-.7c0-.3-.3-.6-.6-.6H3.7c-.4.1-.7.4-.7.7v.7c.1.3.3.5.6.5h.7zm0 3.1h.6c.3 0 .6-.3.6-.6v-.7c0-.3-.3-.6-.6-.6H3.6c-.3.1-.6.4-.6.7v.7c.1.3.3.5.6.5h.7zm3.6 3.1h.6c.3 0 .6-.3.6-.6v-.6c0-.3-.3-.6-.6-.6H7.2c-.3 0-.6.3-.6.6V14.4c.1.3.3.5.6.5.3-.1.5-.1.7-.1zm0-3.1h.6c.3 0 .6-.3.6-.6v-.6-.1c0-.3-.3-.5-.6-.5H7.2c-.3 0-.6.3-.6.6v.7c0 .3.3.6.6.6.3-.1.5-.1.7-.1zm-3.6 3.1H5c.3 0 .6-.3.6-.6v-.7c0-.3-.3-.6-.6-.6H3.7h-.1c-.4.1-.6.4-.6.7v.7c.1.3.3.5.6.5h.7zm3.6-6.2h.7c.3 0 .5-.2.6-.5v-.4-.4c0-.3-.3-.6-.6-.6H7.4h-.1c-.3 0-.5.3-.5.6V8.1c.1.3.3.5.6.5h.5z"/><path d="M3.5 0h-.2c-.6.2-1 .5-1.2 1-.2.3-.3.6-.3 1v12.3c0 .4.2.8.4 1.2.3.3.6.5 1.1.6h9c.5 0 1-.2 1.3-.6.3-.3.4-.6.5-1v-.1 1.7H1.8V.1C2.4 0 2.9 0 3.5 0zM14.1 1.7v-.2c-.1-.6-.5-1-1-1.3-.2-.1-.4-.2-.6-.2h1.7c-.1.6-.1 1.2-.1 1.7z"/><path d="M9.8 3.4v-.9c0-.3.2-.6.5-.6h1.3c.3 0 .5.2.6.5v2c0 .3-.2.5-.5.6h-1.3c-.3 0-.6-.2-.6-.5v-.1-1zm1.8.9V2.5h-1.2v1.8h1.2z"/><path d="M11.6 4.3h-1.2V2.5h1.2v1.8z"/></svg>';
 					break;
 
 				case 'check' :
@@ -4316,6 +4895,11 @@
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path fill="#444" d="M14 15v-14l-10 7z"></path></svg>';
 					break;
 
+				case 'price' :
+
+					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M5.6 16h-.2c-.2 0-.3-.1-.5-.3l-1.3-1.3-3.3-3.3c-.1-.2-.3-.4-.3-.6 0-.3.1-.6.3-.9l.1-.1C2.6 7.2 4.9 5 7.1 2.7c.1-.1.2-.1.3-.1h2.5v.3c0 .2 0 .4.1.6-.1.3 0 .5 0 .7-.2.3-.2.5-.2.8 0 .6.5 1.1 1.1 1.2.4.1.8 0 1.1-.4.3-.3.4-.6.4-1s-.2-.7-.5-1v-.1c0-.2-.1-.4-.1-.6v-.5h.2c.2 0 .4 0 .5.1.1 0 .3.1.4.1.1.2.2.2.2.4s.1.3.1.5.1.4.1.7c0 .2 0 .4.1.6 0 .2 0 .4.1.6V8.2c0 .2 0 .4-.1.5 0 .1-.1.1-.1.2l-6.8 6.8c-.2.2-.4.3-.7.3h-.2z"/><path d="M16 3.2c0 .3 0 .7-.1 1-.1.9-.4 1.8-.7 2.6-.1.2-.2.3-.3.5-.1.2-.2.3-.4.3s-.3-.1-.4-.2c-.1-.2-.1-.4 0-.5.3-.5.5-1.1.7-1.7.1-.3.1-.6.2-1 0-.4.1-.8 0-1.2 0-.4-.1-.8-.4-1.2-.2-.5-.6-.7-1.1-.8-.4-.1-.8 0-1.1.1-.6.3-.9.7-1.1 1.3-.1.2-.1.5 0 .7 0 .3.1.6.1.8 0 .3.1.6.2.9.1.3-.1.6-.4.6-.2 0-.4-.1-.5-.4-.1-.3-.1-.7-.2-1-.1-.4-.1-.7-.1-1.1 0-.7.2-1.3.6-1.8.4-.5.8-.8 1.4-1 .3-.1.6-.1.9-.1.8 0 1.4.4 1.9.9.4.4.6.9.7 1.5.1.3.1.5.1.8z"/></svg>';
+					break;
+
 				case 'progress' :
 
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M0 5v6h16v-6h-16zM15 10h-14v-4h14v4z" fill="#444"></path><path d="M2 7h7v2h-7v-2z" fill="#444"></path></svg>';
@@ -4324,6 +4908,11 @@
 				case 'publish' :
 
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path fill="#444" d="M14.1 10.9c0-0.2 0-0.4 0-0.6 0-2.4-1.9-4.3-4.2-4.3-0.3 0-0.6 0-0.9 0.1v-2.1h2l-3-4-3 4h2v1.5c-0.4-0.2-0.9-0.3-1.3-0.3-1.6 0-2.9 1.2-2.9 2.8 0 0.3 0.1 0.6 0.2 0.9-1.6 0.2-3 1.8-3 3.5 0 1.9 1.5 3.6 3.3 3.6h10.3c1.4 0 2.4-1.4 2.4-2.6s-0.8-2.2-1.9-2.5zM13.6 15h-10.3c-1.2 0-2.3-1.2-2.3-2.5s1.1-2.5 2.3-2.5c0.1 0 0.3 0 0.4 0l1.3 0.3-0.8-1.2c-0.2-0.3-0.4-0.7-0.4-1.1 0-1 0.8-1.8 1.8-1.8 0.5 0 1 0.2 1.3 0.6v3.2h2v-2.8c0.3-0.1 0.6-0.1 0.9-0.1 1.8 0 3.2 1.5 3.2 3.3 0 0.3 0 0.6-0.1 0.9l-0.2 0.6h0.8c0.7 0 1.4 0.7 1.4 1.5 0.1 0.7-0.5 1.6-1.3 1.6z"></path></svg>';
+					break;
+
+				case 'quantity' :
+
+					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M16 5.2c0 .2-.1.3-.1.5-.4 1.7-1.9 2.8-3.6 2.7-1.7-.1-3-1.3-3.2-3-.3-2 1.1-3.8 3.1-4 1.8-.1 3.5 1.2 3.8 3.2v.6zm-4 .3v1.1c0 .3.1.4.4.4h.3c.2 0 .3-.1.3-.4V5.5h1.2c.3 0 .4-.1.4-.4v-.3c0-.3-.1-.4-.4-.4h-1.1v-.2-1c-.1-.1-.2-.2-.4-.2h-.4c-.2 0-.3 0-.3.3v1.1h-1.2c-.2 0-.3.1-.3.3V5c0 .3.1.3.3.3.4.2.8.2 1.2.2z"/><path d="M11.8 9.2c.3 0 .7 0 1 .1-.1.4-.2.7-.3 1.1-.1.5-.2.6-.8.6H4c-.3.1-.5.4-.5.7 0 .3.3.6.6.6 0 0 0-.1.1-.1.3-.5.7-.8 1.4-.8.6 0 1 .3 1.3.9.1.1.1.1.2.1H9c.1 0 .1 0 .2-.1.3-.6.7-.9 1.4-.9.6 0 1.1.3 1.4.9 0 .1.1.1.2.1h.5c.3 0 .5.2.5.5s-.2.5-.5.5h-.5c-.1 0-.2 0-.2.1-.5 1-1.7 1.2-2.5.4-.1-.1-.2-.2-.2-.4 0-.1-.1-.1-.2-.1h-2c-.1 0-.1 0-.1.1-.3.6-.7.9-1.4.9-.6 0-1.1-.3-1.3-.9 0-.1-.1-.1-.2-.1-.7-.2-1.3-.7-1.4-1.4-.1-.8.3-1.6 1.1-1.9.1 0 .1 0 .2-.1-.3-.4-.4-.8-.6-1.3C2.9 6.9 2.3 5 1.7 3.1c0-.1-.1-.2-.2-.2-.4.1-.7.1-1 .1-.3-.1-.5-.3-.5-.5 0-.3.2-.5.5-.5h1.4c.3 0 .5.1.5.4.2.5.3 1 .4 1.4.2.1.2.2.3.2h5.2c0 .3-.1.7-.1 1H7v1h1.3c.1.3.2.7.4 1H7v1H9.6c.4.4.9.7 1.4.9h.1-.5v1h1l.1-.1c0-.2.1-.4.1-.6zM6 5H3.3l.3.9s0 .1.1.1h2.2c.1-.4.1-.7.1-1zm1 5h2.5V9H7v1zM3.9 7c.1.3.2.5.3.8 0 .1.1.2.2.2H6V7H3.9zM6 10V9H4.7h-.1l.3.9.1.1h1zm.1 3c0-.3-.3-.6-.6-.6s-.6.3-.6.6.3.6.6.6c.3-.1.6-.3.6-.6zm5 0c0-.3-.3-.6-.6-.6s-.6.3-.6.6.3.6.6.6c.3-.1.6-.3.6-.6z"/></svg>';
 					break;
 
 				case 'question-circle' :
@@ -5060,17 +5649,19 @@
 
 									'checkbox' 	=> array(
 
+										'class_field'			=> array(),
 										'class_row'				=> array('custom-control', 'custom-checkbox'),
 										'class_row_disabled'	=> array('disabled'),
 										'class_row_field'		=> array('custom-control-input'),
 										'class_row_field_label'	=> array('custom-control-label'),
 										'class_inline' 			=> array('custom-control-inline'),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
 									),
 
 									'radio' 	=> array(
 
+										'class_field'			=> array(),
 										'class_row'				=> array('custom-control', 'custom-radio'),
 										'class_row_disabled'	=> array('disabled'),
 										'class_row_field'		=> array('custom-control-input'),
@@ -5250,14 +5841,14 @@
 									'checkbox' 	=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
 									),
 
 									'radio' 	=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
 									),
 
@@ -5440,14 +6031,14 @@
 									'checkbox' 	=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
 									),
 
 									'radio' 				=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
 									),
 
@@ -5557,8 +6148,8 @@
 								'mask_wrapper'	=>	'<div class="tabs-content" data-tabs-content="#id">#groups</div>',
 								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id" data-group-index="#data_group_index">#label#group</div>',
 								'mask_label' 	=> '<h3>#label</h3>',
-								'class'			=> 'tab-panel',
-								'class_active'	=> 'active',
+								'class'			=> 'tabs-panel',
+								'class_active'	=> 'is-active',
 							)
 						),
 
@@ -5601,7 +6192,7 @@
 								'mask_wrapper' 			=> '<fieldset#attributes>#label<div class="grid-x grid-margin-x" id="#id" data-id="#data_id">#fields</div></fieldset>',
 								'mask_wrapper_label'	=> '<legend>#label</legend>',
 								'mask_single' 			=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
-								'mask_field_label'		=>	'<label id="#label_id" for="#id"#attributes>#label#field</label>',
+								'mask_field_label'		=> '<label id="#label_id" for="#id"#attributes>#label#field</label>',
 
 								// Required
 								'mask_required_label'	=> ' <small>Required</small>',
@@ -5630,14 +6221,14 @@
 									'checkbox' 	=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
 									),
 
 									'radio' 	=> array(
 
 										'class_inline' 			=> array(),
-										'mask_field'			=> '#data#help',
+										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
 									),
 
@@ -5900,6 +6491,25 @@
 					)
 				),
 
+				// E-Commerce
+				'ecommerce' 	=> array(
+
+					'label'		=> __('Price', 'ws-form'),
+
+					'variables'	=> array(
+
+						'ecommerce_field_price'			=>	array(
+
+							'label' => __('Field Value as Price', 'ws-form'),
+
+							'attributes' => array(
+
+								array('id' => 'id', 'required' => true),
+							)
+						)
+					)
+				),
+
 				// Field
 				'field' 	=> array(
 
@@ -6119,48 +6729,46 @@
 				$post_id = WS_Form_Common::get_query_var('post_id', 0);
 				$post = ($post_id > 0) ? get_post($post_id) : null;
 			}
-			if($post !== null) {
 
-				$parse_variables['post'] =  array(
+			$parse_variables['post'] = array(
 
-					'label'		=> __('Post', 'ws-form'),
+				'label'		=> __('Post', 'ws-form'),
 
-					'variables'	=> array(
+				'variables'	=> array(
 
-						'post_url'			=>	array('label' => __('URL', 'ws-form'), 'value' => get_permalink()),
-						'post_type'			=>	array('label' => __('Type', 'ws-form'), 'value' => (isset($post->post_type) ? $post->post_type : '')),
-						'post_title'		=>	array('label' => __('Title', 'ws-form'), 'value' => isset($post->post_title) ? $post->post_title : ''),
-						'post_time'			=>	array('label' => __('Time', 'ws-form'), 'value' => (isset($post->post_date) ? date(get_option('time_format'), strtotime($post->post_date)) : '')),
-						'post_id'			=>	array('label' => __('ID', 'ws-form'), 'value' => isset($post->ID) ? $post->ID : ''),
-						'post_date'			=>	array('label' => __('Date', 'ws-form'), 'value' => (isset($post->post_date) ? date(get_option('date_format'), strtotime($post->post_date)) : '')),
+					'post_url'			=>	array('label' => __('URL', 'ws-form'), 'value' => isset($post->post_type) ? get_permalink() : ''),
+					'post_type'			=>	array('label' => __('Type', 'ws-form'), 'value' => isset($post->post_type) ? $post->post_type : ''),
+					'post_title'		=>	array('label' => __('Title', 'ws-form'), 'value' => isset($post->post_title) ? $post->post_title : ''),
+					'post_time'			=>	array('label' => __('Time', 'ws-form'), 'value' => isset($post->post_date) ? date(get_option('time_format'), strtotime($post->post_date)) : ''),
+					'post_id'			=>	array('label' => __('ID', 'ws-form'), 'value' => isset($post->ID) ? $post->ID : ''),
+					'post_date'			=>	array('label' => __('Date', 'ws-form'), 'value' => isset($post->post_date) ? date(get_option('date_format'), strtotime($post->post_date)) : ''),
 
-						// http://blog.stevenlevithan.com/archives/date-time-format
-						'post_date_custom'	=>	array(
+					// http://blog.stevenlevithan.com/archives/date-time-format
+					'post_date_custom'	=>	array(
 
-							'label' => __('Post Custom Date', 'ws-form'),
+						'label' => __('Post Custom Date', 'ws-form'),
 
-							'value' => (isset($post->post_date) ? date('c', strtotime($post->post_date)) : ''),
+						'value' => isset($post->post_date) ? date('c', strtotime($post->post_date)) : '',
 
-							'attributes' => array(
+						'attributes' => array(
 
-								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
-							),
-
-							'kb_slug' => 'date-formats'
+							array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
 						),
 
-						'post_meta'			=>	array(
+						'kb_slug' => 'date-formats'
+					),
 
-							'label' => __('Meta Value', 'ws-form'),
+					'post_meta'			=>	array(
 
-							'attributes' => array(
+						'label' => __('Meta Value', 'ws-form'),
 
-								array('id' => 'key', 'required' => true),
-							)
-						),
-					)
-				);
-			}
+						'attributes' => array(
+
+							array('id' => 'key', 'required' => true),
+						)
+					),
+				)
+			);
 
 			// ACF
 			if(class_exists('acf')) { 
@@ -6193,37 +6801,34 @@
 				$current_user = wp_get_current_user();
 			}
 
-			if(($current_user !== false) && $current_user->ID) {
+			$parse_variables['user'] = array(
 
-				$parse_variables['user'] = array(
+				'label'		=> __('User', 'ws-form'),
 
-					'label'		=> __('User', 'ws-form'),
+				'variables'	=> array(
 
-					'variables'	=> array(
+					'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user->ID),
+					'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_login : ''),
+					'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_nicename : ''),
+					'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_email : ''),
+					'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->display_name : ''),
+					'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_url : ''),
+					'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_registered : ''),
+					'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'first_name', true) : ''),
+					'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'last_name', true) : ''),
+					'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'description', true) : ''),
+					'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'nickname', true) : ''),
+					'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->lost_password_key : ''),
+					'user_lost_password_url' => array(
 
-						'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user->ID),
-						'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => $current_user->user_login),
-						'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => $current_user->user_nicename),
-						'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => $current_user->user_email),
-						'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => $current_user->display_name),
-						'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => $current_user->user_url),
-						'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => $current_user->user_registered),
-						'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => get_user_meta($current_user->ID, 'first_name', true)),
-						'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => get_user_meta($current_user->ID, 'last_name', true)),
-						'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => get_user_meta($current_user->ID, 'description', true)),
-						'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => get_user_meta($current_user->ID, 'nickname', true)),
-						'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => $current_user->lost_password_key),
-						'user_lost_password_url' => array(
+						'label'			=> __('Lost Password URL', 'ws-form'),
+						'attributes'	=> array(
 
-							'label'			=> __('Lost Password URL', 'ws-form'),
-							'attributes'	=> array(
-
-								array('id' => 'path', 'required' => false, 'default' => ''),
-							)
-						),
-					)
-				);
-			}
+							array('id' => 'path', 'required' => false, 'default' => ''),
+						)
+					),
+				)
+			);
 
 			// Apply filter
 			$parse_variables = apply_filters('wsf_config_parse_variables', $parse_variables);
@@ -6493,5 +7098,628 @@
 			$external = apply_filters('wsf_config_external', $external);
 
 			return $external;
+		}
+
+		public static function get_currencies() {
+
+			$currencies = array(
+
+				'ALL' => array(
+					'symbol' => 'Lek',
+					'code' => 'ALL',
+					'name' => 'Albania Lek',
+				) ,
+				'AFN' => array(
+					'symbol' => 'Af',
+					'code' => 'AFN',
+					'name' => 'Afghanistan Afghani',
+				) ,
+				'ARS' => array(
+					'symbol' => '$',
+					'code' => 'ARS',
+					'name' => 'Argentina Peso',
+				) ,
+				'AWG' => array(
+					'symbol' => 'ƒ',
+					'code' => 'AWG',
+					'name' => 'Aruba Guilder',
+				) ,
+				'AUD' => array(
+					'symbol' => '$',
+					'code' => 'AUD',
+					'name' => 'Australia Dollar',
+				) ,
+				'AZN' => array(
+					'symbol' => 'ман',
+					'code' => 'AZN',
+					'name' => 'Azerbaijan New Manat',
+				) ,
+				'BSD' => array(
+					'symbol' => '$',
+					'code' => 'BSD',
+					'name' => 'Bahamas Dollar',
+				) ,
+				'BBD' => array(
+					'symbol' => '$',
+					'code' => 'BBD',
+					'name' => 'Barbados Dollar',
+				) ,
+				'BDT' => array(
+					'symbol' => '৳',
+					'code' => 'BDT',
+					'name' => 'Bangladeshi taka',
+				) ,
+				'BYR' => array(
+					'symbol' => 'p.',
+					'code' => 'BYR',
+					'name' => 'Belarus Ruble',
+				) ,
+				'BZD' => array(
+					'symbol' => 'BZ$',
+					'code' => 'BZD',
+					'name' => 'Belize Dollar',
+				) ,
+				'BMD' => array(
+					'symbol' => '$',
+					'code' => 'BMD',
+					'name' => 'Bermuda Dollar',
+				) ,
+				'BOB' => array(
+					'symbol' => '$b',
+					'code' => 'BOB',
+					'name' => 'Bolivia Boliviano',
+				) ,
+				'BAM' => array(
+					'symbol' => 'KM',
+					'code' => 'BAM',
+					'name' => 'Bosnia and Herzegovina Convertible Marka',
+				) ,
+				'BWP' => array(
+					'symbol' => 'P',
+					'code' => 'BWP',
+					'name' => 'Botswana Pula',
+				) ,
+				'BGN' => array(
+					'symbol' => 'лв',
+					'code' => 'BGN',
+					'name' => 'Bulgaria Lev',
+				) ,
+				'BRL' => array(
+					'symbol' => 'R$',
+					'code' => 'BRL',
+					'name' => 'Brazil Real',
+				) ,
+				'BND' => array(
+					'symbol' => '$',
+					'code' => 'BND',
+					'name' => 'Brunei Darussalam Dollar',
+				) ,
+				'KHR' => array(
+					'symbol' => '៛',
+					'code' => 'KHR',
+					'name' => 'Cambodia Riel',
+				) ,
+				'CAD' => array(
+					'symbol' => '$',
+					'code' => 'CAD',
+					'name' => 'Canada Dollar',
+				) ,
+				'KYD' => array(
+					'symbol' => '$',
+					'code' => 'KYD',
+					'name' => 'Cayman Islands Dollar',
+				) ,
+				'CLP' => array(
+					'symbol' => '$',
+					'code' => 'CLP',
+					'name' => 'Chile Peso',
+				) ,
+				'CNY' => array(
+					'symbol' => '¥',
+					'code' => 'CNY',
+					'name' => 'China Yuan Renminbi',
+				) ,
+				'COP' => array(
+					'symbol' => '$',
+					'code' => 'COP',
+					'name' => 'Colombia Peso',
+				) ,
+				'CRC' => array(
+					'symbol' => '₡',
+					'code' => 'CRC',
+					'name' => 'Costa Rica Colon',
+				) ,
+				'HRK' => array(
+					'symbol' => 'kn',
+					'code' => 'HRK',
+					'name' => 'Croatia Kuna',
+				) ,
+				'CUP' => array(
+					'symbol' => '⃌',
+					'code' => 'CUP',
+					'name' => 'Cuba Peso',
+				) ,
+				'CZK' => array(
+					'symbol' => 'Kč',
+					'code' => 'CZK',
+					'name' => 'Czech Republic Koruna',
+				) ,
+				'DKK' => array(
+					'symbol' => 'kr',
+					'code' => 'DKK',
+					'name' => 'Denmark Krone',
+				) ,
+				'DOP' => array(
+					'symbol' => 'RD$',
+					'code' => 'DOP',
+					'name' => 'Dominican Republic Peso',
+				) ,
+				'XCD' => array(
+					'symbol' => '$',
+					'code' => 'XCD',
+					'name' => 'East Caribbean Dollar',
+				) ,
+				'EGP' => array(
+					'symbol' => '£',
+					'code' => 'EGP',
+					'name' => 'Egypt Pound',
+				) ,
+				'SVC' => array(
+					'symbol' => '$',
+					'code' => 'SVC',
+					'name' => 'El Salvador Colon',
+				) ,
+				'EEK' => array(
+					'symbol' => '',
+					'code' => 'EEK',
+					'name' => 'Estonia Kroon',
+				) ,
+				'EUR' => array(
+					'symbol' => '€',
+					'code' => 'EUR',
+					'name' => 'Euro Member Countries',
+				) ,
+				'FKP' => array(
+					'symbol' => '£',
+					'code' => 'FKP',
+					'name' => 'Falkland Islands (Malvinas) Pound',
+				) ,
+				'FJD' => array(
+					'symbol' => '$',
+					'code' => 'FJD',
+					'name' => 'Fiji Dollar',
+				) ,
+				'GHC' => array(
+					'symbol' => '',
+					'code' => 'GHC',
+					'name' => 'Ghana Cedis',
+				) ,
+				'GIP' => array(
+					'symbol' => '£',
+					'code' => 'GIP',
+					'name' => 'Gibraltar Pound',
+				) ,
+				'GTQ' => array(
+					'symbol' => 'Q',
+					'code' => 'GTQ',
+					'name' => 'Guatemala Quetzal',
+				) ,
+				'GGP' => array(
+					'symbol' => '',
+					'code' => 'GGP',
+					'name' => 'Guernsey Pound',
+				) ,
+				'GYD' => array(
+					'symbol' => '$',
+					'code' => 'GYD',
+					'name' => 'Guyana Dollar',
+				) ,
+				'HNL' => array(
+					'symbol' => 'L',
+					'code' => 'HNL',
+					'name' => 'Honduras Lempira',
+				) ,
+				'HKD' => array(
+					'symbol' => '$',
+					'code' => 'HKD',
+					'name' => 'Hong Kong Dollar',
+				) ,
+				'HUF' => array(
+					'symbol' => 'Ft',
+					'code' => 'HUF',
+					'name' => 'Hungary Forint',
+				) ,
+				'ISK' => array(
+					'symbol' => 'kr',
+					'code' => 'ISK',
+					'name' => 'Iceland Krona',
+				) ,
+				'INR' => array(
+					'symbol' => '₹',
+					'code' => 'INR',
+					'name' => 'India Rupee',
+				) ,
+				'IDR' => array(
+					'symbol' => 'Rp',
+					'code' => 'IDR',
+					'name' => 'Indonesia Rupiah',
+				) ,
+				'IRR' => array(
+					'symbol' => '﷼',
+					'code' => 'IRR',
+					'name' => 'Iran Rial',
+				) ,
+				'IMP' => array(
+					'symbol' => '',
+					'code' => 'IMP',
+					'name' => 'Isle of Man Pound',
+				) ,
+				'ILS' => array(
+					'symbol' => '₪',
+					'code' => 'ILS',
+					'name' => 'Israel Shekel',
+				) ,
+				'JMD' => array(
+					'symbol' => 'J$',
+					'code' => 'JMD',
+					'name' => 'Jamaica Dollar',
+				) ,
+				'JPY' => array(
+					'symbol' => '¥',
+					'code' => 'JPY',
+					'name' => 'Japan Yen',
+				) ,
+				'JEP' => array(
+					'symbol' => '£',
+					'code' => 'JEP',
+					'name' => 'Jersey Pound',
+				) ,
+				'KZT' => array(
+					'symbol' => 'лв',
+					'code' => 'KZT',
+					'name' => 'Kazakhstan Tenge',
+				) ,
+				'KPW' => array(
+					'symbol' => '₩',
+					'code' => 'KPW',
+					'name' => 'Korea (North) Won',
+				) ,
+				'KRW' => array(
+					'symbol' => '₩',
+					'code' => 'KRW',
+					'name' => 'Korea (South) Won',
+				) ,
+				'KGS' => array(
+					'symbol' => 'лв',
+					'code' => 'KGS',
+					'name' => 'Kyrgyzstan Som',
+				) ,
+				'LAK' => array(
+					'symbol' => '₭',
+					'code' => 'LAK',
+					'name' => 'Laos Kip',
+				) ,
+				'LVL' => array(
+					'symbol' => 'Ls',
+					'code' => 'LVL',
+					'name' => 'Latvia Lat',
+				) ,
+				'LBP' => array(
+					'symbol' => '£',
+					'code' => 'LBP',
+					'name' => 'Lebanon Pound',
+				) ,
+				'LRD' => array(
+					'symbol' => '$',
+					'code' => 'LRD',
+					'name' => 'Liberia Dollar',
+				) ,
+				'LTL' => array(
+					'symbol' => 'Lt',
+					'code' => 'LTL',
+					'name' => 'Lithuania Litas',
+				) ,
+				'MKD' => array(
+					'symbol' => 'ден',
+					'code' => 'MKD',
+					'name' => 'Macedonia Denar',
+				) ,
+				'MYR' => array(
+					'symbol' => 'RM',
+					'code' => 'MYR',
+					'name' => 'Malaysia Ringgit',
+				) ,
+				'MUR' => array(
+					'symbol' => '₨',
+					'code' => 'MUR',
+					'name' => 'Mauritius Rupee',
+				) ,
+				'MXN' => array(
+					'symbol' => '$',
+					'code' => 'MXN',
+					'name' => 'Mexico Peso',
+				) ,
+				'MNT' => array(
+					'symbol' => '₮',
+					'code' => 'MNT',
+					'name' => 'Mongolia Tughrik',
+				) ,
+				'MZN' => array(
+					'symbol' => 'MT',
+					'code' => 'MZN',
+					'name' => 'Mozambique Metical',
+				) ,
+				'NAD' => array(
+					'symbol' => '$',
+					'code' => 'NAD',
+					'name' => 'Namibia Dollar',
+				) ,
+				'NPR' => array(
+					'symbol' => '₨',
+					'code' => 'NPR',
+					'name' => 'Nepal Rupee',
+				) ,
+				'ANG' => array(
+					'symbol' => 'ƒ',
+					'code' => 'ANG',
+					'name' => 'Netherlands Antilles Guilder',
+				) ,
+				'NZD' => array(
+					'symbol' => '$',
+					'code' => 'NZD',
+					'name' => 'New Zealand Dollar',
+				) ,
+				'NIO' => array(
+					'symbol' => 'C$',
+					'code' => 'NIO',
+					'name' => 'Nicaragua Cordoba',
+				) ,
+				'NGN' => array(
+					'symbol' => '₦',
+					'code' => 'NGN',
+					'name' => 'Nigeria Naira',
+				) ,
+				'NOK' => array(
+					'symbol' => 'kr',
+					'code' => 'NOK',
+					'name' => 'Norway Krone',
+				) ,
+				'OMR' => array(
+					'symbol' => '﷼',
+					'code' => 'OMR',
+					'name' => 'Oman Rial',
+				) ,
+				'PKR' => array(
+					'symbol' => '₨',
+					'code' => 'PKR',
+					'name' => 'Pakistan Rupee',
+				) ,
+				'PAB' => array(
+					'symbol' => 'B/.',
+					'code' => 'PAB',
+					'name' => 'Panama Balboa',
+				) ,
+				'PYG' => array(
+					'symbol' => 'Gs',
+					'code' => 'PYG',
+					'name' => 'Paraguay Guarani',
+				) ,
+				'PEN' => array(
+					'symbol' => 'S/.',
+					'code' => 'PEN',
+					'name' => 'Peru Nuevo Sol',
+				) ,
+				'PHP' => array(
+					'symbol' => '₱',
+					'code' => 'PHP',
+					'name' => 'Philippines Peso',
+				) ,
+				'PLN' => array(
+					'symbol' => 'zł',
+					'code' => 'PLN',
+					'name' => 'Poland Zloty',
+				) ,
+				'QAR' => array(
+					'symbol' => '﷼',
+					'code' => 'QAR',
+					'name' => 'Qatar Riyal',
+				) ,
+				'RON' => array(
+					'symbol' => 'lei',
+					'code' => 'RON',
+					'name' => 'Romania New Leu',
+				) ,
+				'RUB' => array(
+					'symbol' => 'руб',
+					'code' => 'RUB',
+					'name' => 'Russia Ruble',
+				) ,
+				'SHP' => array(
+					'symbol' => '£',
+					'code' => 'SHP',
+					'name' => 'Saint Helena Pound',
+				) ,
+				'SAR' => array(
+					'symbol' => '﷼',
+					'code' => 'SAR',
+					'name' => 'Saudi Arabia Riyal',
+				) ,
+				'RSD' => array(
+					'symbol' => 'Дин.',
+					'code' => 'RSD',
+					'name' => 'Serbia Dinar',
+				) ,
+				'SCR' => array(
+					'symbol' => '₨',
+					'code' => 'SCR',
+					'name' => 'Seychelles Rupee',
+				) ,
+				'SGD' => array(
+					'symbol' => '$',
+					'code' => 'SGD',
+					'name' => 'Singapore Dollar',
+				) ,
+				'SBD' => array(
+					'symbol' => '$',
+					'code' => 'SBD',
+					'name' => 'Solomon Islands Dollar',
+				) ,
+				'SOS' => array(
+					'symbol' => 'S',
+					'code' => 'SOS',
+					'name' => 'Somalia Shilling',
+				) ,
+				'ZAR' => array(
+					'symbol' => 'R',
+					'code' => 'ZAR',
+					'name' => 'South Africa Rand',
+				) ,
+				'LKR' => array(
+					'symbol' => '₨',
+					'code' => 'LKR',
+					'name' => 'Sri Lanka Rupee',
+				) ,
+				'SEK' => array(
+					'symbol' => 'kr',
+					'code' => 'SEK',
+					'name' => 'Sweden Krona',
+				) ,
+				'CHF' => array(
+					'symbol' => 'CHF',
+					'code' => 'CHF',
+					'name' => 'Switzerland Franc',
+				) ,
+				'SRD' => array(
+					'symbol' => '$',
+					'code' => 'SRD',
+					'name' => 'Suriname Dollar',
+				) ,
+				'SYP' => array(
+					'symbol' => '£',
+					'code' => 'SYP',
+					'name' => 'Syria Pound',
+				) ,
+				'TWD' => array(
+					'symbol' => 'NT$',
+					'code' => 'TWD',
+					'name' => 'Taiwan New Dollar',
+				) ,
+				'THB' => array(
+					'symbol' => '฿',
+					'code' => 'THB',
+					'name' => 'Thailand Baht',
+				) ,
+				'TTD' => array(
+					'symbol' => '$',
+					'code' => 'TTD',
+					'name' => 'Trinidad and Tobago Dollar',
+				) ,
+				'TRY' => array(
+					'symbol' => '₤',
+					'code' => 'TRY',
+					'name' => 'Turkey Lira',
+				) ,
+				'TRL' => array(
+					'symbol' => '',
+					'code' => 'TRL',
+					'name' => 'Turkey Lira',
+				) ,
+				'TVD' => array(
+					'symbol' => '',
+					'code' => 'TVD',
+					'name' => 'Tuvalu Dollar',
+				) ,
+				'UAH' => array(
+					'symbol' => '₴',
+					'code' => 'UAH',
+					'name' => 'Ukraine Hryvna',
+				) ,
+				'GBP' => array(
+					'symbol' => '£',
+					'code' => 'GBP',
+					'name' => 'United Kingdom Pound',
+				) ,
+				'USD' => array(
+					'symbol' => '$',
+					'code' => 'USD',
+					'name' => 'United States Dollar',
+				) ,
+				'UYU' => array(
+					'symbol' => '$U',
+					'code' => 'UYU',
+					'name' => 'Uruguay Peso',
+				) ,
+				'UZS' => array(
+					'symbol' => 'лв',
+					'code' => 'UZS',
+					'name' => 'Uzbekistan Som',
+				) ,
+				'VEF' => array(
+					'symbol' => 'Bs',
+					'code' => 'VEF',
+					'name' => 'Venezuela Bolivar',
+				) ,
+				'VND' => array(
+					'symbol' => '₫',
+					'code' => 'VND',
+					'name' => 'Viet Nam Dong',
+				) ,
+				'YER' => array(
+					'symbol' => '﷼',
+					'code' => 'YER',
+					'name' => 'Yemen Rial',
+				) ,
+				'ZWD' => array(
+					'symbol' => '',
+					'code' => 'ZWD',
+					'name' => 'Zimbabwe Dollar',
+				) ,
+			);
+
+			// Apply filter
+			$currencies = apply_filters('wsf_config_currencies', $currencies);
+
+			return $currencies;
+		}
+
+		public static function get_ecommerce() {
+
+			$ecommerce = array(
+
+				'cart_price_types' => array(
+
+					'subtotal' 			=> array('label' => __('Subtotal', 'ws-form')),
+					'shipping' 			=> array('label' => __('Shipping', 'ws-form')),
+					'tax'				=> array('label' => __('Tax', 'ws-form')),
+					'handling_fee'		=> array('label' => __('Handling Fee', 'ws-form')),
+					'discount'			=> array('label' => __('Discount', 'ws-form')),
+					'shipping_discount'	=> array('label' => __('Shipping Discount', 'ws-form')),
+					'insurance'			=> array('label' => __('Insurance', 'ws-form')),
+					'gift_wrap'			=> array('label' => __('Gift Wrap', 'ws-form')),
+					'other'				=> array('label' => __('Other', 'ws-form'))
+				),
+
+				'status' => array(
+
+					'new'				=> array('label' =>	__('New', 'ws-form')),
+					'pending_payment'	=> array('label' =>	__('Pending Payment', 'ws-form')),
+					'cancelled'			=> array('label' =>	__('Cancelled', 'ws-form')),
+					'failed'			=> array('label' =>	__('Failed', 'ws-form')),
+					'completed'			=> array('label' =>	__('Completed', 'ws-form'))
+				),
+
+				'meta_keys' => array(
+
+					'ecommerce_cart_total'		=> array('label' =>	__('Total', 'ws-form'), 'type' => 'price'),
+					'ecommerce_status'			=> array('label' =>	__('Status', 'ws-form'), 'lookup' => 'status'),
+					'ecommerce_transaction_id'	=> array('label' =>	__('Transaction ID', 'ws-form')),
+					'ecommerce_payment_method'	=> array('label' =>	__('Payment Method', 'ws-form')),
+				)
+			);
+
+			// Apply filter
+			$ecommerce = apply_filters('wsf_config_ecommerce', $ecommerce);
+
+			return $ecommerce;
 		}
 	}

@@ -4,7 +4,7 @@
 	$form_id = $this->ws_form_wp_list_table_submit_obj->form_id;;
 ?>
 
-<div class="wrap wsf-sidebar-closed">
+<div id="wsf-wrapper" class="wrap wsf-sidebar-closed">
 
 <!-- Header -->
 <div class="wsf-heading">

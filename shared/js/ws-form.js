@@ -1,4 +1,4 @@
-(function( $ ) {
+(function($) {
 
 	'use strict';
 
@@ -122,6 +122,15 @@
 		// Required fields bypass
 		this.field_required_bypass = [];
 
+		// Real time form validation
+		this.form_valid = false;
+		this.form_valid_old = null;
+		this.form_validation_real_time_hooks = [];
+
+		// E-Commerce
+		this.ecommerce_cart_price_type = false;
+		this.has_ecommerce = false;
+
 	}
 
 	// Render
@@ -173,6 +182,7 @@
 	$.WS_Form.field_type_cache = [];
 	$.WS_Form.file_types;
 	$.WS_Form.meta_keys;
+	$.WS_Form.meta_keys_required_setting = [];
 	$.WS_Form.breakpoints;
 
 	// Get configuration
@@ -528,7 +538,7 @@
 		// Class - Active
 		if(is_active && (typeof framework_groups['class_active'] !== 'undefined')) {
 
-			class_array.push(framework_groups['active']);
+			class_array.push(framework_groups['class_active']);
 		}
 
 		// Parse wrapper tabs content
@@ -1153,6 +1163,7 @@
 								break;
 
 							case 'field' :
+							case 'ecommerce_field_price' :
 
 								if(isNaN(variable_attribute_array[0])) {
 
@@ -1162,7 +1173,7 @@
 
 								var field_id = variable_attribute_array[0];
 
-								var field_obj = $('[name="' + ws_form_settings.field_prefix + parseInt(field_id) + '"]', this.form_obj);
+								var field_obj = $('[name^="' + ws_form_settings.field_prefix + parseInt(field_id) + '"]', this.form_obj);
 								if(field_obj.length) {
 
 									// Use live value
@@ -1180,6 +1191,13 @@
 									parsed_variable = this.get_object_meta_value(this.field_data_cache[field_id], 'default_value', '');
 									parsed_variable = this.parse_variables_process(parsed_variable, depth + 1);
 								}
+
+								if(parse_variable == 'ecommerce_field_price') {
+
+									var math_round = parseInt($.WS_Form.settings_plugin.price_decimals);
+									parsed_variable = Number.parseFloat(this.get_number(parsed_variable)).toFixed(math_round)
+								}
+
 								break;
 
 							case 'post_date_custom' :
@@ -1230,14 +1248,6 @@
 			variables['client_time'] = client_date_time.format(ws_form_settings.time_format);
 		}
 
-		// Progress
-		if(parse_string.indexOf('progress') != -1) {
-
-			variables['progress'] = this.progress;
-			variables['progress_percent'] = this.progress + '%';
-			variables['progress_remaining'] = (100 - this.progress);
-			variables['progress_remaining_percent'] = (100 - this.progress) + '%';
-		}
 
 		// Parse
 		parse_string = this.mask_parse(parse_string, variables);
@@ -1880,11 +1890,15 @@
 			var label_render = this.get_object_meta_value(field, 'label_render', true);
 		}
 
+		// Check for label disable override
+		var label_disabled = this.get_field_value_fallback(field.type, label_position, 'label_disabled', false);
+		if(label_disabled) { label_render = false; }
+
 		// Should field name be suffixed with []?
 		var submit_array = (typeof field_type['submit_array'] !== 'undefined') ? field_type['submit_array'] : false;
 		if(submit_array) { field_name += '[]'; }
 
-		// Determine label_position (If we are not rendering the label, then set to top to no position specific framework masks are used)
+		// Determine label_position (If we are not rendering the label, then set to top so no position specific framework masks are used)
 		if(label_render && !is_submit) {
 
 			// Get label parameters
@@ -1967,14 +1981,39 @@
 		var mask_values_field = {
 
 			'id': 					this.form_id_prefix + 'field-' + field.id,
+			'form_id_prefix':  		this.form_id_prefix,
+			'form_id':  			this.form_id,
+			'form_instance_id':  	this.form_instance_id,
+
 			'name': 				field_name,
 			'label': 				this.parse_variables_process(field.label),
 			'value': 				value,
 			'required': 			(this.get_object_meta_value(this.form, 'label_required')) ? '<span class="wsf-required-wrapper"></span>' : '',
-			'max_upload_size': 		ws_form_settings.max_upload_size,
+
 			'column_width_label': 	column_width_label,
-			'column_width_field': 	column_width_field
+			'column_width_field': 	column_width_field,
+
+			'max_upload_size': 		ws_form_settings.max_upload_size,
+			'locale': 				ws_form_settings.locale,
+			'currency':  			$.WS_Form.settings_plugin.currency
 		};
+
+		// Field - Mask values - Meta data
+		var meta_key_parse_variables = this.get_field_value_fallback(field.type, label_position, 'meta_key_parse_variables', []);
+		for(var meta_key_parse_variables_index in meta_key_parse_variables) {
+
+			// Get meta value
+			var meta_key = meta_key_parse_variables[meta_key_parse_variables_index];
+			var meta_value = this.get_object_meta_value(field, meta_key, '');
+
+			// If value is an array, turn it into a JSON string
+			if(typeof(meta_value) === 'object') { meta_value = JSON.stringify(meta_value); }
+
+			// Encode single quotes for JS purposes
+			meta_value = meta_value.replace_all("'", '&#39;');
+
+			mask_values_field[meta_key] = meta_value;
+		}
 
 		// Field label - Mask values
 		var mask_values_field_label = ($.extend(true, {}, mask_values_field));
@@ -2125,7 +2164,7 @@
 
 			// Data masks
 			var mask_group 				=	this.get_field_value_fallback(field.type, label_position, 'mask_group', '');
-			var mask_group_label 		=	label_render ? this.get_field_value_fallback(field.type, label_position, 'mask_group_label', '') : '';
+			var mask_group_label 		=	this.get_field_value_fallback(field.type, label_position, 'mask_group_label', '');
 			var mask_group_always		=	this.get_field_value_fallback(field.type, label_position, 'mask_group_always', false);
 
 			var mask_row 				=	this.get_field_value_fallback(field.type, label_position, 'mask_row', '');
@@ -2205,8 +2244,8 @@
 				var data_group = data_groups[data_group_index];
 
 				// Get group label
-				if(typeof data_group.label === 'undefined') { this.error('error_data_group_label'); return ''; }
-				var mask_values_group_label_render = (typeof data_group.label_render === 'undefined') ? true : data_group.label_render;
+				if(typeof(data_group.label) === 'undefined') { this.error('error_data_group_label'); return ''; }
+				var mask_values_group_label_render = (typeof(data_group.label_render) === 'undefined') ? true : data_group.label_render;
 
 				// Group label mask values
 				if(mask_values_group_label_render) {
@@ -2224,17 +2263,17 @@
 				}
 
 				// Get group disabled (optional)
-				mask_values_group['disabled'] = (typeof data_group.disabled !== 'undefined') ? (data_group.disabled == 'on' ? ' disabled' : '') : '';
+				mask_values_group['disabled'] = (typeof(data_group.disabled) !== 'undefined') ? (data_group.disabled == 'on' ? ' disabled' : '') : '';
 
 				// Should group data mask be used?
-				var mask_group_use = ((typeof data_group.mask_group !== 'undefined') ? (data_group.mask_group == 'on') : false) || mask_group_always;
+				var mask_group_use = ((typeof(data_group.mask_group) !== 'undefined') ? (data_group.mask_group == 'on') : false) || mask_group_always;
 
 				// Should field label be hidden if groups are in use
 				if(mask_group_use && mask_field_label_hide_group) { mask_field_label = ''; }
 
 				// Get group rows (If there are no rows, data_group.rows = undefined)
 				var group = ''
-				if(typeof data_group.rows !== 'undefined') {
+				if(typeof(data_group.rows) !== 'undefined') {
 
 					var data_rows = data_group.rows;
 
@@ -2596,6 +2635,54 @@
 		return field_html;
 	}
 
+	// Get meta keys associated with a field type
+	$.WS_Form.prototype.field_type_meta_keys = function(field_type, config_filter) {
+
+		if(typeof(config_filter) === 'undefined') { var config_filter = false; }
+
+		var field_type_meta = [];
+
+		// Get fieldsets
+		var fieldsets = field_type.fieldsets;
+
+		for(var key in fieldsets) {
+
+			var fieldset = fieldsets[key];
+
+			// Render fieldset variables
+			if(typeof fieldset.meta_keys !== 'undefined') {
+
+				for(var key in fieldset.meta_keys) {
+
+					var meta_key = fieldset.meta_keys[key];
+
+					if(config_filter) {
+
+						// Get meta key config
+						if(typeof($.WS_Form.meta_keys[meta_key]) === 'undefined') { continue; }
+						var meta_key_config = $.WS_Form.meta_keys[meta_key];
+
+						var config_filter_true = (typeof(meta_key_config[config_filter]) !== 'undefined') ? meta_key_config[config_filter] : false;
+						if(config_filter_true) { field_type_meta.push(meta_key); }	
+
+					} else {
+
+						field_type_meta.push(meta_key);
+					}
+				}
+			}
+
+			// Render child fieldset
+			if(typeof fieldset.fieldsets !== 'undefined') {
+
+				var field_type_meta_keys_return = this.field_type_meta_keys(fieldset, config_filter);
+				if(field_type_meta_keys_return.length > 0) { field_type_meta = field_type_meta.concat(field_type_meta_keys_return); }
+			}
+		}
+
+		return field_type_meta;
+	}
+
 	// Input masks
 	$.WS_Form.prototype.form_input_mask = function(obj) {
 
@@ -2750,7 +2837,64 @@
 
 	$.WS_Form.prototype.get_number = function(number_input, default_value) {
 
+		if(typeof(default_value) === 'undefined') { default_value = 0; }
+
+		number_input = $.trim(number_input);
+		number_input = number_input.replace(/[^0-9-.]/g, '');
+
 		return ($.trim(number_input) == '') ? default_value : (isNaN(number_input)) ? default_value : parseFloat(number_input);
+	}
+
+	$.WS_Form.prototype.get_currency = function() {
+
+		var return_obj = {};
+
+		var price_inner_position = $.WS_Form.settings_plugin.price_inner_position;
+		var price_decimals = parseInt($.WS_Form.settings_plugin.price_decimals);
+
+		var currency_position = $.WS_Form.settings_plugin.currency_position;
+
+		return_obj.prefix = ws_form_settings.currency_symbol;
+		return_obj.suffix = '';
+
+		switch(currency_position) {
+
+			case 'right' :
+
+				return_obj.prefix = '';
+				return_obj.suffix = ws_form_settings.currency_symbol;
+				break;
+
+			case 'left_space' :
+
+				return_obj.prefix = ws_form_settings.currency_symbol + ' ';
+				break;
+
+			case 'right_space' :
+
+				return_obj.prefix = '';
+				return_obj.suffix = ' ' + ws_form_settings.currency_symbol;
+				break;
+		}
+
+		// Inner position
+		return_obj.right_align = (price_inner_position == 'right');
+
+		// Price decimals
+		return_obj.decimals = (price_decimals < 0) ? 0 : price_decimals;
+
+		// Separators
+		return_obj.decimal_separator = $.WS_Form.settings_plugin.price_decimal_separator;
+		return_obj.thousand_separator = $.WS_Form.settings_plugin.price_thousand_separator;
+
+		return return_obj;
+	}
+
+	$.WS_Form.prototype.get_price = function(price, currency) {
+
+		if(typeof(currency) === 'undefined') { var currency = this.get_currency(); }
+
+		return currency.prefix + Number.parseFloat(price).toFixed(currency.decimals).replace(/\B(?=(\d{3})+(?!\d))/g, currency.thousand_separator).replace('.', currency.decimal_separator) + currency.suffix
 	}
 
 	// Insert text into an input

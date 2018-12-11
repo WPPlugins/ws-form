@@ -243,6 +243,9 @@
 
 			global $wpdb;
 
+			// Get field types
+			$field_types = WS_Form_Config::get_field_types_flat();
+
 			$sql = sprintf("SELECT %s FROM %s WHERE section_id = %u ORDER BY sort_index", self::DB_SELECT, $this->table_name, $this->section_id);
 			$fields = $wpdb->get_results($sql, 'ARRAY_A');
 
@@ -256,6 +259,11 @@
 					$this->type = $field['type'];
 					$this->sort_index = $field['sort_index'];
 					$this->section_id = $section_id_copy_to;
+
+					// Check for multiple = false field types
+					if(!isset($field_types[$this->type])) { continue; }
+					$multiple = (isset($field_types[$this->type]['multiple'])) ? $field_types[$this->type]['multiple'] : true;
+					if(!$multiple) { continue; }
 
 					self::db_clone();
 				}

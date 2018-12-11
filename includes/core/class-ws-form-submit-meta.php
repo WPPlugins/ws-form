@@ -181,12 +181,9 @@
 				global $wpdb;
 
 				// Get ID of existing meta record
-				if($field_id > 0) {
-
-					$sql = sprintf("SELECT id FROM %s WHERE parent_id = %u AND (meta_key = '%s' OR field_id = %u) LIMIT 1", self::get_table_name(), $this->parent_id, $key, $field_id);
-					$id = $wpdb->get_var($sql);
-					if($id) { $db_data['id'] = $id; }
-				}
+				$sql = sprintf("SELECT id FROM %s WHERE parent_id = %u AND (meta_key = '%s' OR field_id = %u) LIMIT 1", self::get_table_name(), $this->parent_id, $key, $field_id);
+				$id = $wpdb->get_var($sql);
+				if($id) { $db_data['id'] = $id; }
 
 				// Replace
 				$replace_count = $wpdb->replace(self::get_table_name(), $db_data);

@@ -39,9 +39,9 @@
 		this.invalid_feedback_mask_placeholder = '';
 		if(typeof($.WS_Form.meta_keys['invalid_feedback']) !== 'undefined') {
 
-			if(typeof $.WS_Form.meta_keys['invalid_feedback']['mask_placeholder'] !== 'undefined') {
-				
-				this.invalid_feedback_mask_placeholder = $.WS_Form.meta_keys['invalid_feedback']['mask_placeholder'];
+			if(typeof $.WS_Form.meta_keys['invalid_feedback']['p'] !== 'undefined') {
+
+				this.invalid_feedback_mask_placeholder = $.WS_Form.meta_keys['invalid_feedback']['p'];
 			}
 		}
 
@@ -97,7 +97,7 @@
 
 	// Render an error message
 	$.WS_Form.prototype.error = function(language_id, variable, error_class) {
-		if (window.console) { console.log(this.language(language_id).replace(/%s/g, variable)); }
+		if (window.console && window.console.error) { console.error(this.language(language_id).replace(/%s/g, variable)); }
 	}
 
 	// Render any interface elements that rely on the form object
@@ -134,6 +134,9 @@
 
 		// Trigger rendered event
 		this.trigger('rendered');
+
+		// Form validation - Real time
+		this.form_validate_real_time();
 
 	}
 
@@ -191,22 +194,28 @@
 			switch(field.type) {
 
 				case 'checkbox' :
+				case 'price_checkbox' :
 				case 'radio' :
+				case 'price_radio' :
 
+					var field_trigger = ($('[name="' + field_name + '[]"]').is(':checked'));
 					$('[name="' + field_name + '[]"]').prop('checked', false);
 					break;
 
 				case 'select' :
+				case 'price_select' :
 
+					var field_trigger = ($('[name="' + field_name + '[]"]').val() != '');
 					$('[name="' + field_name + '[]"]').val('');
 					break;
 
 				default:
 
+					var field_trigger = ($(field_selector).val() != '');
 					$(field_selector).val('');
 			}
 
-			$(field_selector).trigger('change').trigger('input');
+			if(field_trigger) { $(field_selector).trigger('change').trigger('keyup').trigger('input'); }
 		}
 
 	}
@@ -245,6 +254,9 @@
 
 		// Reset form tag
 		this.form_obj.removeClass(this.class_validated)
+
+		// Clear ecommerce real time validation hooks
+		this.form_validation_real_time_hooks = [];
 
 		// Empty form object
 		this.form_obj.empty();
@@ -577,6 +589,8 @@
 	// Form - Validate (WS Form validation functions)
 	$.WS_Form.prototype.form_validate = function(form) {
 
+		if(typeof(form) === 'undefined') { var form = this.form_obj; }
+
 		// Trigger rendered event
 		this.trigger('validate-before');
 
@@ -634,6 +648,102 @@
 		return form_validated;
 	}
 
+	// Form - Validate - Real time
+	$.WS_Form.prototype.form_validate_real_time = function(form) {
+
+		var ws_this = this;
+
+		// Set up form validation events
+		for(var field_index in this.field_data_cache) {
+
+			var field_type = this.field_data_cache[field_index].type;
+			var field_type_config = $.WS_Form.field_type_cache[field_type];
+
+			// Get events
+			if(typeof(field_type_config.events) === 'undefined') { continue; }
+			var form_validate_event = field_type_config.events.event;
+
+			// Get field ID
+			var field_id = this.field_data_cache[field_index].id;
+
+			// Check to see if this field is submitted as an array
+			var submit_array = (typeof(field_type_config.submit_array) !== 'undefined') ? field_type_config.submit_array : false;
+
+			if(submit_array) {
+
+				var field_obj = $('[name="' + ws_form_settings.field_prefix + field_id + '[]"]', this.form_obj);
+
+			} else {
+
+				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id);
+			}
+
+			if(!field_obj.length) { continue; }
+
+			// Create event (Also run on blur, this prevents the mask component from causing false validation results)
+			field_obj.on(form_validate_event + ' blur', function() {
+
+				ws_this.form_validate_real_time_process();
+			});
+		}
+
+		// Initial validation fire
+		this.form_validate_real_time_process();
+	}
+
+	$.WS_Form.prototype.form_validate_real_time_process = function() {
+
+		this.form_valid = this.form_validate_silent(this.form_obj);
+
+		// Check for form validation changes
+		if(
+			(this.form_valid_old === null) ||
+			(this.form_valid_old != this.form_valid)
+		) {
+
+			// Run conditional logic
+			this.form_obj.trigger('wsf-validate');
+		}
+
+		this.form_valid_old = this.form_valid;
+
+		// Execute hooks and pass form_valid to them
+		for(var hook_index in this.form_validation_real_time_hooks) {
+
+			var hook = this.form_validation_real_time_hooks[hook_index];
+
+			if(typeof(hook) === 'undefined') {
+
+				delete(this.form_validation_real_time_hooks[hook_index]);
+
+			} else {
+
+				hook(this.form_valid);
+			}
+		}
+
+		return this.form_valid;
+	}
+
+	$.WS_Form.prototype.form_validate_real_time_register_hook = function(hook) {
+
+		this.form_validation_real_time_hooks.push(hook);
+	}
+
+	// Form - Validate - Silent
+	$.WS_Form.prototype.form_validate_silent = function(form) {
+
+		// Get form as element
+		var form_el = form[0];
+
+		// Execute browser validation
+		var form_validated = form_el.checkValidity();
+
+		if(!form_validated) { return false; }
+
+
+		return true;
+	}
 
 	// Convert hex color to RGB values
 	$.WS_Form.prototype.hex_to_hsl = function(color) {
@@ -736,21 +846,28 @@
 			// Object wrapper
 			switch(object) {
 
+				case 'form' :
+
+					var obj_wrapper = this.form_obj;
+					var obj = this.form_obj;
+					break;
+
 				case 'field' :
 
 					var object_selector_wrapper = '#' + this.form_id_prefix + object + '-wrapper-' + object_id;
+					var obj_wrapper = $(object_selector_wrapper);
+					var object_selector = '#' + this.form_id_prefix + object + '-' + object_id;
+					var obj = $(object_selector);
 					break;
 
 				default :
 
 					var object_selector_wrapper = '#' + this.form_id_prefix + object + '-' + object_id;
+					var obj_wrapper = $(object_selector_wrapper);
+					var object_selector = '#' + this.form_id_prefix + object + '-' + object_id;
+					var obj = $(object_selector);
 
 			}
-			var obj_wrapper = $(object_selector_wrapper);
-
-			// Object
-			var object_selector = '#' + this.form_id_prefix + object + '-' + object_id;
-			var obj = $(object_selector);
 
 			// Row
 			if(object_row_id !== 0) {
@@ -771,7 +888,9 @@
 				case 'value_email' :
 				case 'value_textarea' :
 
-					obj.val(value).trigger('change').trigger('input').trigger('keyup');
+					var field_trigger = (obj.val() != value);
+					obj.val(value);
+					if(field_trigger) { obj.trigger('change').trigger('input').trigger('keyup'); }
 					break;
 
 				// Set HTML
@@ -803,14 +922,14 @@
 				// Add class (Wrapper)
 				case 'class_add_field' :
 
-					if(object_row_id !== false) { obj_row.addClass(value); } else { obj.addClass(value); }
+					if(object_row_id) { obj_row.addClass(value); } else { obj.addClass(value); }
 					debug_action_value = this.language('debug_action_added');
 					break;
 
 				// Remove class
 				case 'class_remove_field' :
 
-					if(object_row_id !== false) { obj_row.removeClass(value); } else { obj.removeClass(value); }
+					if(object_row_id) { obj_row.removeClass(value); } else { obj.removeClass(value); }
 					debug_action_value = this.language('debug_action_removed');
 					break;
 				// Select an option
@@ -914,8 +1033,8 @@
 								obj_wrapper.hide();
 
 								// Process fields that are disabled
-								if(object == 'section') { this.required_toggle(object_id, false, false); }
-								if(object == 'field') { this.required_toggle(false, object_id, false); }
+								if(object == 'section') { this.visibility_toggle(object_id, false, false); }
+								if(object == 'field') { this.visibility_toggle(false, object_id, false); }
 
 							} else {
 
@@ -923,8 +1042,8 @@
 								obj_wrapper.show();
 
 								// Process fields that are disabled
-								if(object == 'section') { this.required_toggle(object_id, false, true); }
-								if(object == 'field') { this.required_toggle(false, object_id, true); }
+								if(object == 'section') { this.visibility_toggle(object_id, false, true); }
+								if(object == 'field') { this.visibility_toggle(false, object_id, true); }
 
 								// Redraw signatures for section objects
 								if(object == 'section') { this.signatures_redraw(false, object_id); }
@@ -979,6 +1098,7 @@
 					switch(field.type) {
 
 						case 'radio' :
+						case 'price_radio' :
 
 							$('[name="' + field_name + '[]"]').prop('required', (value == 'on'));
 							break;
@@ -1079,6 +1199,24 @@
 					var object_id_index = this.conditional_actions_run_submit.indexOf(object_id);
 					if (object_id_index !== -1) this.conditional_actions_run_submit.splice(object_id_index, 1);
 					break;
+
+				// Run JavaScript
+				case 'javascript' :
+
+					eval(value);
+					break;
+
+				// Form - Save
+				case 'form_save' :
+
+					this.form_post(false);
+					break;
+
+				// Form - Submit
+				case 'form_submit' :
+
+					form_obj.submit();
+					break;
 			}
 
 			actions_processed++;
@@ -1088,30 +1226,39 @@
 				// Build action description for debug
 				switch(object) {
 
+					case 'form' :
+
+						var object_single_type = this.language('debug_action_form');
+						var object_single_label = this.language('debug_action_form');
+						break;
+
 					case 'group' :
 
 						var object_single = this.group_data_cache[object_id];
 						var object_single_type = this.language('debug_action_group');
+						var object_single_label = object_single.label;
 						break;
 
 					case 'section' :
 
 						var object_single = this.section_data_cache[object_id];
 						var object_single_type = this.language('debug_action_section');
+						var object_single_label = object_single.label;
 						break;
 
 					case 'field' :
 
 						var object_single = this.field_data_cache[object_id];
 						var object_single_type = object_single.type;
+						var object_single_label = object_single.label;
 						break;
 
 					case 'action' :
 
 						var object_single = this.action_data_cache[object_id];
 						var object_single_type = this.language('debug_action_action');
+						var object_single_label = object_single.label;
 						break;
-
 				}
 
 				var conditional_settings = $.WS_Form.settings_form.conditional;
@@ -1131,7 +1278,7 @@
 					}
 				}
 
-				var log_description = '<strong>[' + this.html_encode(object_single.label) + '] ' + action_description + (((debug_action_value !== false) && (debug_action_value != '')) ? " '" + this.html_encode(debug_action_value) + "'" : '') + '</strong> (' + this.language('debug_action_type') + ': ' + object_single_type + ' | ID: ' + object_id + (object_row_id ? ' | ' + this.language('debug_action_row') + ' ID: ' + object_row_id : '') + ')';
+				var log_description = '<strong>[' + this.html_encode(object_single_label) + '] ' + action_description + (((debug_action_value !== false) && (debug_action_value != '')) ? " '" + this.html_encode(debug_action_value) + "'" : '') + '</strong> (' + this.language('debug_action_type') + ': ' + object_single_type + ' | ID: ' + object_id + (object_row_id ? ' | ' + this.language('debug_action_row') + ' ID: ' + object_row_id : '') + ')';
 
 				this.log('log_conditional_action_' + type, log_description, 'conditional');
 			}
@@ -1299,9 +1446,6 @@
  			// Success
 			ws_this.form_post_unlock();
 
-			// Clear hash
-			ws_this.form_hash_clear();
-
 			// Check for validation errors
 			var error_validation = (typeof(response.error_validation) !== 'undefined') && response.error_validation;
 
@@ -1314,7 +1458,13 @@
 			);
 
  			// Check for form reload on submit
- 			if(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true)) {
+ 			if(
+ 				(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true)) ||
+ 				ws_this.has_ecommerce
+ 			) {
+
+				// Clear hash
+				ws_this.form_hash_clear();
 
  				// Reload
  				ws_this.form_reload();
@@ -1504,6 +1654,7 @@
 				var message = this.js_action_get_parameter(js_action, 'message');
 				var type = this.js_action_get_parameter(js_action, 'type');
 				var method = this.js_action_get_parameter(js_action, 'method');
+				var duration = this.js_action_get_parameter(js_action, 'duration');
 				var form_hide = this.js_action_get_parameter(js_action, 'form_hide');
 				var clear = this.js_action_get_parameter(js_action, 'clear');
 				var scroll_top = this.js_action_get_parameter(js_action, 'scroll_top');

@@ -102,6 +102,9 @@
     background-color: #F2E9FE; }
   #wsf-debug tr.wsf-audit-parse-variables td {
     background-color: #FCF0EF; }
+  #wsf-debug tr.wsf-audit-payment td,
+  #wsf-debug tr.wsf-audit-ecommerce td {
+    background-color: #E9FEFF; }
   #wsf-debug th, #wsf-debug td {
     padding: 3px; }
   #wsf-debug th {

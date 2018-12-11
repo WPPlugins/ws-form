@@ -27,6 +27,58 @@
 			// Set spam level
 			if($spam_level !== null) { self::$spam_level = $spam_level; }
 
+			// Run through form actions and check to see if database action is mandatory
+			$action_database_found = false;
+			$action_database_required = true;
+			foreach($actions as $action_index => $config) {
+
+				// Get action
+				if(!isset($config['id'])) { continue; }
+				$id = $config['id'];
+
+				// Skip uninstalled actions
+				if(!isset(self::$actions[$id])) { continue; }
+				$action = self::$actions[$id];
+
+				$action_database_required |= (isset($action->database_required) ? $action->database_required : false);
+
+				if($id == 'database') { $action_database_found = true; }
+			}
+
+			if(!$action_database_found && $action_database_required) {
+
+				// Manually add database action
+				$actions[] = array(
+
+					'id' => 'database',
+					'meta' => array(
+						'action_database_field_filter' => '',
+						'action_database_field_filter_mapping' => '',
+						'action_database_expire' => '',
+						'action_database_expire_duration' => 90
+					),
+					'events' => array(
+						'0' => 'save',
+						'1' => 'submit'
+					),
+					'label' => 'Database',
+					'priority' => 125,
+					'row_index' => 0
+				);
+
+				// Sort by priority
+				usort($actions, function ($action1, $action2) {
+
+					if ($action1['priority'] == $action2['priority']) {
+
+						if ($action1['row_index'] == $action2['row_index']) return 0;
+						return $action1['row_index'] < $action2['row_index'] ? -1 : 1;
+					}
+
+					return $action1['priority'] < $action2['priority'] ? -1 : 1;
+				});
+			}
+
 			// Run through form actions
 			foreach($actions as $action_index => $config) {
 

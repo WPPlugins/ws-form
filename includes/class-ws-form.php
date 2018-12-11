@@ -152,7 +152,7 @@ final class WS_Form {
 		$this->loader->add_action('init', $plugin_admin, 'register_block');
 		$this->loader->add_action('enqueue_block_editor_assets', $plugin_admin, 'enqueue_block_editor_assets');
 		$this->loader->add_action('wp_loaded', $plugin_admin, 'wp_loaded');
-		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_styles');
+		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_styles', 9999);	// Make sure we're overriding other styles
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts');
 		$this->loader->add_action('admin_menu', $plugin_admin, 'admin_menu');
 		$this->loader->add_action('admin_notices', 'WS_Form_Common', 'admin_messages_render');

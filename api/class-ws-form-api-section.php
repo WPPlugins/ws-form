@@ -36,7 +36,7 @@
 
 				'object'		=>	'section',
 				'method'		=>	'post',
-				'label'			=>	__('New section', 'ws-form'),
+				'label'			=>	WS_FORM_DEFAULT_SECTION_NAME,
 				'group_id'		=>	$ws_form_section->group_id,
 				'id'			=>	$ws_form_section->id
 			);

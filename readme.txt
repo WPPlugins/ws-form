@@ -2,8 +2,8 @@
 Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
-Tested up to: 4.9.8
-Stable tag: 1.1.11
+Tested up to: 5.0.0
+Stable tag: 1.2.1
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -44,6 +44,7 @@ Add forms to your pages or posts using the simple 'Add Form' button in the WordP
 This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features:
 
 * [All Field Types](https://wsform.com/knowledgebase_category/field-types/?utm_source=wp_plugins&utm_medium=readme)
+* [E-Commerce](https://wsform.com/knowledgebase_category/e-commerce/?utm_source=wp_plugins&utm_medium=readme)
 * [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
 * [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
 * [Expand And Integrate With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme) (MailChimp, Constant Contact, HubSpot and more!)
@@ -107,6 +108,27 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.2.1 =
+* Bug fix: Form validation
+
+= 1.2.0 =
+* Added: New form level conditional logic, including 'On validated'
+* Added: New progress bar conditional logic
+* Added: Improved notifications for required field settings
+* Added: E-Commerce functionality (PRO)
+* Added: Support for e-commerce payment methods (PRO)
+* Change: Improved conditional logic event firing
+* Change: Improved upgrade and add-on functionality
+* Change: Additions to CSS to fix problems caused by third CSS implementations
+* Bug fix: Submission tab labels
+* Bug fix: JQuery UI CSS overrides
+* Bug fix: Improved form preview functionality and permalink detection for API calls
+* Bug fix: Data grid labels for groups rendering
+* Bug fix: Submit meta data overwrite
+* Bug fix: Bootstrap wrappers
+* Bug fix: Foundation 6.4+ tabs
+* Bug fix: Tab and section copying now excludes single use fields (e.g. reCaptcha)
 
 = 1.1.11 =
 * Added: Disabled icon on sections

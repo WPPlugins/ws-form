@@ -3,7 +3,7 @@
 	// Get ID of form (0 = New)
 	$form_id = intval(WS_Form_Common::get_query_var('id', 0));
 ?>
-<div class="wrap">
+<div id="wsf-wrapper" class="wrap">
 
 <!-- Header -->
 <div class="wsf-heading">

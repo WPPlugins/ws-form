@@ -67,7 +67,7 @@
 			if($submit->id == 0) { $submit->db_create(); }
 
 			// Stamp
-			$submit->stamp();
+			$submit->db_stamp();
 
 			// If form being submitted, set status to publish
 			if($submit->event == 'submit') {

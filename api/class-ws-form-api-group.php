@@ -37,7 +37,7 @@
 
 				'object'		=>	'group',
 				'method'		=>	'post',
-				'label'			=>	__('New tab', 'ws-form'),
+				'label'			=>	WS_FORM_DEFAULT_GROUP_NAME,
 				'form_id'		=>	$ws_form_group->form_id,
 				'id'			=>	$ws_form_group->id
 			);

@@ -39,7 +39,7 @@
 			global $wpdb;
 
 			// Add group
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql(__('New tab', 'ws-form')), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $sort_index, $this->form_id);
+			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql(WS_FORM_DEFAULT_GROUP_NAME), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $sort_index, $this->form_id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding group', 'ws-form')); }
 
 			// Get inserted ID
