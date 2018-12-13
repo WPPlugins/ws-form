@@ -1093,21 +1093,24 @@
 
 							'label'				=>	__('Price', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'price',
 						),
 
 						'price_select' => array (
 
 							'label'				=>	__('Price Select', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'price',
 						),
 
 						'price_checkbox' => array (
 
 							'label'				=>	__('Price Checkbox', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'price',
+							'label_default'		=>	__('Price Checkbox', 'ws-form'),
+							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_checkbox_price'),
+							'submit_save'		=>	true,
+							'submit_edit'		=>	false,
+							'submit_array'		=>	true,
+							'ecommerce_price'	=>	true,
 							'events'		=>	array(
 
 								'event'					=>	'change',
@@ -1185,35 +1188,30 @@
 
 							'label'				=>	__('Price Radio', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'price',
 						),
 
 						'quantity' => array (
 
 							'label'				=>	__('Quantity', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'quantity',
 						),
 
 						'price_subtotal' => array (
 
 							'label'						=>	__('Price Subtotal', 'ws-form'),
 							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
-							'icon'						=>	'calculator',
 						),
 
 						'cart_price' => array (
 
 							'label'				=>	__('Cart Detail', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'icon'				=>	'price',
 						),
 
 						'cart_total' => array (
 
 							'label'					=>	__('Cart Total', 'ws-form'),
 							'pro_required'			=>	!WS_Form_Common::is_edition('pro'),
-							'icon'					=>	'calculator',
 						)
 					)
 				)
@@ -1822,7 +1820,7 @@
 
 									'label'		=>	__('Field IDs', 'ws-form'),
 									'type'		=>	'checkbox',
-									'help'		=>	__('Show #field(nnn) titles?', 'ws-form'),
+									'help'		=>	__('Show #field(nnn) titles when you hover over a field?', 'ws-form'),
 									'default'	=>	true,
 									'mode'		=>	array(
 
@@ -6368,7 +6366,8 @@
 
 					'variables'	=> array(
 
-						'client_time' => array('label' => __('Current Time', 'ws-form')),
+						'client_time' => array('label' => __('Current Time', 'ws-form'), 'limit' => 'in client facing areas', 'description' => __('Returns the users web browser local time in the format configured in WordPress.', 'ws-form')),
+
 						'client_date_custom' => array(
 
 							'label' => __('Custom Date', 'ws-form'),
@@ -6378,9 +6377,14 @@
 								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
 							),
 
-							'kb_slug' => 'date-formats'
+							'kb_slug' => 'date-formats',
+
+							'limit' => 'in client facing areas',
+
+							'description' => __('Returns the users web browser local date and time in a specified format.', 'ws-form')
 						),
-						'client_date' => array('label' => __('Current Date', 'ws-form')),
+
+						'client_date' => array('label' => __('Current Date', 'ws-form'), 'limit' => 'in client facing areas', 'description' => __('Returns the users web browser local date in the format configured in WordPress.', 'ws-form')),
 					)
  				),
 
@@ -6391,7 +6395,8 @@
 
 					'variables'	=> array(
 
-						'server_time' => array('label' => __('Current Time', 'ws-form'), 'value' => date(get_option('time_format'), current_time('timestamp'))),
+						'server_time' => array('label' => __('Current Time', 'ws-form'), 'value' => date(get_option('time_format'), current_time('timestamp')), 'description' => __('Returns the server time in the format configured in WordPress.', 'ws-form')),
+
 						'server_date_custom' => array(
 
 							'label' => __('Custom Date', 'ws-form'),
@@ -6403,9 +6408,11 @@
 								array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
 							),
 
-							'kb_slug' => 'date-formats'
+							'kb_slug' => 'date-formats',
+
+							'description' => __('Returns the server date and time in a specified format.', 'ws-form')
 						),
-						'server_date' => array('label' => __('Current Date', 'ws-form'), 'value' => date(get_option('date_format'), current_time('timestamp'))),
+						'server_date' => array('label' => __('Current Date', 'ws-form'), 'value' => date(get_option('date_format'), current_time('timestamp')), 'description' => __('Returns the server date in the format configured in WordPress.', 'ws-form')),
 					)
  				),
 
@@ -6484,10 +6491,10 @@
 
 					'variables'	=> array(
 
-						'progress'						=>	array('label' => __('Number (0 to 100)', 'ws-form'), 'limit' => __('Progress fields.'), 'kb_slug' => 'progress'),
-						'progress_percent'				=>	array('label' => __('Percent (0% to 100%)', 'ws-form'), 'limit' => __('Progress fields.'), 'kb_slug' => 'progress'),
-						'progress_remaining'			=>	array('label' => __('Number Remaining (100 to 0)', 'ws-form'), 'limit' => __('Progress fields.'), 'kb_slug' => 'progress'),
-						'progress_remaining_percent'	=>	array('label' => __('Percent Remaining (100% to 0%)', 'ws-form'), 'limit' => __('Progress fields.'), 'kb_slug' => 'progress')
+						'progress'						=>	array('label' => __('Number (0 to 100)', 'ws-form'), 'limit' => __('in the Help setting for Progress fields', 'ws-form'), 'kb_slug' => 'progress'),
+						'progress_percent'				=>	array('label' => __('Percent (0% to 100%)', 'ws-form'), 'limit' => __('in the Help setting for Progress fields', 'ws-form'), 'kb_slug' => 'progress'),
+						'progress_remaining'			=>	array('label' => __('Number Remaining (100 to 0)', 'ws-form'), 'limit' => __('in the Help setting for Progress fields', 'ws-form'), 'kb_slug' => 'progress'),
+						'progress_remaining_percent'	=>	array('label' => __('Percent Remaining (100% to 0%)', 'ws-form'), 'limit' => __('in the Help setting for Progress fields', 'ws-form'), 'kb_slug' => 'progress')
 					)
 				),
 
@@ -6505,7 +6512,9 @@
 							'attributes' => array(
 
 								array('id' => 'id', 'required' => true),
-							)
+							),
+
+							'description' => __('Use this variable to pull back the value of a price field on your form. For example: <code>#field(123)</code> where \'123\' is the field ID shown in the form editor. This variable will neatly format a currency value according to your E-Commerce settings. An example output might be: 123.00', 'ws-form')
 						)
 					)
 				),
@@ -6524,7 +6533,9 @@
 							'attributes' => array(
 
 								array('id' => 'id', 'required' => true),
-							)
+							),
+
+							'description' => __('Use this variable to pull back the value of a field on your form. For example: <code>#field(123)</code> where \'123\' is the field ID shown in the form editor.', 'ws-form')
 						),
 					)
 				),
@@ -6536,24 +6547,30 @@
 
 					'variables'	=> array(
 
-						'email_subject'			=>	array('label' => __('Subject'), 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
-						'email_content_type'	=>	array('label' => __('Content type'), 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
-						'email_charset'			=>	array('label' => __('Character set'), 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
+						'email_subject'			=>	array('label' => __('Subject', 'ws-form'), 'limit' => __('in the Send Email action', 'ws-form'), 'kb_slug' => 'send-email'),
+						'email_content_type'	=>	array('label' => __('Content type', 'ws-form'), 'limit' => __('in the Send Email action', 'ws-form'), 'kb_slug' => 'send-email'),
+						'email_charset'			=>	array('label' => __('Character set', 'ws-form'), 'limit' => __('in the Send Email action', 'ws-form'), 'kb_slug' => 'send-email'),
 						'email_submission'		=>	array(
 
 							'label' => __('Submitted Fields', 'ws-form'),
 
 							'attributes' => array(
 
-								array('id' => 'group_labels', 'required' => false, 'default' => WS_Form_Common::option_get('action_email_group_labels', 'auto'), 'valid' => array('true', 'false', 'auto')),
+								array('id' => 'tab_labels', 'required' => false, 'default' => WS_Form_Common::option_get('action_email_group_labels', 'auto'), 'valid' => array('true', 'false', 'auto')),
 								array('id' => 'section_labels', 'required' => false, 'default' => WS_Form_Common::option_get('action_email_section_labels', 'auto'), 'valid' => array('true', 'false', 'auto')),
 								array('id' => 'blank_fields', 'required' => false, 'default' => (WS_Form_Common::option_get('action_email_exclude_empty') ? 'false' : 'true'), 'valid' => array('true', 'false')),
 								array('id' => 'static_fields', 'required' => false, 'default' => (WS_Form_Common::option_get('action_email_static_fields') ? 'true' : 'false'), 'valid' => array('true', 'false')),
-							)
+							),
+
+							'kb_slug' => 'send-email',
+
+							'limit' => __('in the Send Email action', 'ws-form'),
+
+							'description' => __('This variable outputs a neat list of the fields captured during a submission. You can either use: <code>#email_submission</code> or provide additional parameters to toggle tab labels, section labels, blank fields and static fields (such as text or HTML areas of your form). Specify \'true\' or \'false\' for each parameter, for example: <code>#email_submission(true, true, false, true)</code>', 'ws-form')
 						),
-						'email_tracking'		=>	array('label' => __('Tracking data', 'ws-form'), 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
-						'email_logo'			=>	array('label' => __('Logo'), 'value' => $email_logo, 'limit' => __('Send an email action.'), 'kb_slug' => 'send-an-email'),
-						'email_pixel'			=>	array('label' => __('Pixel'), 'value' => '<img src="' . WS_FORM_PLUGIN_DIR_URL . '/public/images/email/p.gif" width="100%" height="5" />', 'description' => 'Outputs a transparent gif. We use this to avoid Mac Mail going into dark mode when viewing emails.')
+						'email_tracking'		=>	array('label' => __('Tracking data', 'ws-form'), 'limit' => __('in the Send Email action', 'ws-form'), 'kb_slug' => 'send-email'),
+						'email_logo'			=>	array('label' => __('Logo', 'ws-form'), 'value' => $email_logo, 'limit' => __('in the Send Email action', 'ws-form'), 'kb_slug' => 'send-email'),
+						'email_pixel'			=>	array('label' => __('Pixel'), 'value' => '<img src="' . WS_FORM_PLUGIN_DIR_URL . '/public/images/email/p.gif" width="100%" height="5" />', 'description' => __('Outputs a transparent gif. We use this to avoid Mac Mail going into dark mode when viewing emails.', 'ws-form'))
 					)
 				),
 
@@ -6585,65 +6602,65 @@
 
 						'character_count'	=>	array(
 
-							'label'	=> __('Count'),
-							'description' => __('The total character count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count', 'ws-form'),
+							'description' => __('The total character count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_count_label'	=>	array(
 
-							'label'	=> __('Count Label'),
-							'description' => __("Shows 'character' or 'characters' depending on the character count."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Label', 'ws-form'),
+							'description' => __("Shows 'character' or 'characters' depending on the character count.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_remaining'	=>	array(
 
-							'label'	=> __('Count Remaining'),
-							'description' => __('If you set a maximum character length for a field, this will show the total remaining character count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Remaining', 'ws-form'),
+							'description' => __('If you set a maximum character length for a field, this will show the total remaining character count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_remaining_label'	=>	array(
 
-							'label'	=> __('Count Remaining Label'),
-							'description' => __('If you set a maximum character length for a field, this will show the total remaining character count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Remaining Label', 'ws-form'),
+							'description' => __('If you set a maximum character length for a field, this will show the total remaining character count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_min'	=>	array(
 
-							'label'	=> __('Minimum'),
+							'label'	=> __('Minimum', 'ws-form'),
 							'description' => __('Shows the minimum character length that you set for a field.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_min_label'	=>	array(
 
-							'label'	=> __('Minimum Label'),
-							'description' => __("Shows 'character' or 'characters' depending on the minimum character length."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Minimum Label', 'ws-form'),
+							'description' => __("Shows 'character' or 'characters' depending on the minimum character length.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_max'	=>	array(
 
-							'label'	=> __('Maximum'),
+							'label'	=> __('Maximum', 'ws-form'),
 							'description' => __('Shows the maximum character length that you set for a field.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'character_max_label'	=>	array(
 
-							'label'	=> __('Maximum Label'),
-							'description' => __("Shows 'character' or 'characters' depending on the maximum character length."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Maximum Label', 'ws-form'),
+							'description' => __("Shows 'character' or 'characters' depending on the maximum character length.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						)
 					)
@@ -6658,65 +6675,65 @@
 
 						'word_count'	=>	array(
 
-							'label'	=> __('Count'),
-							'description' => __('The total word count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count', 'ws-form'),
+							'description' => __('The total word count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_count_label'	=>	array(
 
-							'label'	=> __('Count Label'),
-							'description' => __("Shows 'word' or 'words' depending on the word count."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Label', 'ws-form'),
+							'description' => __("Shows 'word' or 'words' depending on the word count.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_remaining'	=>	array(
 
-							'label'	=> __('Count Remaining'),
-							'description' => __('If you set a maximum word length for a field, this will show the total remaining word count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Remaining', 'ws-form'),
+							'description' => __('If you set a maximum word length for a field, this will show the total remaining word count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_remaining_label'	=>	array(
 
-							'label'	=> __('Count Remaining Label'),
-							'description' => __('If you set a maximum word length for a field, this will show the total remaining word count.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Count Remaining Label', 'ws-form'),
+							'description' => __('If you set a maximum word length for a field, this will show the total remaining word count.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_min'	=>	array(
 
-							'label'	=> __('Minimum'),
-							'description' => __('Shows the minimum word length that you set for a field.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Minimum', 'ws-form'),
+							'description' => __('Shows the minimum word length that you set for a field.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_min_label'	=>	array(
 
-							'label'	=> __('Minimum Label'),
-							'description' => __("Shows 'word' or 'words' depending on the minimum word length."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Minimum Label', 'ws-form'),
+							'description' => __("Shows 'word' or 'words' depending on the minimum word length.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_max'	=>	array(
 
-							'label'	=> __('Maximum'),
-							'description' => __('Shows the maximum word length that you set for a field.'),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Maximum', 'ws-form'),
+							'description' => __('Shows the maximum word length that you set for a field.', 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						),
 
 						'word_max_label'	=>	array(
 
-							'label'	=> __('Maximum Label'),
-							'description' => __("Shows 'word' or 'words' depending on the maximum word length."),
-							'limit'	=> __('Help text for fields containing text.'),
+							'label'	=> __('Maximum Label', 'ws-form'),
+							'description' => __("Shows 'word' or 'words' depending on the maximum word length.", 'ws-form'),
+							'limit'	=> __('in the Help setting for text based Fields', 'ws-form'),
 							'kb_slug' => 'word-and-character-count'
 						)
 					)
@@ -6787,7 +6804,9 @@
 
 								array('id' => 'parent_field', 'required' => true),
 								array('id' => 'sub_field', 'required' => true),
-							)
+							),
+
+							'description' => __('Used to obtain an ACF repeater field. Server side only. You can separate parent_fields with commas to access deep variables.', 'ws-form')
 						),
 					)
 				);
@@ -6807,25 +6826,26 @@
 
 				'variables'	=> array(
 
-					'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user->ID),
-					'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_login : ''),
-					'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_nicename : ''),
-					'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_email : ''),
-					'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->display_name : ''),
-					'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_url : ''),
-					'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_registered : ''),
-					'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'first_name', true) : ''),
-					'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'last_name', true) : ''),
-					'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'description', true) : ''),
-					'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'nickname', true) : ''),
-					'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->lost_password_key : ''),
+					'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user->ID, 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_login : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_nicename : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_email : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->display_name : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_url : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_registered : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'first_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'last_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'description', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'nickname', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->lost_password_key : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
 					'user_lost_password_url' => array(
 
 						'label'			=> __('Lost Password URL', 'ws-form'),
 						'attributes'	=> array(
 
 							array('id' => 'path', 'required' => false, 'default' => ''),
-						)
+						),
+						'limit' => __('if a user is currently signed in', 'ws-form')
 					),
 				)
 			);
@@ -6907,59 +6927,64 @@
 				// Attributes
 				if(isset($parse_variable['attributes'])) {
 
-					switch($parse_variable_key) {
+					if(
+						($parse_variable_key == 'field') &&
+						($form_id > 0)
+					) {
 
-						case 'field' :
+						// Read form fields
+						$ws_form_form = new WS_Form_Form();
+						$ws_form_form->id = $form_id;
+						$fields = $ws_form_form->db_get_fields(false);
 
-							if($form_id == 0) { continue; }
+						// Sort fields by group label then label
+						uasort($fields, function ($field_1, $field_2) {
 
-							// Read form fields
-							$ws_form_form = new WS_Form_Form();
-							$ws_form_form->id = $form_id;
-							$fields = $ws_form_form->db_get_fields(false);
+							if($field_1['label'] == $field_2['label']) return 0;
+							return $field_1['label'] < $field_2['label'] ? -1 : 1;
+						});
 
-							// Sort fields by group label then label
-							uasort($fields, function ($field_1, $field_2) {
+						foreach($fields as $field) {
 
-								if($field_1['label'] == $field_2['label']) return 0;
-								return $field_1['label'] < $field_2['label'] ? -1 : 1;
-							});
-
-							foreach($fields as $field) {
-
-								$parse_variable_help_single = array('text' => $parse_variable['group_label'] . ': ' . $field['label'] . ' (' . $field['id'] . ')', 'value' => '#' . $parse_variable_key . '(' . $field['id'] . ')', 'description' => isset($parse_variable['description']) ? $parse_variable['description'] : '');
-
-								self::parse_variable_help_add($parse_variable_help, $parse_variable_help_single);
-							}
-
-							break;
-
-						default :
-
-							// Regular functions
-							$attributes_text = [];
-							$attributes_value = [];
-							foreach($parse_variable['attributes'] as $parse_variable_attribute) {
-
-								$parse_variable_attribute_id = $parse_variable_attribute['id'];
-								$parse_variable_attribute_required = isset($parse_variable_attribute['required']) ? $parse_variable_attribute['required'] : false;
-								$parse_variable_attribute_default = isset($parse_variable_attribute['default']) ? $parse_variable_attribute['default'] : false;
-
-								$attributes_text[] = $parse_variable_attribute_id . ($parse_variable_attribute_required ? '*' : '');
-
-								$attributes_value[] = $parse_variable_attribute_id;
-							}
-
-							$value = $parse_variable_key . '(' . implode(',', $attributes_value) . ')';
-							$parse_variable_help_single = array('text' => $parse_variable_label, 'value' => '#' . $value, 'description' => isset($parse_variable['description']) ? $parse_variable['description'] : '');
+							$parse_variable_help_single = array('text' => $parse_variable['group_label'] . ': ' . $field['label'] . ' (' . $field['id'] . ')', 'value' => '#' . $parse_variable_key . '(' . $field['id'] . ')', 'description' => isset($parse_variable['description']) ? $parse_variable['description'] : '');
 
 							self::parse_variable_help_add($parse_variable_help, $parse_variable_help_single);
+						}
+
+					} else {
+
+						// Regular functions
+						$attributes_text = [];
+						$attributes_value = [];
+						foreach($parse_variable['attributes'] as $parse_variable_attribute) {
+
+							$parse_variable_attribute_id = $parse_variable_attribute['id'];
+							$parse_variable_attribute_required = isset($parse_variable_attribute['required']) ? $parse_variable_attribute['required'] : false;
+							$parse_variable_attribute_default = isset($parse_variable_attribute['default']) ? $parse_variable_attribute['default'] : false;
+
+							$attributes_text[] = $parse_variable_attribute_id . ($parse_variable_attribute_required ? '*' : '');
+
+							$attributes_value[] = $parse_variable_attribute_id;
+						}
+
+						$value = $parse_variable_key . '(' . implode(', ', $attributes_value) . ')';
+						$parse_variable_help_single = array('text' => $parse_variable_label, 'value' => '#' . $value, 'description' => isset($parse_variable['description']) ? $parse_variable['description'] : '');
+
+						if(isset($parse_variable['kb_slug'])) { $parse_variable_help_single['kb_slug'] = $parse_variable['kb_slug']; }
+
+						if(isset($parse_variable['limit'])) { $parse_variable_help_single['limit'] = $parse_variable['limit']; }
+
+						self::parse_variable_help_add($parse_variable_help, $parse_variable_help_single);
 					}
 
 				} else {
 
 					$value = $parse_variable_key;
 					$parse_variable_help_single = array('text' => $parse_variable_label, 'value' => '#' . $value, 'description' => isset($parse_variable['description']) ? $parse_variable['description'] : '');
+
+					if(isset($parse_variable['kb_slug'])) { $parse_variable_help_single['kb_slug'] = $parse_variable['kb_slug']; }
+
+					if(isset($parse_variable['limit'])) { $parse_variable_help_single['limit'] = $parse_variable['limit']; }
 
 					self::parse_variable_help_add($parse_variable_help, $parse_variable_help_single);
 				}

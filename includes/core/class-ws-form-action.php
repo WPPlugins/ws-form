@@ -13,13 +13,13 @@
 		abstract protected function load_config($config);
 
 		// Run actions
-		public function actions_post($form, $submit, $complete_action = false, $spam_level = null) {
+		public function actions_post($form, $submit, $complete_action = false, $spam_level = null, $action_id = 0) {
 
 			// Full return array
 			$return_array_full = array();
 
 			// Check actions array exists
-			$actions = self::get_form_actions($form, $submit->event);
+			$actions = self::get_form_actions($form, $submit->event, $action_id);
 			$action_logs = array();
 			$action_errors = array();
 			$action_js = array();
@@ -29,7 +29,7 @@
 
 			// Run through form actions and check to see if database action is mandatory
 			$action_database_found = false;
-			$action_database_required = true;
+			$action_database_required = false;
 			foreach($actions as $action_index => $config) {
 
 				// Get action
@@ -245,7 +245,7 @@
 		}
 
 		// Get actions configured for a form
-		public function get_form_actions($form, $event = false, $actions_run = false) {
+		public function get_form_actions($form, $event = false, $action_id = 0) {
 
 			$actions = array();
 
@@ -275,24 +275,35 @@
 				// Read row ID
 				$row_id = $row->id;
 
+				// Single action ID requests
+				if(
+					($action_id > 0) &&
+					($action_id !== $row_id)
+				) {
+					continue;
+				}
+
 				// Read JSON data
-				$data_json = $row->data[1];
+				$row_data_json = $row->data[1];
 
 				// Decode JSON data
-				$data_json_decoded = json_decode($data_json, true);
+				$data_json_decoded = json_decode($row_data_json, true);
 
 				// Ignore JSON data that cannot be decoded
 				if(is_null($data_json_decoded)) { continue; }
 
 				// Get action ID
 				if(!isset($data_json_decoded['id'])) { continue; }
-				$action_id = $data_json_decoded['id'];
+				$row_action_id = $data_json_decoded['id'];
 
 				// Ignore uninstalled actions
-				if(!isset(self::$actions[$action_id])) { continue; }
+				if(!isset(self::$actions[$row_action_id])) { continue; }
 
 				// Check for events
-				if($event !== false) {
+				if(
+					($event !== false) &&
+					($event !== 'action')
+				) {
 
 					if(!isset($data_json_decoded['events'])) { continue; }
 
@@ -308,10 +319,10 @@
 				}
 
 				// Add label
-				$data_json_decoded['label'] = self::$actions[$action_id]->label;
+				$data_json_decoded['label'] = self::$actions[$row_action_id]->label;
 
 				// Add priority
-				$data_json_decoded['priority'] = self::$actions[$action_id]->priority;
+				$data_json_decoded['priority'] = self::$actions[$row_action_id]->priority;
 
 				// Add row index
 				$data_json_decoded['row_index'] = $row_index;
@@ -727,7 +738,7 @@
 		public function wp_init() {
 
 			// Register parent WordPress actions
-			add_action('wsf_actions_post', array($this, 'actions_post'), 10, 4);
+			add_action('wsf_actions_post', array($this, 'actions_post'), 10, 5);
 			add_action('wsf_action_post', array($this, 'action_post'), 10, 5);
 			add_action('wsf_action_repost', array($this, 'action_repost'), 10, 4);
 

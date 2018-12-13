@@ -2010,11 +2010,11 @@
 					// Update blank fields
 					$.WS_Form.this.object_blank_update();
 
-					// Check multiple field
-					$.WS_Form.this.field_check_multiple();
-
 					break;
 			}
+
+			// Check multiple field
+			$.WS_Form.this.field_check_multiple();
 
 			// Loader off
 			$.WS_Form.this.loader_off();

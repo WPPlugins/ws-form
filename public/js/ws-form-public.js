@@ -289,7 +289,7 @@
 			// Click
 			$(this).click(function() {
 
-				ws_this.form_post(false);
+				ws_this.form_post('save');
 			});
 		});
 
@@ -573,7 +573,7 @@
 			if(ws_this.form_validate($(this))) {
 
 					// Submit form
-					ws_this.form_post(true);
+					ws_this.form_post('submit');
 			}
 		});
 
@@ -1170,7 +1170,16 @@
 
 					break;
 
-				// Action - Run on save
+				// Action - Run
+				case 'action_run' :
+
+					if(this.conditional_actions_run_save.indexOf(object_id) === -1) {
+
+						this.form_post('action', object_id);
+					}
+					break;
+
+				// Action - Enable on save
 				case 'action_run_on_save' :
 
 					if(this.conditional_actions_run_save.indexOf(object_id) === -1) {
@@ -1178,7 +1187,7 @@
 					}
 					break;
 
-				// Action - Run on submit
+				// Action - Enable on submit
 				case 'action_run_on_submit' :
 
 					if(this.conditional_actions_run_submit.indexOf(object_id) === -1) {
@@ -1186,14 +1195,14 @@
 					}
 					break;
 
-				// Action - Do not run on save
+				// Action - Disable on save
 				case 'action_do_not_run_on_save' :
 
 					var object_id_index = this.conditional_actions_run_save.indexOf(object_id);
 					if (object_id_index !== -1) this.conditional_actions_run_save.splice(object_id_index, 1);
 					break;
 
-				// Action - Do not run on submit
+				// Action - Disable on submit
 				case 'action_do_not_run_on_submit' :
 
 					var object_id_index = this.conditional_actions_run_submit.indexOf(object_id);
@@ -1209,7 +1218,7 @@
 				// Form - Save
 				case 'form_save' :
 
-					this.form_post(false);
+					this.form_post('save');
 					break;
 
 				// Form - Submit
@@ -1396,13 +1405,16 @@
 	}
 
 	// Form - Submit
-	$.WS_Form.prototype.form_post = function(submit) {
+	$.WS_Form.prototype.form_post = function(post_mode, action_id) {
 
-		// Determine if this is a submit or a save
-		if(typeof submit == 'undefined') { var submit = false; }
+		if(typeof post_mode == 'undefined') { var post_mode = 'save'; }
+		if(typeof action_id == 'undefined') { var action_id = 0; }
+
+		// Determine if this is a submit
+		var submit = (post_mode == 'submit');
 
 		// Trigger rendered event
-		this.trigger(submit ? 'submit' : 'save');
+		this.trigger(post_mode);
 
 		var ws_this = this;
 
@@ -1430,8 +1442,14 @@
 		}).get().join();
 		form_data.append('bypass', form_field_bypass);
 
-		// Submit?
-		if(submit) { form_data.append('submit', 'yes'); }
+		// Post mode
+		form_data.append('post_mode', post_mode);
+
+		// Action ID
+		if(action_id > 0) {
+
+			form_data.append('action_id', action_id);
+		}
 
 		// Safari bug fix (Empty file fields cause Safari to bug out)
 		$('input[type=file]', this.form_obj).each(function() {

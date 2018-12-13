@@ -62,7 +62,7 @@
 			try {
 
 				// If hash found, look for form submission
-				if($this->ws_form_submit->hash != '' && (strlen($this->ws_form_submit->hash) == 32)) {
+				if(($this->ws_form_submit->hash != '') && (strlen($this->ws_form_submit->hash) == 32)) {
 
 					// Read submit by hash
 					$this->ws_form_submit->db_read_by_hash();
@@ -112,7 +112,8 @@
 				$field_types = WS_Form_Config::get_field_types_flat();
 
 				// Are we submitting the form or just saving it?
-				$form_submit = (WS_Form_Common::get_query_var('submit') == 'yes');
+				$post_mode = WS_Form_Common::get_query_var('post_mode');
+				$form_submit = ($post_mode == 'submit');
 
 				// Process each field
 				foreach($fields as $field) {
@@ -174,13 +175,13 @@
 				// Actions
 				if(!$this->ws_form_submit->error_validation) {
 
-					// Determine event
-					$this->ws_form_submit->event = $form_submit ? 'submit' : 'save';
+					// Get action_id
+					$action_id = intval(WS_Form_Common::get_query_var('action_id'));
 
-					// Run actions
+					// Process all actions
 					try {
 
-						do_action('wsf_actions_post', $form_object, $this->ws_form_submit, 'wsf_actions_post_complete', $this->spam_level);
+						do_action('wsf_actions_post', $form_object, $this->ws_form_submit, 'wsf_actions_post_complete', $this->spam_level, $action_id);
 
 					} catch(Exception $e) {
 

@@ -7,6 +7,8 @@
 		public $parent_id;
 		public $object_meta;
 
+		public $meta_keys;
+
 		const DB_INSERT = 'meta_key,meta_value,parent_id';
 		const DB_SELECT = 'meta_key,meta_value';
 
@@ -96,6 +98,8 @@
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
 
+			$meta_keys = WS_Form_Config::get_meta_keys();
+
 			global $wpdb;
 
 			$sql = sprintf("SELECT %s FROM %s WHERE parent_id = %u", self::DB_SELECT, self::db_get_table_name(), $this->parent_id);
@@ -109,6 +113,16 @@
 					$this->parent_id = $parent_id_copy_to;
 					$this->meta_key = $meta['meta_key'];
 					$this->meta_value = $meta['meta_value'];
+
+					// Check to see if we have config for this meta data
+					if(isset($meta_keys[$this->meta_key])) {
+
+						// If this meta is a required setting, set it to default value
+						$meta_key_config = $meta_keys[$this->meta_key];
+						$required_setting = isset($meta_key_config['required_setting']) ? $meta_key_config['required_setting'] : false;
+						$default_value = isset($meta_key_config['default']) ? $meta_key_config['default'] : '';
+						$this->meta_value = ($required_setting) ? $default_value : $meta['meta_value'];
+					}
 
 					self::db_clone();
 				}
