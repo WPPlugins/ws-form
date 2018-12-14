@@ -1093,24 +1093,21 @@
 
 							'label'				=>	__('Price', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
 						),
 
 						'price_select' => array (
 
 							'label'				=>	__('Price Select', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
 						),
 
 						'price_checkbox' => array (
 
 							'label'				=>	__('Price Checkbox', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
-							'label_default'		=>	__('Price Checkbox', 'ws-form'),
-							'data_source'		=>	array('type' => 'data_grid', 'id' => 'data_grid_checkbox_price'),
-							'submit_save'		=>	true,
-							'submit_edit'		=>	false,
-							'submit_array'		=>	true,
-							'ecommerce_price'	=>	true,
+							'icon'				=>	'price',
 							'events'		=>	array(
 
 								'event'					=>	'change',
@@ -1188,30 +1185,35 @@
 
 							'label'				=>	__('Price Radio', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
 						),
 
 						'quantity' => array (
 
 							'label'				=>	__('Quantity', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'quantity',
 						),
 
 						'price_subtotal' => array (
 
 							'label'						=>	__('Price Subtotal', 'ws-form'),
 							'pro_required'				=>	!WS_Form_Common::is_edition('pro'),
+							'icon'						=>	'calculator',
 						),
 
 						'cart_price' => array (
 
 							'label'				=>	__('Cart Detail', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
 						),
 
 						'cart_total' => array (
 
 							'label'					=>	__('Cart Total', 'ws-form'),
 							'pro_required'			=>	!WS_Form_Common::is_edition('pro'),
+							'icon'					=>	'calculator',
 						)
 					)
 				)
@@ -1820,7 +1822,7 @@
 
 									'label'		=>	__('Field IDs', 'ws-form'),
 									'type'		=>	'checkbox',
-									'help'		=>	__('Show #field(nnn) titles when you hover over a field?', 'ws-form'),
+									'help'		=>	__('Show #field(nnn) titles?', 'ws-form'),
 									'default'	=>	true,
 									'mode'		=>	array(
 
@@ -5456,6 +5458,7 @@
 
 									'checkbox' 	=> array(
 
+										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('checkbox'),
 										'class_row_disabled'	=> array('disabled'),
@@ -5464,6 +5467,7 @@
 
 									'radio' 	=> array(
 
+										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('radio'),
 										'class_row_disabled'	=> array('disabled'),

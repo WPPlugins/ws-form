@@ -1105,13 +1105,20 @@
 							// Get attribute array
 							var variable_attribute_array_raw = variable_attribute_string.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
 
-							// Trim and strip double quotes
-							var variable_attribute_array = variable_attribute_array_raw.map(function(e) { 
+							if(variable_attribute_array_raw !== null) {
 
-								e = $.trim(e);
-								e = e.replace(/^"(.+(?="$))"$/, '$1'); 
-								return e;
-							});
+								// Trim and strip double quotes
+								var variable_attribute_array = variable_attribute_array_raw.map(function(e) { 
+
+									e = $.trim(e);
+									e = e.replace(/^"(.+(?="$))"$/, '$1'); 
+									return e;
+								});
+
+							} else {
+
+								var variable_attribute_array = [];
+							}
 						}
 
 						// Check each attribute

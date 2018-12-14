@@ -10178,12 +10178,12 @@
 		data['form_is_admin'] = true;
 
 		// Make AJAX request
-		var url = ws_form_settings.url + ajax_path;
+		var ajax_url = ws_form_settings.url + ajax_path;
 
 		$.ajax({
 
 			method: ws_form_settings.ajax_http_method_override ? 'POST' : method,
-			url: url,
+			url: ajax_url,
 			beforeSend: function(xhr) {
 
 				xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce);
