@@ -2752,8 +2752,16 @@
 						// Button
 						case 'button' :
 
-							var sidebar_html_field = '<button class="wsf-button wsf-button-primary wsf-button-full" id="wsf_' + meta_key + '" data-object="' + object + '" data-id="' + object_id + '" data-meta-key="' + meta_key + '" data-meta-key-type="' + meta_key_type + '">' + this.html_encode(meta_key_label) + '</div>';
+							var sidebar_html_field = '<button class="wsf-button wsf-button-primary wsf-button-full" id="wsf_' + meta_key + '" data-object="' + object + '" data-id="' + object_id + '" data-meta-key="' + meta_key + '" data-meta-key-type="' + meta_key_type + '">' + this.html_encode(meta_key_label) + '</button>';
 							inits.push('repeater');
+							break;
+
+						// Image
+						case 'image' :
+
+							var sidebar_html_field = sidebar_html_label + meta_key_options_html + '<input type="text"' + field_attributes + ' value="' + this.html_encode(meta_value) + '"' + ' />';
+							sidebar_html_field += '<button class="wsf-button wsf-button-full" data-for="wsf_' + meta_key + '">' + this.language('sidebar_button_image') + '</button>' + sidebar_html_help;
+							inits.push('image');
 							break;
 
 						// Default (Text)
@@ -2941,6 +2949,12 @@
 		if(inits.indexOf('required_setting') != -1) {
 
 			this.sidebar_required_setting(object_data, obj_sidebar_outer, obj_sidebar_inner);
+		}
+
+		// Initialize image selector
+		if(inits.indexOf('image') != -1) {
+
+			this.sidebar_image(obj_sidebar_inner);
 		}
 
 		// Initialize options populated by action methods
@@ -3139,6 +3153,55 @@
 		});
 	}
 
+	// Sidebar - Image
+	$.WS_Form.prototype.sidebar_image = function(obj_sidebar_inner) {
+
+		var file_frame;
+
+		$('input[data-meta-key-type="image"]', obj_sidebar_inner).each(function() {
+
+			var field_id = $(this).attr('id');
+
+			// Find button
+			var field_button = $('button[data-for="' + field_id + '"]');
+
+			field_button.click(function() {
+
+				var for_id = $(this).attr('data-for');
+
+				// If the media frame already exists, reopen it.
+				if(file_frame) {
+
+					// Open frame
+					file_frame.open();
+					return;
+				}
+
+				// Create the media frame.
+				file_frame = wp.media.frames.file_frame = wp.media({
+
+					title: 'Select image',
+					button: {
+						text: 'Use this image',
+					},
+					multiple: false
+				});
+
+				// When an image is selected, run a callback.
+				file_frame.on('select', function() {
+
+					// We set multiple to false so only get one image from the uploader
+					var attachment = file_frame.state().get('selection').first().toJSON();
+
+					$('#' + for_id).val(attachment.url);
+				});
+
+				// Finally, open the modal
+				file_frame.open();
+			});
+		});
+	}
+
 	// Sidebar - Title - Init
 	$.WS_Form.prototype.sidebar_required_setting = function(object_data, obj_sidebar_inner) {
 
@@ -3178,8 +3241,6 @@
 		// If data is already loaded, no need to make further requests to server
 		if(knowledgebase_obj.attr('data-loaded')) { return true; }
 
-//		var sidebar_knowledgebase_html = '<fieldset class="wsf-fieldset">';
-
 		// Search
 		var sidebar_knowledgebase_html = '<div class="wsf-field-wrapper">';
 
@@ -3196,8 +3257,6 @@
 		sidebar_knowledgebase_html += '<div class="wsf-field-wrapper">';
 		sidebar_knowledgebase_html += '<div id="wsf-kb-content"></div>';
 		sidebar_knowledgebase_html += '</div>';
-
-//		sidebar_knowledgebase_html += '</fieldset>';
 
 		knowledgebase_obj.html(sidebar_knowledgebase_html); 
 
@@ -10178,12 +10237,12 @@
 		data['form_is_admin'] = true;
 
 		// Make AJAX request
-		var ajax_url = ws_form_settings.url + ajax_path;
+		var url = ws_form_settings.url + ajax_path;
 
 		$.ajax({
 
 			method: ws_form_settings.ajax_http_method_override ? 'POST' : method,
-			url: ajax_url,
+			url: url,
 			beforeSend: function(xhr) {
 
 				xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce);

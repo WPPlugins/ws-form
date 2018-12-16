@@ -2544,6 +2544,7 @@
 					'sidebar_title_group'					=>	__('Tab', 'ws-form'),
 					'sidebar_title_section'					=>	__('Section', 'ws-form'),
 					'sidebar_title_history'					=>	__('History', 'ws-form'),
+					'sidebar_button_image'					=>	__('Select Image', 'ws-form'),
 
 					// Sidebar - Expand / Contract
 					'data_sidebar_expand'					=>	__('Expand', 'ws-form'),
@@ -5458,7 +5459,6 @@
 
 									'checkbox' 	=> array(
 
-										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('checkbox'),
 										'class_row_disabled'	=> array('disabled'),
@@ -5467,7 +5467,6 @@
 
 									'radio' 	=> array(
 
-										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('radio'),
 										'class_row_disabled'	=> array('disabled'),

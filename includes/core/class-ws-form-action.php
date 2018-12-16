@@ -9,9 +9,6 @@
 		public static $spam_level = null;
 		public static $user = false;
 
-		// Function required by each action add-on
-		abstract protected function load_config($config);
-
 		// Run actions
 		public function actions_post($form, $submit, $complete_action = false, $spam_level = null, $action_id = 0) {
 

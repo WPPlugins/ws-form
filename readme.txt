@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 5.0.1
-Stable tag: 1.2.3
+Stable tag: 1.2.5
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -109,16 +109,25 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 == Changelog ==
 
+= 1.2.5 =
+
+* Added: Image setting for sidebar
+* Changed: Action updated ready for new payment add-ons (PRO)
+
+= 1.2.4 =
+
+* Changed: Improved text alignment for e-commerce fields (PRO)
+
 = 1.2.3 =
 
-* Change: Improved debug population for checkbox and radio fields (PRO)
+* Changed: Improved debug population for checkbox and radio fields (PRO)
 * Bug fix: Price text justified on cart detail fields
 * Bug fix: Bootstrap 3 radio and checkbox fixes
 
 = 1.2.2 =
 
 * Added: Ability to run any action via conditional logic (PRO)
-* Change: Improved variables help
+* Changed: Improved variables help
 * Bug fix: One time use fields no longer copied
 * Bug fix: Server side action handler
 
@@ -131,9 +140,9 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Improved notifications for required field settings
 * Added: E-Commerce functionality (PRO)
 * Added: Support for e-commerce payment methods (PRO)
-* Change: Improved conditional logic event firing
-* Change: Improved upgrade and add-on functionality
-* Change: Additions to CSS to fix problems caused by third CSS implementations
+* Changed: Improved conditional logic event firing
+* Changed: Improved upgrade and add-on functionality
+* Changed: Additions to CSS to fix problems caused by third CSS implementations
 * Bug fix: Submission tab labels
 * Bug fix: JQuery UI CSS overrides
 * Bug fix: Improved form preview functionality and permalink detection for API calls
@@ -145,15 +154,15 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 = 1.1.11 =
 * Added: Disabled icon on sections
-* Change: Additions to CSS to fix problems caused by third CSS implementations
+* Changed: Additions to CSS to fix problems caused by third CSS implementations
 * Bug fix: DB inserts for form and field
 * Bug fix: Sidebar conditions
 
 = 1.1.10 =
-* Change: Improved admin CSS to fix problems caused by third CSS implementations
+* Changed: Improved admin CSS to fix problems caused by third CSS implementations
 
 = 1.1.9 =
-* Change: Submit save now retains actions
+* Changed: Submit save now retains actions
 * Bug fix: Progress bar and data grid rows
 * Bug fix: Conditional logic auto page add
 
@@ -169,7 +178,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 = 1.1.6 =
 * Added: Support for new PDF add on
-* Change: Improved email template
+* Changed: Improved email template
 
 = 1.1.5 =
 * Bug Fix: Akismet header return
@@ -183,7 +192,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 = 1.1.3 =
 * Added: Signature cropping, JPG background colors and inline embedding in emails (PRO)
 * Added: Option to exclude empty fields in email submissions
-* Change: Improved built in email template
+* Changed: Improved built in email template
 * Bug Fix: Improved variable parsing
 
 = 1.1.2 =
@@ -191,7 +200,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Automatic handling of hidden required fields
 
 = 1.1.1 =
-* Change: Optimized client side JavaScript
+* Changed: Optimized client side JavaScript
 * Bug Fix: reCaptcha field (PRO)
 * Bug Fix: Signature components loaded via CDN and hidden with conditional logic (PRO)
 
@@ -199,7 +208,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Email action to basic edition
 * Added: Data Export Request action to basic edition
 * Added: Data Erasure Request action to basic edition
-* Change: Activation script improvements
+* Changed: Activation script improvements
 
 = 1.0.9 =
 * Added: Link to support tickets in support sidebar
@@ -240,15 +249,15 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Progress bar field type and variable functionality (PRO)
 * Added: reCAPTCHA Version 3 support integrated with WS Form spam system (PRO)
 * Added: Additional user variables
-* Change: Performance improvements
-* Change: Improved mobile version of form builder
+* Changed: Performance improvements
+* Changed: Improved mobile version of form builder
 * Bug Fix: Message action clear function
 * Bug Fix: WordPress editor integration
 
 = 1.0.1 =
 * Added: Gutenberg support
 * Added: Integrated knowledgebase search
-* Change: Performance improvements
+* Changed: Performance improvements
 
 = 1.0.0 =
 * Initial release.
