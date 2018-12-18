@@ -592,6 +592,7 @@
 							'mask_field'		=>	'<hr />',
 							'submit_save'		=>	false,
 							'submit_edit'		=>	false,
+							'label_disabled'			=>	true,
 
 							'fieldsets'	=> array(
 
@@ -619,6 +620,7 @@
 							'mask_field'		=>	'',
 							'submit_save'		=>	false,
 							'submit_edit'		=>	false,
+							'label_disabled'			=>	true,
 
 							'fieldsets'		=> array(
 
@@ -3293,6 +3295,66 @@
 					'compatibility_id'			=>	'fieldset-disabled'
 				),
 
+				'text_align'	=> array(
+
+					'label'						=>	__('Text Align', 'ws-form'),
+					'mask'						=>	'style="text-align: #value"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'select',
+					'help'						=>	__('Select the alignment of text in the field.', 'ws-form'),
+					'options'					=>	array(
+
+						array('value' => '', 'text' => __('Not Set', 'ws-form')),
+						array('value' => 'left', 'text' => __('Left', 'ws-form')),
+						array('value' => 'right', 'text' => __('Right', 'ws-form')),
+						array('value' => 'center', 'text' => __('Center', 'ws-form')),
+						array('value' => 'justify', 'text' => __('Justify', 'ws-form')),
+						array('value' => 'inherit', 'text' => __('Inherit', 'ws-form')),
+					),
+					'default'					=>	'',
+					'key'						=>	'text_align'
+				),
+
+				'text_align_right'	=> array(
+
+					'label'						=>	__('Text Align', 'ws-form'),
+					'mask'						=>	'style="text-align: #value"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'select',
+					'help'						=>	__('Select the alignment of text in the field.', 'ws-form'),
+					'options'					=>	array(
+
+						array('value' => '', 'text' => __('Not Set', 'ws-form')),
+						array('value' => 'left', 'text' => __('Left', 'ws-form')),
+						array('value' => 'right', 'text' => __('Right', 'ws-form')),
+						array('value' => 'center', 'text' => __('Center', 'ws-form')),
+						array('value' => 'justify', 'text' => __('Justify', 'ws-form')),
+						array('value' => 'inherit', 'text' => __('Inherit', 'ws-form')),
+					),
+					'default'					=>	'right',
+					'key'						=>	'text_align'
+				),
+
+				'text_align_center'	=> array(
+
+					'label'						=>	__('Text Align', 'ws-form'),
+					'mask'						=>	'style="text-align: #value"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'select',
+					'help'						=>	__('Select the alignment of text in the field.', 'ws-form'),
+					'options'					=>	array(
+
+						array('value' => '', 'text' => __('Not Set', 'ws-form')),
+						array('value' => 'left', 'text' => __('Left', 'ws-form')),
+						array('value' => 'right', 'text' => __('Right', 'ws-form')),
+						array('value' => 'center', 'text' => __('Center', 'ws-form')),
+						array('value' => 'justify', 'text' => __('Justify', 'ws-form')),
+						array('value' => 'inherit', 'text' => __('Inherit', 'ws-form')),
+					),
+					'default'					=>	'center',
+					'key'						=>	'text_align'
+				),
+
 				'ecommerce_price_negative'	=> array(
 
 					'label'						=>	__('Allow Negative Value', 'ws-form'),
@@ -5459,6 +5521,7 @@
 
 									'checkbox' 	=> array(
 
+										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('checkbox'),
 										'class_row_disabled'	=> array('disabled'),
@@ -5467,6 +5530,7 @@
 
 									'radio' 	=> array(
 
+										'class_field'			=> array(),
 										'mask_row_label'		=> '<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label#required#invalid_feedback</label>',
 										'class_row'				=> array('radio'),
 										'class_row_disabled'	=> array('disabled'),

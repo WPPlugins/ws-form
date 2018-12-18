@@ -57,51 +57,53 @@
 			foreach($domcss as $links) {
 
 				// Look for rel attributes
-				if(strtolower($links->getAttribute('rel')) == "stylesheet" ) {
+				if(!strtolower($links->getAttribute('rel')) == "stylesheet") { continue; }
 
-					// Get href attribute
-					$css_url = $links->getAttribute('href');
+				// Get href attribute
+				$css_url = $links->getAttribute('href');
 
-					// Do we recognize the file name?
-					if($exclude_filenames !== false) {
+				// Do we recognize the file name?
+				if($exclude_filenames !== false) {
 
-						foreach($exclude_filenames as $exclude_filename) {
+					foreach($exclude_filenames as $exclude_filename) {
 
-							if(strpos($css_url, $exclude_filename) !== false) { continue; }
+						if(strpos($css_url, $exclude_filename) !== false) { continue; }
+					}
+				}
+
+				// Request CSS document
+				$css_response = wp_remote_get($css_url);
+
+				// Get wp_remote_get
+				if(!is_array($css_response)) { continue; }
+
+				// Load response body into string
+				$css_body = $css_response['body'];
+
+				// Run through each framework type
+				foreach($types as $type => $type_strings) {
+
+					$lookup_strings_found = true;
+
+					// Run through each string to find in the framework
+					foreach($type_strings as $type_string) {
+
+						// Look for element in CSS body (Case sensitive)
+						if(strpos($css_body, $type_string) === false) {
+
+							$lookup_strings_found = false;
+							break;
 						}
 					}
 
-					// Request CSS document
-					$css_response = wp_remote_get($css_url);
+					// If all strings are found, return that framework
+					if($lookup_strings_found) {
 
-					// Load response body into string
-					$css_body = $css_response['body'];
-
-					// Run through each framework type
-					foreach($types as $type => $type_strings) {
-
-						$lookup_strings_found = true;
-
-						// Run through each string to find in the framework
-						foreach($type_strings as $type_string) {
-
-							// Look for element in CSS body (Case sensitive)
-							if(strpos($css_body, $type_string) === false) {
-
-								$lookup_strings_found = false;
-								break;
-							}
-						}
-
-						// If all strings are found, return that framework
-						if($lookup_strings_found) {
-
-							// Return framework data
-							$return_array = array();
-							$return_array['type'] = $type;
-							$return_array['framework'] = $frameworks['types'][$type];
-							self::api_json_response($return_array, 0, false);
-						}
+						// Return framework data
+						$return_array = array();
+						$return_array['type'] = $type;
+						$return_array['framework'] = $frameworks['types'][$type];
+						self::api_json_response($return_array, 0, false);
 					}
 				}
 			}
