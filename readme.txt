@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 5.0.1
-Stable tag: 1.2.6
+Stable tag: 1.2.7
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -108,6 +108,12 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.2.7 =
+
+* Changed: Improved debugger fonts
+* Bug fix: Chrome draggable bug
+* Bug fix: DataGrid rows per page bug
 
 = 1.2.6 =
 

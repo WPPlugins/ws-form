@@ -1386,7 +1386,7 @@
 		}
 
 		// Update sidebar label
-		var sidebar_label = $('#wsf-sidebar-' + object + ' [name="label"]');
+		var sidebar_label = $('#wsf-sidebar-' + object + '[data-id="' + object_id + '"] [name="label"]');
 		if(sidebar_label.length) {
 
 			// Check for blank label
@@ -4159,10 +4159,12 @@
 		// Make field types draggable
 		$('.wsf-field-selector-group > ul > li').draggable({
 
-			connectToSortable: ".wsf-fields",
-			helper: "clone",
+			connectToSortable: '.wsf-fields',
+			helper: 'clone',
 			revert: 'invalid',
+			zIndex: 100001,
 			cancel: '.wsf-field-disabled, .wsf-pro-required',
+			appendTo: '#wsf-field-draggable ul',
 			start: function(event, ui) {
 
 				// Set correct width
@@ -5443,12 +5445,19 @@
 				if(!multiple) {
 
 					// CSS change
-					$(this).closest('tbody').find('[data-attribute="' + attribute + '"]').attr('data-status', '');
+					$('.wsf-data-grid-group [data-attribute="' + attribute + '"]', $(this).closest('.wsf-data-grid-groups')).attr('data-status', '');
 
 					// Data change
-					for(var row_index in rows) {
+					for(var group_all_index in meta_value.groups) {
 
-						rows[row_index][attribute] = '';
+						var group_all = meta_value.groups[group_all_index];
+						var rows_all = group_all.rows;
+
+						// Data change
+						for(var row_all_index in rows_all) {
+
+							rows_all[row_all_index][attribute] = '';
+						}
 					}
 				}
 
@@ -5566,9 +5575,12 @@
 					element.render();
 				});
 			});
-			$('[data-action="wsf-data-grid-rows-per-page"]', obj).siblings('select').first().change(function() {
+			$('[data-action="wsf-data-grid-rows-per-page"]', obj).each(function() {
 
-				$('[data-action="wsf-data-grid-rows-per-page"]', obj).attr('disabled', false);
+				$(this).siblings('select').first().change(function() {
+
+					$('[data-action="wsf-data-grid-rows-per-page"]', obj).prop('disabled', false);
+				});
 			});
 
 			// Pagination
@@ -10237,12 +10249,12 @@
 		data['form_is_admin'] = true;
 
 		// Make AJAX request
-		var url = ws_form_settings.url + ajax_path;
+		var ajax_url = ws_form_settings.url + ajax_path;
 
 		$.ajax({
 
 			method: ws_form_settings.ajax_http_method_override ? 'POST' : method,
-			url: url,
+			url: ajax_url,
 			beforeSend: function(xhr) {
 
 				xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce);

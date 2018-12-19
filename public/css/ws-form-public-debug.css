@@ -17,8 +17,9 @@
 #wsf-debug time, #wsf-debug mark, #wsf-debug audio, #wsf-debug video {
   border: 0;
   color: inherit;
+  font-family: inherit;
   font-size: 100%;
-  font: inherit;
+  font-variant: inherit;
   font-weight: inherit;
   letter-spacing: inherit;
   line-height: inherit;
@@ -53,6 +54,7 @@
   color: #000000;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 12px;
+  font-variant: normal;
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.2;

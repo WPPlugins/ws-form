@@ -104,6 +104,10 @@
 <div id="wsf-popover" class="wsf-ui-cancel"></div>
 <!-- /Popover -->
 
+<!-- Field Draggable Container (Fixes Chrome bug) -->
+<div class="wsf-field-select"><div id="wsf-field-draggable"><ul></ul></div></div
+<!-- /Field Draggable Container (Fixes Chrome bug) -->
+
 </div>
 <!-- /Wrapper -->
 
