@@ -48,7 +48,6 @@ final class WS_Form {
 		$this->define_public_hooks();
 		$this->define_public_shortcodes();
 		$this->define_api_hooks();
-		$this->init_public_preview();
 
 		$this->wizard = false;
 	}
@@ -171,6 +170,7 @@ final class WS_Form {
 
 		$plugin_public = new WS_Form_Public($this->get_plugin_name(), $this->get_version());
 
+		$this->loader->add_action('init', $plugin_public, 'init');
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_styles');
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_scripts');
 	}
@@ -185,12 +185,6 @@ final class WS_Form {
 
 		$this->loader->add_shortcode('ws_form', $plugin_public, 'shortcode_ws_form');
 		$this->loader->add_action('wp_footer', $plugin_public, 'wp_footer');
-	}
-
-	private function init_public_preview() {
-
-		// Preview engine
-		$plugin_preview = new WS_Form_Preview();
 	}
 
 	/**

@@ -726,11 +726,8 @@
 						$form_hidden_columns[] = 'date_updated';
 					}
 
-					// Get current user
-					$user = wp_get_current_user();
-
 					// Write hidden columns back to user meta for current form
-					update_user_option($user->ID, $this->user_meta_hidden_columns, $form_hidden_columns, true);
+					update_user_option(get_current_user_id(), $this->user_meta_hidden_columns, $form_hidden_columns, true);
 
 					break;
 	

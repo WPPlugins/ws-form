@@ -252,6 +252,12 @@
 	// Form reload - After get submit
 	$.WS_Form.prototype.form_reload_after_get_submit = function(submit_retrieved) {
 
+		// Clear any messages
+		$('[data-wsf-message]').remove();
+
+		// Show the form
+		this.form_obj.show();
+
 		// Reset form tag
 		this.form_obj.removeClass(this.class_validated)
 
@@ -1488,6 +1494,18 @@
  				ws_this.form_reload();
 	 		}
 
+	 		// Show error messages
+	 		if(errors && ws_this.get_object_meta_value(ws_this.form, 'submit_show_errors', true)) {
+
+		 		for(var error_index in response.data.errors) {
+
+		 			var error_message = response.data.errors[error_index];
+		 			ws_this.action_message(error_message, 'danger', 'before', 4000, false, false, false, false, true);
+		 		}
+		 	}
+
+	 		return !errors;
+
  		}, function() {
 
  			// Error
@@ -1575,9 +1593,13 @@
 					var hash_ok = ws_this.api_call_hash(response);
 
 					// Call success function
-					if(typeof success_callback !== 'undefined') { success_callback(response); } else { ws_this.loader_off(); }
+					var success_callback_result = (typeof(success_callback) !== 'undefined') ? success_callback(response) : true;
 
-					if(typeof(response.data) !== 'undefined') {
+					// Check for data to process
+					if(
+						(typeof(response.data) !== 'undefined') &&
+						success_callback_result
+					) {
 
 						// Check for nonce
 						if(typeof(response.data.nonce) !== 'undefined') { ws_form_settings.nonce = response.data.nonce; }
@@ -1593,7 +1615,7 @@
 					var data = response.responseJSON;
 
 
-					if(typeof error_callback !== 'undefined') { error_callback(data); } else { ws_this.loader_off(); }
+					if(typeof error_callback !== 'undefined') { error_callback(data); }
 				},
 
 				// Forbidden (Error from API)
@@ -1602,7 +1624,7 @@
 					var data = response.responseJSON;
 
 
-					if(typeof error_callback !== 'undefined') { error_callback(data); } else { ws_this.loader_off(); }
+					if(typeof error_callback !== 'undefined') { error_callback(data); }
 				},
 
 				// Not found (Error from API)
@@ -1611,7 +1633,7 @@
 					var data = response.responseJSON;
 
 
-					if(typeof error_callback !== 'undefined') { error_callback(data); } else { ws_this.loader_off(); }
+					if(typeof error_callback !== 'undefined') { error_callback(data); }
 				},
 
 				// Server error
@@ -1620,7 +1642,7 @@
 					var data = response.responseJSON;
 
 
-					if(typeof error_callback !== 'undefined') { error_callback(data); } else { ws_this.loader_off(); }
+					if(typeof error_callback !== 'undefined') { error_callback(data); }
 				}
 			}
 		});

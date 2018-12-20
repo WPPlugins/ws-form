@@ -413,11 +413,8 @@
 			$form_hidden_columns_string = WS_Form_Common::get_query_var('hidden', '', $parameters);
 			$form_hidden_columns = explode(',', $form_hidden_columns_string);
 
-			// Get current user
-			$user = wp_get_current_user();
-
 			// Write hidden columns back to user meta for current form
-			update_user_option($user->ID, 'managews-form_page_ws-form-submitcolumnshidden-' . $form_id, $form_hidden_columns, true);
+			update_user_option(get_current_user_id(), 'managews-form_page_ws-form-submitcolumnshidden-' . $form_id, $form_hidden_columns, true);
 
 			self::api_json_response();
 		}

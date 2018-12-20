@@ -9,7 +9,7 @@
  * Plugin Name:       WS Form
  * Plugin URI:        https://wsform.com/
  * Description:       Build Faster, Effective, User Friendly WordPress Forms
- * Version:           1.2.7
+ * Version:           1.2.8
  * Author:            Westguard Solutions
  * Author URI:        https://wsform.com/
  * License:           GPL-2.0+
@@ -29,12 +29,6 @@ if(!function_exists('is_plugin_active')) {
 	include_once(ABSPATH . 'wp-admin/includes/plugin.php');
 }
 
-// Load pluggable.php
-if(!function_exists('wp_get_current_user')) {
-
-	include_once(ABSPATH . 'wp-includes/pluggable.php');
-}
-
 if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 
 	// Constants
@@ -44,7 +38,7 @@ if(!is_plugin_active('ws-form-pro/ws-form.php')) {
 	define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 	define('WS_FORM_UPLOAD_DIR', 'ws-form');
 	define('WS_FORM_IDENTIFIER', 'ws_form');
-	define('WS_FORM_VERSION', '1.2.7');
+	define('WS_FORM_VERSION', '1.2.8');
 	define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 	define('WS_FORM_SHORTCODE', 'ws_form');
 	define('WS_FORM_CAPABILITY_PREFIX', 'wsf_');

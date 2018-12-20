@@ -6,7 +6,6 @@
 		public $error_message;
 		public $error_debug;
 		public $error_code;
-		public $debug;
 
 		protected $loader;
 
@@ -16,9 +15,6 @@
 			$this->error_message = '';
 			$this->error_debug = true;
 			$this->error_code = 0;
-
-			// Check if debug is enabled
-			$this->debug = WS_Form_Common::debug_enabled();
 		}
 
 		// Throw API error

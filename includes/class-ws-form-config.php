@@ -2162,7 +2162,7 @@
 
 										array(
 											'label'		=>	__('Form', 'ws-form'),
-											'meta_keys'	=> array('label_mask_form', 'class_form_wrapper', 'submit_reload')
+											'meta_keys'	=> array('label_mask_form', 'class_form_wrapper', 'submit_reload', 'submit_show_errors')
 										),
 
 										array(
@@ -2831,6 +2831,15 @@
 					'type'						=>	'checkbox',
 					'default'					=>	'on',
 					'help'						=>	__('Should the form be reset to its default state when submitted? (Note: E-Commerce forms are always reset)', 'ws-form')
+				),
+
+				// Show errors on submit
+				'submit_show_errors'		=> array(
+
+					'label'						=>	__('Show Error Messages', 'ws-form'),
+					'type'						=>	'checkbox',
+					'default'					=>	'on',
+					'help'						=>	__('If an server side error occurs when a form is submitted, should WS Form show those as form error messages?', 'ws-form')
 				),
 
 				// Render label checkbox (On by default)
@@ -6882,9 +6891,17 @@
 
 			// User
 			$current_user = WS_Form_Action::get_user();
-			if($current_user === false) {
+			if(
+				($current_user === false) &&
+				(function_exists('wp_get_current_user'))
+			) {
 
 				$current_user = wp_get_current_user();
+				$current_user_id = $current_user->ID;
+
+			} else {
+
+				$current_user_id = 0;
 			}
 
 			$parse_variables['user'] = array(
@@ -6893,18 +6910,18 @@
 
 				'variables'	=> array(
 
-					'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user->ID, 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_login : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_nicename : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_email : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->display_name : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_url : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->user_registered : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'first_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'last_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'description', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => ($current_user->ID > 0) ? get_user_meta($current_user->ID, 'nickname', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
-					'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => ($current_user->ID > 0) ? $current_user->lost_password_key : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_id' 			=>	array('label' => __('ID', 'ws-form'), 'value' => $current_user_id, 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_login' 		=>	array('label' => __('Login', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->user_login : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_nicename' 	=>	array('label' => __('Nice Name', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->user_nicename : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_email' 		=>	array('label' => __('Email', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->user_email : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_display_name' =>	array('label' => __('Display Name', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->display_name : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_url' 			=>	array('label' => __('URL', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->user_url : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_registered' 	=>	array('label' => __('Registration Date', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->user_registered : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_first_name'	=>	array('label' => __('First Name', 'ws-form'), 'value' => ($current_user_id > 0) ? get_user_meta($current_user_id, 'first_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_last_name'	=>	array('label' => __('Last Name', 'ws-form'), 'value' => ($current_user_id > 0) ? get_user_meta($current_user_id, 'last_name', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_bio'			=>	array('label' => __('Bio', 'ws-form'), 'value' => ($current_user_id > 0) ? get_user_meta($current_user_id, 'description', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_nickname' 	=>	array('label' => __('Nickname', 'ws-form'), 'value' => ($current_user_id > 0) ? get_user_meta($current_user_id, 'nickname', true) : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
+					'user_lost_password_key' => array('label' => __('Lost Password Key', 'ws-form'), 'value' => ($current_user_id > 0) ? $current_user->lost_password_key : '', 'limit' => __('if a user is currently signed in', 'ws-form')),
 					'user_lost_password_url' => array(
 
 						'label'			=> __('Lost Password URL', 'ws-form'),

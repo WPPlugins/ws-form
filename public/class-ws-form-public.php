@@ -41,6 +41,12 @@
 			$this->customizer = (WS_Form_Common::get_query_var('customize_theme') !== '');
 		}
 
+		public function init() {
+
+			// Preview engine
+			$plugin_preview = new WS_Form_Preview();
+		}
+
 		// Register the stylesheets for the public-facing side of the site.
 		public function enqueue_styles() {
 

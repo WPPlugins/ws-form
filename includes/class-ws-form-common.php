@@ -448,8 +448,8 @@
 
 					if(function_exists('wp_get_current_user')) {
 
-						$user = wp_get_current_user();
-						return in_array('administrator', $user->roles);
+						// Works better for multisite than checking roles. Roles are not available in WP_User on multisite
+						return current_user_can('activate_plugins');
 
 					} else {
 
@@ -911,7 +911,10 @@
 
 			// User
 			$current_user = WS_Form_Action::get_user();
-			if($current_user === false) {
+			if(
+				($current_user === false) &&
+				(function_exists('wp_get_current_user'))
+			) {
 
 				$current_user = wp_get_current_user();
 			}
