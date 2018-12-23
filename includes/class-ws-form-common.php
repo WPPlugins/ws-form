@@ -15,7 +15,7 @@
 		public static $ip_lookup_response = false;
 
 		// Admin messages - Push
-		public static function admin_message_push($message, $type = 'notice-success', $dismissible = true, $nag_notice = false) {
+		public static function admin_message_push($message, $type = 'notice-success', $dismissible = true, $nag_notice = true) {
 
 			self::$admin_messages[] = array(
 

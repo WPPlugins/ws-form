@@ -13,7 +13,12 @@
 .ui-widget-header .ui-state-default,
 .ui-widget-header .ui-state-active {
   -webkit-box-sizing: border-box;
-          box-sizing: border-box; }
+          box-sizing: border-box;
+  width: auto; }
+
+#wsf-form .ui-state-active::before,
+#wsf-form .ui-state-active::after {
+  display: none; }
 
 #wsf-text-editor-tmce,
 #wsf-text-editor-html {
@@ -44,7 +49,9 @@ body.admin_page_ws-form-welcome #wpfooter p {
 body.admin_page_ws-form-welcome .update-nag,
 body.admin_page_ws-form-welcome .updated,
 body.admin_page_ws-form-welcome .notice,
-body.admin_page_ws-form-welcome .error {
+body.admin_page_ws-form-welcome .error,
+body.admin_page_ws-form-welcome .sbi-license-expired,
+body.admin_page_ws-form-welcome .sbi-why-renew {
   display: none !important; }
 
 .wsf-welcome-slide {
@@ -598,7 +605,7 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
   transition: transform 400ms ease-in-out;
   transition: transform 400ms ease-in-out, -webkit-transform 400ms ease-in-out;
   width: 306px;
-  z-index: 100000;
+  z-index: 400;
   padding: 0; }
   @media only screen and (max-width: 782px) {
     #wsf-sidebars .wsf-sidebar {
@@ -1891,7 +1898,7 @@ body.wsf-column-size-change-body * {
   position: absolute;
   text-align: center;
   width: 128px;
-  z-index: 100000; }
+  z-index: 500; }
   #wsf-popover:after {
     border-color: #444 transparent transparent transparent;
     border-style: solid;

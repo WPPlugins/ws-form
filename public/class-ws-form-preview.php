@@ -81,8 +81,11 @@
 				// Load template into string
 				$template_html = file_get_contents($template_file);
 
-				// Look for the_content(
-				if(strpos($template_html, 'the_content(') !== false) {
+				// Look for reference to loading content
+				if(
+					(strpos($template_html, 'the_content(') !== false) ||
+					(strpos($template_html, 'content\'', (strpos($template_html, 'get_template_part') !== false)) !== false)
+				) {
 
 					return $template_file;
 				}

@@ -25,7 +25,7 @@
 				$table_prefix = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX;
 
 				// Tables to delete
-				$tables = array('form', 'form_meta', 'group', 'group_meta', 'section', 'section_meta', 'field', 'field_meta', 'submit', 'submit_meta', 'wizard');
+				$tables = array('form', 'form_meta', 'group', 'group_meta', 'section', 'section_meta', 'field', 'field_meta', 'submit', 'submit_meta', 'wizard', 'wizard_category');
 
 				// Run through each table and delete
 				foreach($tables as $table_name) {
