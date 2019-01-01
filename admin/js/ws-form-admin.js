@@ -4328,6 +4328,7 @@
 
 				// Get sidebar condition meta key
 				var sidebar_condition = this.sidebar_conditions[sidebar_conditions_index];
+
 				var sidebar_condition_meta_key = sidebar_condition.meta_key;
 
 				// Check meta key exists

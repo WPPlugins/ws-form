@@ -707,7 +707,7 @@
 			);
 
 			// Add action ID options
-			$config_meta_keys_action['form_populate_action_id']['options'][] = array('value' =>'', 'text' => __('Select...', 'ws-form'));
+			$config_meta_keys_action['form_populate_action_id']['options'][] = array('value' => '', 'text' => __('Select...', 'ws-form'));
 			foreach(self::get_actions_with_capabilities(array('get')) as $action_id => $action) {
 
 				// Add action option

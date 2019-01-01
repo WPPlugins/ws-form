@@ -115,6 +115,12 @@
 				$post_mode = WS_Form_Common::get_query_var('post_mode');
 				$form_submit = ($post_mode == 'submit');
 
+				// Ensure post mode is valid
+				if(!in_array($post_mode, array('submit', 'save', 'action'))) { self::api_throw_error_submit(__('Invalid post mode', 'ws-form')); }
+
+				// Save post mode
+				$this->ws_form_submit->event = $post_mode;
+
 				// Process each field
 				foreach($fields as $field) {
 

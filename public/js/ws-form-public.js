@@ -143,11 +143,15 @@
 	// Trigger events
 	$.WS_Form.prototype.trigger = function(slug) {
 
-		// Instance event
+		// New method
+		var action_type = 'wsf-' + slug;
+		$(document).trigger(action_type, [this.form, this.form_id, this.form_instance_id]);
+
+		// Legacy method - Instance
 		var trigger_instance = 'wsf-' + slug + '-instance-' + this.form_instance_id;
 		$(window).trigger(trigger_instance);
 
-		// Form event
+		// Legacy method - Form
 		var trigger_form = 'wsf-' + slug + '-form-' + this.form_id;
 		$(window).trigger(trigger_form);
 	}
@@ -1419,7 +1423,7 @@
 		// Determine if this is a submit
 		var submit = (post_mode == 'submit');
 
-		// Trigger rendered event
+		// Trigger post mode event
 		this.trigger(post_mode);
 
 		var ws_this = this;
@@ -1504,6 +1508,9 @@
 		 		}
 		 	}
 
+			// Trigger post most complete event
+			ws_this.trigger(post_mode + '-complete');
+
 	 		return !errors;
 
  		}, function() {
@@ -1511,6 +1518,9 @@
  			// Error
 			ws_this.form_post_unlock();
 
+
+			// Trigger post most complete event
+			ws_this.trigger(post_mode + '-error');
  		});
 	}
 
