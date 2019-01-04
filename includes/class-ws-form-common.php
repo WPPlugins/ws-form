@@ -58,6 +58,25 @@
 			return count(self::$admin_messages);
 		}
 
+		// Wrapper classes
+		public static function wrapper_classes() {
+
+			$wrapper_classes_array = array('wrap');
+
+			// Detect if this plugin is being hosted on wordpress.com
+			if(
+				isset($_SERVER) && 
+				isset($_SERVER['HTTP_X_PRESSABLE_PROXY']) && 
+				(isset($_SERVER['HTTP_X_PRESSABLE_PROXY']) == 'wordpress')
+			) {
+
+				$wrapper_classes_array[] = 'wsf-wpcom';
+			}
+
+			// Output classes
+			echo implode(' ', $wrapper_classes_array);
+		}
+
 		// Get plugin option key value
 		public static function option_get($key, $default = false, $default_set = false) {
 

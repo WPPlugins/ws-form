@@ -85,6 +85,8 @@
 			// User capability check
 			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_form')) { return false; }
 
+			self::db_check_id();
+
 			global $wpdb;
 
 			// Get field types

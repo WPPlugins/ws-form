@@ -1487,8 +1487,7 @@
 
  			// Check for form reload on submit
  			if(
- 				(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true)) ||
- 				ws_this.has_ecommerce
+ 				(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true))
  			) {
 
 				// Clear hash

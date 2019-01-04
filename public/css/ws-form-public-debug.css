@@ -138,8 +138,7 @@
     background-color: #F3F3F3;
     border-bottom: 1px solid #CCCCCC;
     border-top: 1px solid #A3A3A3;
-    cursor: ns-resize;
-    height: 28px; }
+    cursor: ns-resize; }
   #wsf-debug #wsf-debug-nav {
     display: inline-block;
     line-height: 28px;
@@ -153,7 +152,7 @@
         color: #5A5A71;
         cursor: pointer;
         display: block;
-        height: 27px;
+        height: 28px;
         padding: 0 10px;
         text-align: center;
         text-decoration: none; }

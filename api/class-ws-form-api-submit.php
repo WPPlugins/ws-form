@@ -226,14 +226,14 @@
 					}
 
 					// No actions should be run, so just return the submit JSON response
-					self::api_post_complete($action_complete_array, false);
+					self::api_post_complete($action_complete_array, $post_mode);
 				}
 
 			} catch(Exception $e) { self::api_throw_error($e->getMessage()); }
 		}
 
 		// API - POST - Complete
-		public function api_post_complete($action_complete_array, $form_submit) {
+		public function api_post_complete($action_complete_array, $post_mode) {
 
 			// No capabilities required, this is a public method
 
@@ -241,7 +241,7 @@
 			$submit_duration_server = round((microtime(true) - $this->duration_server_start) * 1000);
 
 			// Create response
-			$json_response = ['count' => $this->ws_form_submit->count_submit, 'submit_duration_server' => $submit_duration_server, 'submit_duration_user' => $this->ws_form_submit->duration, 'submit' => $form_submit];
+			$json_response = ['count' => $this->ws_form_submit->count_submit, 'submit_duration_server' => $submit_duration_server, 'submit_duration_user' => $this->ws_form_submit->duration, 'post_mode' => $post_mode];
 
 			// Add js to response
 			if(isset($action_complete_array['js']) && is_array($action_complete_array['js']) && count($action_complete_array['js']) > 0) { $json_response['js'] = $action_complete_array['js']; }

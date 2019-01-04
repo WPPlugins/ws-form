@@ -1991,6 +1991,7 @@
 			'form_id_prefix':  		this.form_id_prefix,
 			'form_id':  			this.form_id,
 			'form_instance_id':  	this.form_instance_id,
+			'field_id': 			field.id,
 
 			'name': 				field_name,
 			'label': 				this.parse_variables_process(field.label),
@@ -2949,7 +2950,7 @@
 
 		// Highlight menu
 		$('#toplevel_page_' + page).removeClass('wp-not-current-submenu').addClass('wp-has-current-submenu current').addClass('selected');
-		$('[href="admin.php?page=' + page + '"]', $('#toplevel_page_' + page)).closest('li').addClass('current');
+		$('[href="admin.php?page=' + page + '"]', $('#toplevel_page_' + page)).closest('li').addClass('wp-menu-open current');
 	}
 
 	// Get website URL

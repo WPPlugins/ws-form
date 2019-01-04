@@ -76,6 +76,9 @@
 				});
 			}
 
+			// Actions filter (Allows you to add additional actions to run)
+			$actions = apply_filters('wsf_actions_post_' . $submit->event, $actions);
+
 			// Run through form actions
 			foreach($actions as $action_index => $config) {
 
@@ -123,7 +126,7 @@
 			);
 
 			// Do complete action
-			if($complete_action !== false) { do_action($complete_action, $return_array_full, true); }
+			if($complete_action !== false) { do_action($complete_action, $return_array_full, $submit->event); }
 
 			return true;
 		}
@@ -927,6 +930,9 @@
 				$ws_form_field->section_id = $section_id;
 				$ws_form_field->type = $list_field['type'];
 				$ws_form_field->db_create();
+
+				// Skip errors
+				if($ws_form_field->id == 0) { continue; }
 
 				// Read field
 				$field = $ws_form_field->db_read();

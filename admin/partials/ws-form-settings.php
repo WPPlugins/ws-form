@@ -24,7 +24,7 @@
 	$max_upload_size = $upload_checks['max_upload_size'];
 	$max_uploads = $upload_checks['max_uploads'];
 ?>
-<div id="wsf-wrapper" class="wrap">
+<div id="wsf-wrapper" class="<?php WS_Form_Common::wrapper_classes(); ?>">
 
 <!-- Header -->
 <div class="wsf-heading">

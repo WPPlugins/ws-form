@@ -2,7 +2,7 @@
 
 	// Form - Admin Page
 ?>
-<div id="wsf-wrapper" class="wrap">
+<div id="wsf-wrapper" class="<?php WS_Form_Common::wrapper_classes(); ?>">
 
 <!-- Header -->
 <div class="wsf-heading">
