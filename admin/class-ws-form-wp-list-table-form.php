@@ -205,7 +205,7 @@
 			if($count_all) {
 				$class = ($current === 'all' ? ' class="current"' :'');
 				$all_url = remove_query_arg('ws-form-status');
-				$views['all'] = "<a href=\"{$all_url}\" {$class} >" . __('All', 'ws-form') . "</a> <span class=\"count\">($count_all)</span>";
+				$views['all'] = "<a href=\"{$all_url}\" {$class} >" . __('All', 'ws-form') . " <span class=\"count\">$count_all</span></a>";
 			}
 
 			// Draft link
@@ -213,7 +213,7 @@
 			if($count_draft) {
 				$draft_url = add_query_arg('ws-form-status','draft');
 				$class = ($current === 'draft' ? ' class="current"' :'');
-				$views['draft'] = "<a href=\"{$draft_url}\" {$class} >" . __('Draft', 'ws-form') . "</a> <span class=\"count\">($count_draft)</span>";
+				$views['draft'] = "<a href=\"{$draft_url}\" {$class} >" . __('Draft', 'ws-form') . " <span class=\"count\">$count_draft</span></a>";
 			}
 
 			// Published link
@@ -221,7 +221,7 @@
 			if($count_publish) {
 				$publish_url = add_query_arg('ws-form-status','publish');
 				$class = ($current === 'publish' ? ' class="current"' :'');
-				$views['publish'] = "<a href=\"{$publish_url}\" {$class} >" . __('Published', 'ws-form') . "</a> <span class=\"count\">($count_publish)</span>";
+				$views['publish'] = "<a href=\"{$publish_url}\" {$class} >" . __('Published', 'ws-form') . " <span class=\"count\">$count_publish</span></a>";
 			}
 
 			// Trashed link
@@ -229,7 +229,7 @@
 			if($count_trash) {
 				$trash_url = add_query_arg('ws-form-status','trash');
 				$class = ($current === 'trash' ? ' class="current"' :'');
-				$views['trash'] = "<a href=\"{$trash_url}\" {$class} >" . __('Trash', 'ws-form') . "</a> <span class=\"count\">($count_trash)</span>";
+				$views['trash'] = "<a href=\"{$trash_url}\" {$class} >" . __('Trash', 'ws-form') . " <span class=\"count\">$count_trash</span></a>";
 			}
 
 			return $views;

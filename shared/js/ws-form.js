@@ -7,6 +7,9 @@
 		// Global this (Only for admin, public side needs multiple instances)
 		$.WS_Form.this = this;
 
+		// Admin sizing
+		this.admin_size_init();
+
 		// Admin?
 		this.is_admin = this.set_is_admin();
 
@@ -184,6 +187,78 @@
 	$.WS_Form.meta_keys;
 	$.WS_Form.meta_keys_required_setting = [];
 	$.WS_Form.breakpoints;
+
+	// Admin sizing - Init
+	$.WS_Form.prototype.admin_size_init = function() {
+
+		this.admin_size();
+
+		$(window).on('resize', function() {
+
+			$.WS_Form.this.admin_size();
+		});
+	}
+
+	// Admin sizing - Init
+	$.WS_Form.prototype.admin_size = function() {
+
+		// Admin resize
+		$.WS_Form.this.admin_size_loader();
+		$.WS_Form.this.admin_size_sidebar();
+		$.WS_Form.this.admin_size_breakpoint();
+	}
+
+	// Admin sizing - Loader
+	$.WS_Form.prototype.admin_size_loader = function() {
+
+		if(!$('#wsf-loader').length) { return; }
+
+		// Loader top
+		var admin_bar_height = (window.matchMedia('(min-width: 601px)').matches) ? ($('#wpadminbar:visible').length ? $('#wpadminbar').height() : 0) : 0;
+		$('#wsf-loader').css({'top': admin_bar_height + 'px'});
+
+		// Loader left
+		var admin_menu_width = $('#adminmenu:visible').length ? $('#adminmenu').width() : 0;
+		$('#wsf-loader').css({'left': admin_menu_width + 'px'});
+
+		// Loader width
+		var window_width = $(window).width();
+		var sidebar_width = (window.matchMedia('(min-width: 851px)').matches) ? ($('.wsf-sidebar.wsf-sidebar-open').length ? $('.wsf-sidebar.wsf-sidebar-open').first().width() : 0) : 0;
+		var breakpoint_selector_width = window_width - (admin_menu_width + sidebar_width);
+		$('#wsf-loader').css({'width': breakpoint_selector_width + 'px'});
+	}
+
+	// Admin sizing - Sidebar
+	$.WS_Form.prototype.admin_size_sidebar = function() {
+
+		if(!$('.wsf-sidebar').length) { return; }
+
+		// Sidebar top
+		var admin_bar_height = (window.matchMedia('(min-width: 601px)').matches) ? ($('#wpadminbar:visible').length ? $('#wpadminbar').height() : 0) : 0;
+		$('.wsf-sidebar').css({'top': admin_bar_height + 'px'});
+
+		// Sidebar height
+		var window_height = $(window).height();
+		var sidebar_height = (window.matchMedia('(min-width:601px)').matches) ? (window_height - admin_bar_height) : window_height;
+		$('.wsf-sidebar').css({'height': sidebar_height + 'px'});
+	}
+
+	// Admin sizing - Breakpoint
+	$.WS_Form.prototype.admin_size_breakpoint = function() {
+		
+		if(!$('#wsf-breakpoints').length) { return ; }
+
+		// Breakpoint selector left
+		var admin_menu_width = $('#adminmenu:visible').length ? $('#adminmenu').width() : 0;
+		$('#wsf-breakpoints').css({'left': admin_menu_width + 'px'});
+
+		// Breakpoint selector width
+		var window_width = $(window).width();
+		var sidebar_width = (window.matchMedia('(min-width: 851px)').matches) ? $('.wsf-sidebar').first().width() : 0;
+		var breakpoint_selector_padding = 40;
+		var breakpoint_selector_width = window_width - (admin_menu_width + sidebar_width + breakpoint_selector_padding);
+		$('#wsf-breakpoints').css({'width': breakpoint_selector_width + 'px'});
+	}
 
 	// Get configuration
 	$.WS_Form.prototype.get_configuration = function(success_callback, force, bypass_loader) {

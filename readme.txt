@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
 Requires at least: 4.4
 Tested up to: 5.0.2
-Stable tag: 1.2.12
+Stable tag: 1.2.13
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ WS Form allows you to build faster, effective, user friendly WordPress forms. Bu
 
 == Description ==
 
-= Build Faster, Effective, User Friendly WordPress Forms =
+= Build Better WordPress Forms =
 
 WS Form lets you build every type of form from simple contact us and newsletter sign up forms to complex multi-page application forms. This free version stores all submissions in WordPress. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to unlock all of the features.
 
@@ -108,6 +108,11 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.2.13 =
+
+* Added: Various improvements to mobile / wordpress.com styling and layout
+* Added: New loader style
 
 = 1.2.12 =
 

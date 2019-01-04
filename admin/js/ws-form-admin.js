@@ -27,29 +27,6 @@
 		this.keydown_events_init();
 	};
 
-	// Admin sizing
-	$.WS_Form.prototype.admin_size = function() {
-
-		// Sidebar top
-		var admin_bar_height = $('#wpadminbar:visible').length ? $('#wpadminbar').height() : 0;
-		$('.wsf-sidebar').css({'top': admin_bar_height + 'px'});
-
-		// Sidebar height
-		var window_height = $(window).height();
-		$('.wsf-sidebar').css({'height': (window_height - admin_bar_height) + 'px'});
-
-		// Breakpoint selector left
-		var admin_menu_width = $('#adminmenu:visible').length ? $('#adminmenu').width() : 0;
-		$('#wsf-breakpoints').css({'left': admin_menu_width + 'px'});
-
-		// Breakpoint selector width
-		var window_width = $(window).width();
-		var sidebar_width = (window.matchMedia('(min-width: 851px)').matches) ? $('.wsf-sidebar').first().width() : 0;
-		var breakpoint_selector_padding = 40;
-		var breakpoint_selector_width = window_width - (admin_menu_width + sidebar_width + breakpoint_selector_padding);
-		$('#wsf-breakpoints').css({'width': breakpoint_selector_width + 'px'});
-	}
-
 	// Key down events
 	$.WS_Form.prototype.keydown_events_init = function() {
 
@@ -92,9 +69,6 @@
 
 				$.WS_Form.this.sidebar_resize(sidebar_obj);
 			}
-
-			// Admin resize
-			$.WS_Form.this.admin_size();
 		});
 	}
 
@@ -2788,8 +2762,8 @@
 						// Image
 						case 'image' :
 
-							var sidebar_html_field = sidebar_html_label + meta_key_options_html + '<input type="text"' + field_attributes + ' value="' + this.html_encode(meta_value) + '"' + ' />';
-							sidebar_html_field += '<button class="wsf-button wsf-button-full" data-for="wsf_' + meta_key + '">' + this.language('sidebar_button_image') + '</button>' + sidebar_html_help;
+							var sidebar_html_field = sidebar_html_label + meta_key_options_html + '<div class="wsf-field-inline"><input type="text"' + field_attributes + ' value="' + this.html_encode(meta_value) + '"' + ' />';
+							sidebar_html_field += '<button class="wsf-button wsf-button-primary" data-for="wsf_' + meta_key + '">' + this.language('sidebar_button_image') + '</button></div>' + sidebar_html_help;
 							inits.push('image');
 							break;
 
@@ -9232,6 +9206,16 @@
 
 		// Date fields
 		$('#wsf_filter_date_from,#wsf_filter_date_to').datepicker();
+
+		// Window - Resize
+		$(window).on('resize', function() { 
+
+			// Admin resize - Sidebar
+			$.WS_Form.this.admin_size_sidebar();
+		});
+
+		// Admin resize - Sidebar
+		$.WS_Form.this.admin_size_sidebar();
 	}
 
 	// Remove hidden form elements we don't need

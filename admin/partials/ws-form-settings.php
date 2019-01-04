@@ -23,17 +23,15 @@
 	$upload_checks = WS_Form_Common::uploads_check();
 	$max_upload_size = $upload_checks['max_upload_size'];
 	$max_uploads = $upload_checks['max_uploads'];
+
+	// Loader icon
+	WS_Form_Common::loader();
 ?>
 <div id="wsf-wrapper" class="<?php WS_Form_Common::wrapper_classes(); ?>">
 
 <!-- Header -->
 <div class="wsf-heading">
 <h1 class="wp-heading-inline"><?php _e('Settings', 'ws-form'); ?></h1>
-<?php
-
-	// Loader icon
-	WS_Form_Common::loader();
-?>
 </div>
 <hr class="wp-header-end">
 <!-- /Header -->

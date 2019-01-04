@@ -16,6 +16,9 @@
 			$wizard_categories[] = $action;
 		}
 	}
+
+	// Loader icon
+	WS_Form_Common::loader();
 ?>
 <script>
 
@@ -29,11 +32,6 @@
 <!-- Header -->
 <div class="wsf-heading">
 <h1 class="wp-heading-inline"><?php _e('Add New', 'ws-form'); ?></h1>
-<?php
-
-	// Loader icon
-	WS_Form_Common::loader();
-?>
 </div>
 <hr class="wp-header-end">
 <!-- /Header -->

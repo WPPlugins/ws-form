@@ -2,6 +2,9 @@
 
 	// Get ID of form (0 = New)
 	$form_id = intval(WS_Form_Common::get_query_var('id', 0));
+
+	// Loader icon
+	WS_Form_Common::loader();
 ?>
 <div id="wsf-wrapper" class="<?php WS_Form_Common::wrapper_classes(); ?>">
 
@@ -28,9 +31,6 @@
 <a class="wsf-button wsf-button-small" href="<?php echo admin_url('admin.php?page=ws-form-submit&id=' . $form_id); ?>"><?php WS_Form_Common::render_icon_16_svg('table'); ?> <?php _e('Submissions', 'ws-form'); ?></a>
 <?php
 	}
-
-	// Loader icon
-	WS_Form_Common::loader();
 ?>
 <ul class="wsf-settings">
 <li data-action="wsf-undo" title="<?php _e('Undo', 'ws-form'); ?>" class="wsf-undo-inactive"><?php WS_Form_Common::render_icon_16_svg('undo'); ?></li>
@@ -105,7 +105,7 @@
 <!-- /Popover -->
 
 <!-- Field Draggable Container (Fixes Chrome bug) -->
-<div class="wsf-field-select"><div id="wsf-field-draggable"><ul></ul></div></div
+<div class="wsf-field-select"><div id="wsf-field-draggable"><ul></ul></div></div>
 <!-- /Field Draggable Container (Fixes Chrome bug) -->
 
 </div>

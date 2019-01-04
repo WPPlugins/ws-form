@@ -1,9 +1,10 @@
-<!-- Welcome Banner -->
-<div id="wsf-welcome">
 <?php
 
 	WS_Form_Common::loader();
 ?>
+<!-- Welcome Banner -->
+<div id="wsf-welcome">
+
 <!-- Slide 1 - Welcome -->
 <div class="wsf-welcome-slide" data-id="1">
 

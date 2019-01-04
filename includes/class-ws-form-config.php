@@ -2546,7 +2546,7 @@
 					'sidebar_title_group'					=>	__('Tab', 'ws-form'),
 					'sidebar_title_section'					=>	__('Section', 'ws-form'),
 					'sidebar_title_history'					=>	__('History', 'ws-form'),
-					'sidebar_button_image'					=>	__('Select Image', 'ws-form'),
+					'sidebar_button_image'					=>	__('Select', 'ws-form'),
 
 					// Sidebar - Expand / Contract
 					'data_sidebar_expand'					=>	__('Expand', 'ws-form'),

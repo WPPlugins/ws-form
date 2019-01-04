@@ -2,8 +2,10 @@
 
 	// Form - Submnissions - Admin Page
 	$form_id = $this->ws_form_wp_list_table_submit_obj->form_id;;
-?>
 
+	// Loader
+	WS_Form_Common::loader();
+?>
 <div id="wsf-wrapper" class="<?php WS_Form_Common::wrapper_classes(); ?> wsf-sidebar-closed">
 
 <!-- Header -->
@@ -33,9 +35,6 @@
 			}
 		}
 	}
-
-	// Loader
-	WS_Form_Common::loader();
 ?>
 </div>
 <hr class="wp-header-end">
