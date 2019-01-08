@@ -169,7 +169,7 @@
 		}
 
 		// Delete
-		public function db_delete($conditional_check = true) {
+		public function db_delete($repair = true) {
 
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
@@ -191,22 +191,26 @@
 
 			// Delete groups sections
 			$ws_form_section = New WS_Form_Section();
+			$ws_form_section->form_id = $this->form_id;
 			$ws_form_section->group_id = $this->id;
 			$ws_form_section->db_delete_by_group();
 
- 			// Conditional check
- 			if($conditional_check) {
+			// Repair conditional, actions and meta data to remove references to this deleted field
+ 			if($repair) {
 
 				$ws_form_form = New WS_Form_Form();
 				$ws_form_form->id = $this->form_id;
-				$ws_form_form->db_conditional_check();
+				$ws_form_form->new_lookup['group'][$this->id] = '';
+				$ws_form_form->db_conditional_repair();
+				$ws_form_form->db_action_repair();
+				$ws_form_form->db_meta_repair();
 			}
 
 			return true;
 		}
 
 		// Delete all groups in form
-		public function db_delete_by_form() {
+		public function db_delete_by_form($repair = true) {
 
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
@@ -214,6 +218,12 @@
 			self::db_check_form_id();
 
 			global $wpdb;
+
+			if($repair) {
+
+				$ws_form_form = New WS_Form_Form();
+				$ws_form_form->id = $this->form_id;
+			}
 
 			$sql = sprintf("SELECT %s FROM %s WHERE form_id = %u", self::DB_SELECT, $this->table_name, $this->form_id);
 			$groups = $wpdb->get_results($sql, 'ARRAY_A');
@@ -225,7 +235,16 @@
 					// Delete group
 					$this->id = $group['id'];
 					self::db_delete(false);
+					$ws_form_form->new_lookup['group'][$this->id] = '';
 				}
+			}
+
+			// Repair conditional, actions and meta data to remove references to these deleted groups
+			if($repair) {
+
+				$ws_form_form->db_conditional_repair();
+				$ws_form_form->db_action_repair();
+				$ws_form_form->db_meta_repair();
 			}
 
 			return true;

@@ -2193,6 +2193,32 @@
 			attributes_values_field = get_attributes_return.attribute_values;
 		}
 
+		// Field - Attributes - Custom
+		var mask_field_attributes_custom = this.get_object_meta_value(field, 'custom_attributes', false);
+		if(
+			(mask_field_attributes_custom !== false) &&
+			(typeof(mask_field_attributes_custom) === 'object') &&
+			(mask_field_attributes_custom.length > 0)
+		) {
+
+			// Run through each custom attribute
+			for(var mask_field_attributes_custom_index in mask_field_attributes_custom) {
+
+				// Get custom attribute name/value pair
+				var mask_field_attribute_custom = mask_field_attributes_custom[mask_field_attributes_custom_index];
+
+				// Check attribute name exists
+				if(mask_field_attribute_custom.custom_attribute_name == '') { continue; }
+
+				// Build attribute (Only add value if one is specified)
+				var attribute_custom = mask_field_attribute_custom.custom_attribute_name;
+				if(mask_field_attribute_custom.custom_attribute_value != '') { attribute_custom += '="' + mask_field_attribute_custom.custom_attribute_value + '"'; }
+
+				// Add to attributes array
+				mask_values_field['attributes'] += ' ' + attribute_custom;
+			}
+		}
+
 		// Field label - Attributes
 		mask_values_field_label['attributes'] = '';
 		var mask_field_label_attributes = ($.extend(true, [], this.get_field_value_fallback(field.type, label_position, 'mask_field_label_attributes', [])));

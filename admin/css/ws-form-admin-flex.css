@@ -1180,6 +1180,7 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
           flex: 0 0 50%;
   max-width: 50%; }
   .wsf-field-select .wsf-field-wrapper a {
+    overflow: hidden;
     text-decoration: none; }
   .wsf-field-select .wsf-field-wrapper .wsf-field-inner {
     background-color: #002E5F;
@@ -1192,21 +1193,8 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
     cursor: not-allowed;
     opacity: .5; }
   .wsf-field-select .wsf-field-wrapper.wsf-pro-required .wsf-field-inner {
-    cursor: pointer; }
-    .wsf-field-select .wsf-field-wrapper.wsf-pro-required .wsf-field-inner:after {
-      background-color: #3399DD;
-      color: #FFFFFF;
-      content: 'PRO';
-      font-size: 10px;
-      line-height: 1;
-      padding: 3px 0;
-      position: absolute;
-      right: -14px;
-      text-align: center;
-      top: 4px;
-      -webkit-transform: rotate(45deg);
-              transform: rotate(45deg);
-      width: 49px; }
+    cursor: pointer;
+    opacity: .5; }
   .wsf-field-select .wsf-field-wrapper .wsf-field-label {
     display: inline; }
     .wsf-field-select .wsf-field-wrapper .wsf-field-label svg path {

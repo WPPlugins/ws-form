@@ -556,7 +556,8 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
   width: 100%;
   z-index: 100000; }
   #wsf-loader:before {
-    background-color: #002E5F;
+    background-image: -webkit-gradient(linear, left top, right top, from(#CECED2), color-stop(20%, #002E5F), color-stop(80%, #002E5F), to(#CECED2));
+    background-image: linear-gradient(to right, #CECED2, #002E5F 20%, #002E5F 80%, #CECED2 100%);
     content: '';
     display: block;
     height: 4px;
@@ -1107,6 +1108,7 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
 .wsf-field-select .wsf-field-wrapper {
   width: 50%; }
   .wsf-field-select .wsf-field-wrapper a {
+    overflow: hidden;
     text-decoration: none; }
   .wsf-field-select .wsf-field-wrapper .wsf-field-inner {
     background-color: #002E5F;
@@ -1119,21 +1121,8 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
     cursor: not-allowed;
     opacity: .5; }
   .wsf-field-select .wsf-field-wrapper.wsf-pro-required .wsf-field-inner {
-    cursor: pointer; }
-    .wsf-field-select .wsf-field-wrapper.wsf-pro-required .wsf-field-inner:after {
-      background-color: #3399DD;
-      color: #FFFFFF;
-      content: 'PRO';
-      font-size: 10px;
-      line-height: 1;
-      padding: 3px 0;
-      position: absolute;
-      right: -14px;
-      text-align: center;
-      top: 4px;
-      -webkit-transform: rotate(45deg);
-              transform: rotate(45deg);
-      width: 49px; }
+    cursor: pointer;
+    opacity: .5; }
   .wsf-field-select .wsf-field-wrapper .wsf-field-label {
     display: inline; }
     .wsf-field-select .wsf-field-wrapper .wsf-field-label svg path {

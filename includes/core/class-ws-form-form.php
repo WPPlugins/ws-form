@@ -92,6 +92,9 @@
 			// Fix data - Action ID's
 			self::db_action_repair();
 
+			// Fix data - Meta ID's
+			self::db_meta_repair();
+
 			// Set checksum
 			self::db_checksum();
 
@@ -365,6 +368,9 @@
 			// Fix data - Action ID's
 			self::db_action_repair();
 
+			// Fix data - Meta ID's
+			self::db_meta_repair();
+
 			// Update checksum
 			self::db_checksum();
 
@@ -559,168 +565,6 @@
 			return true;
 		}
 
-		// Conditional check
-		public function db_conditional_check() {
-
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
-
-			// Check form ID
-			self::db_check_id();
-
-			// Read conditional
-			$ws_form_meta = New WS_Form_Meta();
-			$ws_form_meta->object = 'form';
-			$ws_form_meta->parent_id = $this->id;
-			$conditional = $ws_form_meta->db_get_object_meta('conditional');
-
-			$conditional_check_return = false;
-
-			// Data integrity check
-			if(!isset($conditional['groups'])) { return true; }
-			if(!isset($conditional['groups'][0])) { return true; }
-			if(!isset($conditional['groups'][0]['rows'])) { return true; }
-
-			// Run through each conditional (data grid rows)
-			$rows = $conditional['groups'][0]['rows'];
-
-			foreach($rows as $row_index => $row) {
-
-				$conditional_updated = false;
-
-				// Data integrity check
-				if(!isset($row['data'])) { continue; }
-				if(!isset($row['data'][1])) { continue; }
-
-				$data = $row['data'][1];
-
-				// Data integrity check
-				if(gettype($data) !== 'string') { continue; }
-				if($data == '') { continue; }
-
-				// Converts conditional JSON string to object
-				$conditional_json_decode = json_decode($data);
-				if(is_null($conditional_json_decode)) { continue; }
-
-				// Process IF conditions
-				$if = $conditional_json_decode->if;
-
-				// Run through each group in $if
-				foreach($if as $key_if => $group) {
-
-					$conditions = $group->conditions;
-
-					// Run through each condition
-					foreach($conditions as $key_condition => $condition) {
-
-						$conditional_check_conditionthenelse_return = self::db_conditional_check_conditionthenelse($condition);
-
-						// If a condition was found that needs to be removed, remove it
-						if($conditional_check_conditionthenelse_return) {
-
-							unset($conditional_json_decode->if[$key_if]->conditions[$key_condition]);
-						}
-
-						$conditional_updated |= $conditional_check_conditionthenelse_return;
-					}
-
-					// If there are no conditions left, delete the group
-					if(count($conditional_json_decode->if[$key_if]->conditions) == 0) {
-
-						unset($conditional_json_decode->if[$key_if]);
-					}
-				}
-
-				// Process THEN actions
-				$then = $conditional_json_decode->then;
-
-				// Run through each group in $if
-				foreach($then as $key_then => $then_single) {
-
-					$conditional_check_conditionthenelse_return = self::db_conditional_check_conditionthenelse($then_single);
-
-					if($conditional_check_conditionthenelse_return) {
-
-						unset($conditional_json_decode->then[$key_then]);
-					}
-
-					$conditional_updated |= $conditional_check_conditionthenelse_return;
-				}
-
-				// Process ELSE actions
-				$else = $conditional_json_decode->else;
-
-				// Run through each group in $if
-				foreach($else as $key_else => $else_single) {
-
-					$conditional_check_conditionthenelse_return = self::db_conditional_check_conditionthenelse($else_single);
-
-					if($conditional_check_conditionthenelse_return) {
-
-						unset($conditional_json_decode->else[$key_else]);
-					}
-
-					$conditional_updated |= $conditional_check_conditionthenelse_return;
-				}
-
-				// Write any conditional update
-				if($conditional_updated) {
-
-					$conditional_json_encode = json_encode($conditional_json_decode);
-					$conditional['groups'][0]['rows'][$row_index]['data'][1] = $conditional_json_encode;
-					$meta_data_array = array('conditional' => $conditional);
-					$ws_form_meta->db_update_from_array($meta_data_array);
-
-					$conditional_check_return = true;
-				}
-			}
-
-			return $conditional_check_return;
-		}
-
-		// Conditional check
-		public function db_conditional_check_conditionthenelse(&$conditionalthenelse) {
-
-			$object = $conditionalthenelse->object;
-			$object_id = $conditionalthenelse->object_id;
-
-			switch($object) {
-
-				case 'group' :
-
-					$ws_form_object = New WS_Form_Group();
-					break;
-
-				case 'section' :
-
-					$ws_form_object = New WS_Form_Section();
-					break;
-
-				case 'field' :
-
-					$ws_form_object = New WS_Form_Field();
-					break;
-
-				default :
-
-					$ws_form_object = false;
-			}
-			if(!$ws_form_object) { return false; }
-
-			$ws_form_object->id = $object_id;
-			$object_exists = $ws_form_object->db_check();
-
-			// If object no longer exists, we should reset this object
-			if(!$object_exists) {
-
-				return true;
-
-			} else {
-
-				return false;
-			}
-		}
-
 		// Conditional repair (Repairs a duplicated conditional and replaces ID's with new_lookup values)
 		public function db_conditional_repair() {
 
@@ -780,7 +624,8 @@
 
 							if(isset($condition->value)) {
 
-								$condition->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $condition->value);
+								$condition->value = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $condition->value);
+								$condition->value = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $condition->value);
 							}
 						}
 					}
@@ -801,7 +646,8 @@
 
 						if(isset($then_single->value)) {
 
-							$then_single->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $then_single->value);
+							$then_single->value = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $then_single->value);
+							$then_single->value = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $then_single->value);
 						}
 					}
 				}
@@ -821,7 +667,8 @@
 
 						if(isset($else_single->value)) {
 
-							$else_single->value = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $else_single->value);
+							$else_single->value = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $else_single->value);
+							$else_single->value = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $else_single->value);
 						}
 					}
 				}
@@ -909,7 +756,8 @@
 					// String replace
 					foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
 
-						$metas->{$meta_key} = str_replace('#field(' . $field_id_old . ')', '#field(' . $field_id_new . ')', $metas->{$meta_key});
+						$metas->{$meta_key} = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $metas->{$meta_key});
+						$metas->{$meta_key} = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $metas->{$meta_key});
 					}
 				}
 
@@ -918,6 +766,111 @@
 				$action['groups'][0]['rows'][$row_index]['data'][1] = $action_json_encode;
 				$meta_data_array = array('action' => $action);
 				$ws_form_meta->db_update_from_array($meta_data_array);
+			}
+		}
+
+		// Meta repair - Update any field references in meta data
+		public function db_meta_repair() {
+
+			// Get field data
+			$fields = self::db_get_fields();
+			if(count($fields) == 0) { return; }
+
+			// Get field meta
+			$meta_keys = WS_Form_Config::get_meta_keys();
+
+			// Look for field meta that uses fields for option lists, and also repeater fields
+			$meta_key_check = array();
+			foreach($meta_keys as $meta_key => $meta_key_config) {
+
+				// Check for meta_keys that use field for options
+				if(isset($meta_key_config['options']) && ($meta_key_config['options'] == 'fields')) {
+
+					$meta_key_check[$meta_key] = array('repeater' => false, 'meta_key' => $meta_key);
+					continue;
+				}
+
+				// Check for meta_keys that use fields for repeater fields
+				if(isset($meta_key_config['type']) && ($meta_key_config['type'] == 'repeater')) {
+
+					if(!isset($meta_key_config['meta_keys'])) { continue; }
+
+					foreach($meta_key_config['meta_keys'] as $meta_key_repeater) {
+
+						if(!isset($meta_keys[$meta_key_repeater])) { continue; }
+
+						$meta_key_repeater_config = $meta_keys[$meta_key_repeater];
+
+						if(isset($meta_key_repeater_config['options']) && ($meta_key_repeater_config['options'] == 'fields')) {
+
+							$meta_key_check[$meta_key] = array('repeater' => true, 'meta_key' => $meta_key_repeater);
+							continue;
+						}
+					}
+				}
+			}
+
+			// Run through each field and look for these meta keys
+			foreach($fields as $field) {
+
+				// Get field meta as array
+				$field_meta = (array) $field['meta'];
+				if(count($field_meta) == 0) { continue; }
+
+				$field_meta_update = false;
+
+				// Find meta keys that contain only field numbers to make sure we don't update other numeric values
+				$keys_to_process = array_intersect_key($field_meta, $meta_key_check);
+				foreach($keys_to_process as $meta_key => $meta_value) {
+
+					// Check for repeater
+					$repeater = $meta_key_check[$meta_key]['repeater'];
+					if($repeater) {
+
+						$repeater_meta_key = $meta_key_check[$meta_key]['meta_key'];
+
+						foreach($field_meta[$meta_key] as $repeater_index => $repeater_row) {
+
+							$meta_value = intval($field_meta[$meta_key][$repeater_index][$repeater_meta_key]);
+
+							if(isset($this->new_lookup['field']) && isset($this->new_lookup['field'][$meta_value])) {
+
+								$field_meta[$meta_key][$repeater_index][$repeater_meta_key] = $this->new_lookup['field'][$meta_value];
+								$field_meta_update = true;
+							}
+						}
+
+					} else {
+
+						$meta_value = intval($field_meta[$meta_key]);
+
+						if(isset($this->new_lookup['field']) && isset($this->new_lookup['field'][$meta_value])) {
+
+							$field_meta[$meta_key] = $this->new_lookup['field'][$meta_value];
+							$field_meta_update = true;
+						}
+					}
+				}
+
+				// Variable replace
+				foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+
+					$field_meta = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $field_meta, $counter);
+					if($counter > 0) { $field_meta_update = true; }
+
+					$field_meta = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $field_meta, $counter);
+					if($counter > 0) { $field_meta_update = true; }
+				}
+
+				// Update meta data
+				if($field_meta_update) {
+
+					// Update meta data
+					$ws_form_meta = new WS_Form_Meta();
+					$ws_form_meta->object = 'field';
+					$ws_form_meta->parent_id = $field['id'];
+					$ws_form_meta->db_update_from_array($field_meta);
+				}
 			}
 		}
 

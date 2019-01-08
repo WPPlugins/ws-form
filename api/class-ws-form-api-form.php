@@ -157,6 +157,9 @@
 			// Fix data - Action ID's
 			$ws_form_form->db_action_repair();
 
+			// Fix data - Meta ID's
+			$ws_form_form->db_meta_repair();
+
 			// Update checksum
 			$ws_form_form->db_checksum();
 

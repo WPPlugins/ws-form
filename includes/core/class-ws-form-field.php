@@ -181,7 +181,7 @@
 		}
 
 		// Delete
-		public function db_delete($conditional_check = true) {
+		public function db_delete($repair = true) {
 
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
@@ -200,19 +200,22 @@
 			$ws_form_meta->parent_id = $this->id;
 			$ws_form_meta->db_delete_by_object();
 
-			// Conditional check
-			if($conditional_check) {
+			// Repair conditional, actions and meta data to remove references to this deleted field
+			if($repair) {
 
 				$ws_form_form = New WS_Form_Form();
 				$ws_form_form->id = $this->form_id;
-				$ws_form_form->db_conditional_check();
+				$ws_form_form->new_lookup['field'][$this->id] = '';
+				$ws_form_form->db_conditional_repair();
+				$ws_form_form->db_action_repair();
+				$ws_form_form->db_meta_repair();
 			}
 
 			return true;
 		}
 
 		// Delete all fields in section
-		public function db_delete_by_section() {
+		public function db_delete_by_section($repair = true) {
 			
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
@@ -220,6 +223,12 @@
 			self::db_check_section_id();
 
 			global $wpdb;
+
+			if($repair) {
+
+				$ws_form_form = New WS_Form_Form();
+				$ws_form_form->id = $this->form_id;
+			}
 
 			$sql = sprintf("SELECT %s FROM %s WHERE section_id = %u", self::DB_SELECT, $this->table_name, $this->section_id);
 			$fields = $wpdb->get_results($sql, 'ARRAY_A');
@@ -231,7 +240,17 @@
 					// Delete field
 					$this->id = $field['id'];
 					self::db_delete(false);
+
+					$ws_form_form->new_lookup['field'][$this->id] = '';
 				}
+			}
+
+			// Repair conditional, actions and meta data to remove references to these deleted fields
+			if($repair) {
+
+				$ws_form_form->db_conditional_repair();
+				$ws_form_form->db_action_repair();
+				$ws_form_form->db_meta_repair();
 			}
 
 			return true;

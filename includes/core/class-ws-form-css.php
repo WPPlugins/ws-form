@@ -508,6 +508,38 @@
 				}
 			}
 
+			switch($render_method_public) {
+
+				case 'flex' :
+
+					$css_return .= ".wsf-bottom .wsf-grid {\n";
+					$css_return .= "\talign-items: flex-end;\n";
+					$css_return .= "}\n\n";
+
+					$css_return .= ".wsf-top .wsf-grid {\n";
+					$css_return .= "\talign-items: flex-start;\n";
+					$css_return .= "}\n\n";
+
+					$css_return .= ".wsf-middle .wsf-grid {\n";
+					$css_return .= "\talign-items: center;\n";
+					$css_return .= "}\n\n";
+
+					$css_return .= ".wsf-field-wrapper.wsf-bottom {\n";
+					$css_return .= "\talign-self: flex-end;\n";
+					$css_return .= "}\n\n";
+
+					$css_return .= ".wsf-field-wrapper.wsf-top {\n";
+					$css_return .= "\talign-self: flex-start;\n";
+					$css_return .= "}\n\n";
+
+					$css_return .= ".wsf-field-wrapper.wsf-middle {\n";
+					$css_return .= "\talign-self: center;\n";
+					$css_return .= "}\n\n";
+					break;
+
+				default :
+			}
+
 			return $css_return;
 		}
 

@@ -148,7 +148,7 @@
 
 							// Fields
 							'mask_field'					=>	'<input type="text" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'list', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'list', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -190,6 +190,11 @@
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								),
 
@@ -217,7 +222,7 @@
 
 							// Fields
 							'mask_field'					=>	'<textarea id="#id" name="#name"#attributes>#value</textarea>#invalid_feedback#help',
-							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'spellcheck', 'cols', 'rows', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'disabled', 'readonly', 'required', 'min_length', 'max_length', 'min_length_words', 'max_length_words', 'input_mask', 'placeholder', 'pattern', 'spellcheck', 'cols', 'rows', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -259,6 +264,11 @@
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								)
 							)
@@ -290,7 +300,7 @@
 
 							// Fields
 							'mask_field'									=>	'<input type="number" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'list', 'min', 'max', 'step', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'				=>	array('class', 'list', 'min', 'max', 'step', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -332,6 +342,11 @@
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								),
 
@@ -370,7 +385,7 @@
 
 							// Fields
 							'mask_field'									=>	'<input type="tel" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'disabled', 'readonly', 'min_length', 'max_length', 'pattern_tel', 'list', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'input_mask'),
+							'mask_field_attributes'				=>	array('class', 'disabled', 'readonly', 'min_length', 'max_length', 'pattern_tel', 'list', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'input_mask', 'custom_attributes'),
 							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -412,6 +427,11 @@
 											'label'			=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								),
 
@@ -450,7 +470,7 @@
 
 							// Fields
 							'mask_field'						=>	'<input type="email" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'multiple_email', 'min_length', 'max_length', 'list', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'				=>	array('class', 'multiple_email', 'min_length', 'max_length', 'list', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'					=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'		=>	array('class'),
 
@@ -492,6 +512,11 @@
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								),
 
@@ -530,7 +555,7 @@
 
 							// Fields
 							'mask_field'									=>	'<input type="url" id="#id" name="#name" value="#value"#attributes />#data#invalid_feedback#help',
-							'mask_field_attributes'				=>	array('class', 'min_length', 'max_length', 'list', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'				=>	array('class', 'min_length', 'max_length', 'list', 'disabled', 'readonly', 'required', 'placeholder', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'						=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -571,6 +596,11 @@
 										array(
 											'label'			=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
+										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
 										),
 									)
 								),
@@ -676,7 +706,7 @@
 
 							// Fields
 							'mask_field'					=>	'<select id="#id" name="#name"#attributes>#data</select>#invalid_feedback#help',
-							'mask_field_attributes'			=>	array('class', 'size', 'multiple', 'required', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'size', 'multiple', 'required', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'				=>	'<label id="#label_id" for="#id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 
@@ -949,6 +979,12 @@
 
 							'label'				=>	__('Progress Bar', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+						),
+
+						'password' => array (
+
+							'label'				=>	__('Password', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
 				),
@@ -1000,7 +1036,7 @@
 							'label_default'					=>	__('Submit', 'ws-form'),
 							'label_position_force'			=>	'top',
 							'mask_field'					=>	'<button type="submit" id="#id" name="#name"#attributes>#label</button>#help',
-							'mask_field_attributes'			=>	array('class', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label'),
+							'mask_field_attributes'			=>	array('class', 'disabled', 'aria_describedby', 'aria_labelledby', 'aria_label', 'custom_attributes'),
 							'mask_field_label'				=>	'#label',
 							'submit_save'					=>	false,
 							'submit_edit'					=>	false,
@@ -1042,6 +1078,11 @@
 										array(
 											'label'		=>	__('Restrictions', 'ws-form'),
 											'meta_keys'	=>	array('disabled')
+										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
 										),
 									)
 								)
@@ -3364,6 +3405,26 @@
 					'key'						=>	'text_align'
 				),
 
+				'autocomplete_new_password'	=> array(
+
+					'label'						=>	__('Auto Complete Off', 'ws-form'),
+					'mask'						=>	'autocomplete="new-password"',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	'on',
+					'help'						=>	__('Adds autocomplete="new-password" attribute.', 'ws-form')
+				),
+
+				'password_strength_meter' => array(
+
+					'label'						=>	__('Password Strength Meter', 'ws-form'),
+					'type'						=>	'checkbox',
+					'mask'						=>	'data-password-strength-meter',
+					'mask_disregard_on_empty'	=>	true,
+					'help'						=>	__('Show the WordPress password strength meter?', 'ws-form'),
+					'default'					=>	'on',
+				),
+
 				'ecommerce_price_negative'	=> array(
 
 					'label'						=>	__('Allow Negative Value', 'ws-form'),
@@ -4588,6 +4649,32 @@
 					'default'					=>	1
 				),
 
+				// Custom attributes
+				'custom_attributes'	=> array(
+
+					'type'						=>	'repeater',
+					'help'						=>	__('Add additional attributes to this field type.', 'ws-form'),
+					'meta_keys'					=>	array(
+
+						'custom_attribute_name',
+						'custom_attribute_value'
+					)
+				),
+
+				// Custom attributes - Name
+				'custom_attribute_name'	=> array(
+
+					'label'							=>	__('Name', 'ws-form'),
+					'type'							=>	'text'
+				),
+
+				// Custom attributes - Value
+				'custom_attribute_value'	=> array(
+
+					'label'							=>	__('Value', 'ws-form'),
+					'type'							=>	'text'
+				),
+
 				// Hidden (Never rendered but either have default values or are special attributes)
 
 				'breakpoint'			=> array(
@@ -5373,11 +5460,6 @@
 									),
 
 
-									'texteditor' 	=> array(
-										'class_single'			=> array('wsf-tile'),
-									),
-
-
 									'submit' 	=> array(
 										'class_field'		=> array('wsf-button', 'wsf-button-full', 'wsf-button-primary')
 									),
@@ -5745,11 +5827,6 @@
 									),
 
 
-									'texteditor' 	=> array(
-										'class_single'			=> array(),
-									),
-
-
 									'submit' 	=> array(
 										'class_field'		=> array('btn', 'btn-block', 'btn-primary')
 									),
@@ -5924,11 +6001,6 @@
 										'class_inline' 			=> array(),
 										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
-									),
-
-									'texteditor'	=> array(
-
-										'mask_field_label'		=>	'',
 									),
 
 									'spacer'	=> array(
@@ -6116,11 +6188,6 @@
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
 									),
 
-									'texteditor'	=> array(
-
-										'mask_field_label'		=>	'',
-									),
-
 									'spacer'	=> array(
 
 										'mask_field_label'		=>	'',
@@ -6304,11 +6371,6 @@
 										'class_inline' 			=> array(),
 										'mask_field'			=> '<div#attributes>#data</div>#help',
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback',
-									),
-
-									'texteditor'	=> array(
-
-										'mask_field_label'		=>	'',
 									),
 
 									'spacer'	=> array(
