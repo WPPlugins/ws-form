@@ -547,12 +547,20 @@
 ?>
 <div class="alignleft actions">
 <select id="wsf_filter_id" name="id">
-<option value="">Select form...</option>
+<option value=""><?php echo __('Select form...', 'ws-form'); ?></option>
 <?php
 				foreach($forms as $form) {
 
-?><option value="<?php echo $form['id']; ?>"<?php if($form['id'] == $this->form_id) { ?> selected="selected"<?php } ?>><?php echo htmlentities($form['label']); ?></option>
-<?php	
+?><option value="<?php echo $form['id']; ?>"<?php if($form['id'] == $this->form_id) { ?> selected="selected"<?php } ?>><?php echo htmlentities($form['label']); ?><?php
+
+					$count_submit = $form['count_submit'];
+					if($count_submit > 0) {
+
+						echo ' (' . $count_submit . ')';
+					}
+
+?></option>
+<?php
 				}
 ?>
 </select>

@@ -121,6 +121,11 @@
 					}
 
 					$actions['preview'] = sprintf('<a href="%s" target="_blank">%s</a>', get_site_url(null, '/?wsf_preview_form_id=' . $id), __('Preview', 'ws-form'));
+
+					if(WS_Form_Common::can_user('export_form')) {
+
+						$actions['export'] = sprintf('<a href="#" data-action="wsf-export" data-id="%u">%s</a>', $id, __('Export', 'ws-form'));
+					}
 			}
 
 			return $title . $this->row_actions($actions);

@@ -40,14 +40,14 @@
 	// Upload
 	if(WS_Form_Common::can_user('import_form')) {
 ?>
-<li data-action="wsf-form-upload" title="<?php _e('Upload', 'ws-form'); ?>"><?php WS_Form_Common::render_icon_16_svg('upload'); ?></li>
+<li data-action="wsf-form-upload" title="<?php _e('Import', 'ws-form'); ?>"><?php WS_Form_Common::render_icon_16_svg('upload'); ?></li>
 <?php
 	}
 
 	// Download
 	if(WS_Form_Common::can_user('export_form')) {
 ?>
-<li data-action="wsf-form-download" title="<?php _e('Download', 'ws-form'); ?>"><?php WS_Form_Common::render_icon_16_svg('download'); ?></li>
+<li data-action="wsf-form-download" title="<?php _e('Export', 'ws-form'); ?>"><?php WS_Form_Common::render_icon_16_svg('download'); ?></li>
 <?php
 	}
 ?>

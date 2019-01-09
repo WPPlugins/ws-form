@@ -1166,7 +1166,7 @@
 							'mask_row_attributes'		=>	array('class'),
 							'mask_row_label'			=>	'<label id="#label_row_id" for="#row_id"#attributes>#row_field#checkbox_price_field_label#required</label>#invalid_feedback',
 							'mask_row_label_attributes'	=>	array('class'),
-							'mask_row_field'			=>	'<input type="checkbox" id="#row_id" name="#name" value="#checkbox_price_field_value"data-ecommerce-price#attributes />',
+							'mask_row_field'			=>	'<input type="checkbox" id="#row_id" name="#name" value="#checkbox_price_field_value" data-ecommerce-price#attributes />',
 							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required', 'aria_labelledby'),
 							'mask_row_lookups'			=>	array('checkbox_price_field_value', 'checkbox_price_field_label'),
 							'datagrid_column_value'		=>	'checkbox_price_field_value',
@@ -1227,6 +1227,13 @@
 						'price_radio' => array (
 
 							'label'				=>	__('Price Radio', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'icon'				=>	'price',
+						),
+
+						'price_range' => array (
+
+							'label'				=>	__('Price Range', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
 							'icon'				=>	'price',
 						),
@@ -5459,6 +5466,10 @@
 										'mask_row_label'		=>	'#row_field<label id="#label_row_id" data-label-required-id="#label_id" for="#row_id"#attributes>#radio_field_label</label>#invalid_feedback',
 									),
 
+									'spacer' 	=> array(
+										'class_single'			=> array('wsf-tile'),
+									),
+
 
 									'submit' 	=> array(
 										'class_field'		=> array('wsf-button', 'wsf-button-full', 'wsf-button-primary')
@@ -5626,6 +5637,10 @@
 										'class_row'				=> array('radio'),
 										'class_row_disabled'	=> array('disabled'),
 										'class_inline' 			=> array('radio-inline'),
+									),
+
+									'spacer' 	=> array(
+										'class_single'			=> array(),
 									),
 
 
@@ -5826,6 +5841,10 @@
 										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback'
 									),
 
+									'spacer' 	=> array(
+										'class_single'			=> array(),
+									),
+
 
 									'submit' 	=> array(
 										'class_field'		=> array('btn', 'btn-block', 'btn-primary')
@@ -6004,6 +6023,11 @@
 									),
 
 									'spacer'	=> array(
+
+										'mask_field_label'		=>	'',
+									),
+
+									'texteditor'	=> array(
 
 										'mask_field_label'		=>	'',
 									),
@@ -6193,6 +6217,11 @@
 										'mask_field_label'		=>	'',
 									),
 
+									'texteditor'	=> array(
+
+										'mask_field_label'		=>	'',
+									),
+
 
 									'submit' 	=> array(
 
@@ -6378,6 +6407,11 @@
 										'mask_field_label'		=>	'',
 									),
 
+									'texteditor'	=> array(
+
+										'mask_field_label'		=>	'',
+									),
+
 
 									'submit' 	=> array(
 
@@ -6478,6 +6512,12 @@
 
 				$email_logo = wp_get_attachment_image($action_email_logo, $action_email_logo_size);
 			}
+
+			// Get currency symbol
+			$currencies = WS_Form_Config::get_currencies();
+			$currency = WS_Form_Common::option_get('currency', 'USD');
+			$currency_found = isset($currencies[$currency]) && isset($currencies[$currency]['symbol']);
+			$currency_symbol = $currency_found ? $currencies[$currency]['symbol'] : '$';
 
 			// Parse variables
 			$parse_variables = array(
@@ -6642,6 +6682,15 @@
 					'label'		=> __('Price', 'ws-form'),
 
 					'variables'	=> array(
+
+						'ecommerce_currency_symbol'		=>	array(
+
+							'label' => __('Currency Symbol', 'ws-form'),
+
+							'value' => $currency_symbol,
+
+							'description' => __('Use this variable to show the current currency symbol.', 'ws-form')
+						),
 
 						'ecommerce_field_price'			=>	array(
 

@@ -13,6 +13,11 @@
 		2 => array(
 			'label' 		=> 	'Popular',
 			'sort_index'	=>	1
+		),
+
+		3 => array(
+			'label' 		=> 	'E-Commerce',
+			'sort_index'	=>	2
 		)
 	);
 

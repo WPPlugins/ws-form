@@ -81,7 +81,7 @@
 				$bypass = WS_Form_Common::get_query_var('bypass', '');
 				$bypass_array = explode(',', $bypass);
 
-				// Read  form data
+				// Read form data
 				$this->ws_form_form->id = $this->ws_form_submit->form_id;
 				if($preview) {
 
@@ -374,6 +374,13 @@
 			if(!$this->ws_form_submit->error) {
 
 				$json_array['hash'] = $this->ws_form_submit->hash;
+
+			} else {
+
+				if(isset($this->ws_form_submit->error_message)) {
+
+					$json_array['error_message'] = $this->ws_form_submit->error_message;
+				}
 			}
 
 			// Set nonce

@@ -653,6 +653,7 @@
 						case 'wsf-add-action' : 	self::form_add_action(WS_Form_Common::get_query_var('action_id'), WS_Form_Common::get_query_var('list_id')); break;
 						case 'wsf-clone' : 			self::form_clone($this->form_id); break;
 						case 'wsf-delete' : 		self::form_delete($this->form_id); self::redirect('ws-form', false, self::get_filter_query()); break;
+						case 'wsf-export' : 		self::form_export($this->form_id); break;
 						case 'wsf-restore' : 		self::form_restore($this->form_id); self::redirect('ws-form', false); break;
 						case 'wsf-bulk-delete' : 	self::form_bulk('delete'); break;
 						case 'wsf-bulk-restore' : 	self::form_bulk('restore'); break;
@@ -911,6 +912,16 @@
 			$ws_form_form = New WS_Form_Form();
 			$ws_form_form->id = $id;
 			$ws_form_form->db_delete();
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Form - Export
+		public function form_export($id) {
+
+			$ws_form_form = New WS_Form_Form();
+			$ws_form_form->id = $id;
+			$ws_form_form->db_download_json();
 
 			// No redirect here in case it is called by bulk loop
 		}

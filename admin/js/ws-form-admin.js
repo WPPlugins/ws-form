@@ -150,7 +150,11 @@
 
 					var form_upload_window = $('.wsf-form-upload-json-window', $.WS_Form.this.form_obj);
 					form_upload_window.fadeIn(200);
-					$.WS_Form.this.form_upload_json(files, form_upload_window);
+					$.WS_Form.this.form_upload_json(files, form_upload_window, function(response) {
+
+						// Redraw form
+						$.WS_Form.this.form_build();
+					});
 				}
 			});
 
@@ -231,7 +235,11 @@
 			e.preventDefault();
 
 			var files = e.originalEvent.dataTransfer.files;
-			$.WS_Form.this.form_upload_json(files, $(this));
+			$.WS_Form.this.form_upload_json(files, $(this), function(response) {
+
+				// Redraw form
+				$.WS_Form.this.form_build();
+			});
 		});
 
 		// Drag leave
@@ -287,7 +295,7 @@
 	}
 
 	// Form - Uploader
-	$.WS_Form.prototype.form_upload_json = function(files, obj) {
+	$.WS_Form.prototype.form_upload_json = function(files, obj, success_callback) {
 
 		// Hide H1
 		$('h1', obj).hide();
@@ -306,11 +314,7 @@
 		status_bar.populate(files[0].name, files[0].size);
 
 		// Send file to the server using AJAX
-		this.form_upload_ajax(form_data, status_bar, obj, function(response) {
-
-			// Redraw form
-			$.WS_Form.this.form_build();
-		});
+		this.form_upload_ajax(form_data, status_bar, obj, success_callback);
 	}
 
 	// Form - Uploaded CSV - AJAX request
@@ -9107,6 +9111,80 @@
 
 			// Loader on
 			$.WS_Form.this.loader_off();
+		});
+	}
+
+	// WP List Table - Form
+	$.WS_Form.prototype.wp_list_table_form = function() {
+
+		this.form_id = 0;
+
+		// Form actions
+		$('[data-action]', $('#wsf-form-list-table')).click(function() {
+
+			$('#wsf-action').val($(this).attr('data-action'));
+			$('#wsf-id').val($(this).attr('data-id'));
+			$('#wsf-action-do').submit();
+		});
+
+		// Form upload
+		var form_list_table_obj = $('#wsf-form-list-table');
+		$('table.wp-list-table', form_list_table_obj).wrap('<div id="wsf-form-table"></div>');
+		var form_table_obj = $('#wsf-form-table');
+		form_table_obj.append('<div class="wsf-form-upload-json-window"><div class="wsf-form-upload-json-window-content"><h1></h1><div class="wsf-uploads"></div></div></div>');
+
+		// Drag enter
+		form_table_obj.on('dragenter', function (e) {
+
+			e.stopPropagation();
+			e.preventDefault();
+			$('.wsf-form-upload-json-window', $(this)).fadeIn(200);
+		});
+
+		// Drag over
+		$('.wsf-form-upload-json-window', form_table_obj).on('dragover', function (e) {
+
+			e.stopPropagation();
+			e.preventDefault();
+		});
+
+		// Drop
+		$('.wsf-form-upload-json-window', form_table_obj).on('drop', function (e) {
+
+			e.preventDefault();
+
+			var files = e.originalEvent.dataTransfer.files;
+			$.WS_Form.this.form_upload_json(files, $(this), function() {
+
+				location.reload();
+			});
+		});
+
+		// Drag leave
+		$('.wsf-form-upload-json-window', form_table_obj).on('dragleave', function (e) {
+
+			$('.wsf-form-upload-json-window', form_table_obj).fadeOut(200);
+		});
+
+		// Upload
+		$('[data-action="wsf-form-upload"]').click(function(e) {
+
+			// Click file input
+			$('input[id="wsf-form-upload-file"]').click();
+		});
+		$('input[id="wsf-form-upload-file"]').change(function() {
+
+			var files = $('input[id="wsf-form-upload-file"]').prop("files");
+
+			if(files.length > 0) {
+
+				var form_upload_window = $('.wsf-form-upload-json-window', form_table_obj);
+				form_upload_window.fadeIn(200);
+				$.WS_Form.this.form_upload_json(files, form_upload_window, function() {
+
+					location.reload();
+				});
+			}
 		});
 	}
 

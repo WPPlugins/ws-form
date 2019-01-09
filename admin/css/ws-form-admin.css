@@ -386,6 +386,11 @@ body.admin_page_ws-form-welcome .sbi-why-renew {
         -ms-user-select: none;
             user-select: none; }
 
+.wsf_wizard_title {
+  fill: #000000;
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  font-size: 12px; }
+
 .wsf_wizard_label {
   fill: #808080;
   font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -412,6 +417,9 @@ body.toplevel_page_ws-form a:focus {
 
 body.toplevel_page_ws-form .preview {
   float: none; }
+
+#wsf-form-table {
+  position: relative; }
 
 body.toplevel_page_ws-form,
 body.ws-form_page_ws-form-add,

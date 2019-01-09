@@ -104,8 +104,18 @@
 			// User capability check
 			if(!WS_Form_Common::can_user('import_form')) { parent::api_access_denied(); }
 
+			$form_id = self::api_get_id($parameters);
+
 			$ws_form_form = new WS_Form_Form();
-			$ws_form_form->id = self::api_get_id($parameters);
+
+			if($form_id == 0) {
+
+				$ws_form_form->db_create();				
+
+			} else {
+
+				$ws_form_form->id = $form_id;
+			}
 
 			// Get files
 			if(!isset($_FILES)) { self::api_throw_error(__('No files found', 'ws-form')); }
@@ -164,16 +174,16 @@
 			$ws_form_form->db_checksum();
 
 			// Describe transaction for history
-			$history = array(
+			$history = ($form_id > 0) ? array(
 
 				'object'		=>	'form',
 				'method'		=>	WS_Form_Common::get_query_var('history_method', 'post_upload_json'),
 				'label'			=>	$ws_form_form->db_get_label(),
 				'id'			=>	$ws_form_form->id
-			);
+			) : false;
 
 			// Send JSON response (By passing form ID, it will get returned in default JSON response)
-			parent::api_json_response([], $ws_form_form->id, $history, true);
+			parent::api_json_response([], $form_id, $history, true);
 		}
 
 		// API - POST - Download - JSON
@@ -184,37 +194,7 @@
 
 			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = self::api_get_id($parameters);
-
-			// Get form
-			$form = $ws_form_form->db_read(true, true);
-
-			// Convert to object
-			$form = json_decode(json_encode($form));
-
-			// Clean form
-			unset($form->checksum);
-			unset($form->published_checksum);
-
-			// Stamp form data
-			$form->identifier = WS_FORM_IDENTIFIER;
-			$form->version = WS_FORM_VERSION;
-			$form->time = time();
-			$form->status = 'draft';
-			$form->count_submit = 0;
-
-			// Add checksum
-			$form->checksum = md5(json_encode($form));
-
-			// Build filename
-			$filename = 'ws-form-' . strtolower($ws_form_form->label) . '.json';
-
-			// HTTP headers
-			WS_Form_Common::file_download_headers($filename, 'application/octet-stream');
-
-			// Output JSON
-			echo json_encode($form);
-			
-			exit;
+			$ws_form_form->db_download_json();
 		}
 
 		// API - PUT

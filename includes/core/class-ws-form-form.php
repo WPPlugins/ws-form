@@ -299,10 +299,6 @@
 			// If status is trashed, do a permanent delete of the data
 			if($this->status == 'trash') {
 
-				// Delete form
-				$sql = sprintf("DELETE FROM %s WHERE id = %u;", $this->table_name, $this->id);
-				if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error deleting form', 'ws-form')); }
-
 				// Delete meta
 				$ws_form_meta = New WS_Form_Meta();
 				$ws_form_meta->object = 'form';
@@ -313,6 +309,10 @@
 				$ws_form_group = New WS_Form_Group();
 				$ws_form_group->form_id = $this->id;
 				$ws_form_group->db_delete_by_form();
+
+				// Delete form
+				$sql = sprintf("DELETE FROM %s WHERE id = %u;", $this->table_name, $this->id);
+				if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error deleting form', 'ws-form')); }
 
 			} else {
 
@@ -903,5 +903,46 @@
 
 			if($this->id <= 0) { parent::db_throw_error(__('Invalid form ID', 'ws-form')); }
 			return true;
+		}
+
+		// API - POST - Download - JSON
+		public function db_download_json() {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('export_form')) { parent::api_access_denied(); }
+
+			// Check form ID
+			self::db_check_id();
+
+			// Get form
+			$form = self::db_read(true, true);
+
+			// Convert to object
+			$form = json_decode(json_encode($form));
+
+			// Clean form
+			unset($form->checksum);
+			unset($form->published_checksum);
+
+			// Stamp form data
+			$form->identifier = WS_FORM_IDENTIFIER;
+			$form->version = WS_FORM_VERSION;
+			$form->time = time();
+			$form->status = 'draft';
+			$form->count_submit = 0;
+
+			// Add checksum
+			$form->checksum = md5(json_encode($form));
+
+			// Build filename
+			$filename = 'ws-form-' . strtolower($this->label) . '.json';
+
+			// HTTP headers
+			WS_Form_Common::file_download_headers($filename, 'application/octet-stream');
+
+			// Output JSON
+			echo json_encode($form);
+			
+			exit;
 		}
 	}
