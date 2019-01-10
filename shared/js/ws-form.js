@@ -2035,6 +2035,16 @@
 			var class_field_form = this.get_object_meta_value(this.form, 'class_field', '', false, true);
 			var class_field = this.get_object_meta_value(field, 'class_field', '', false, true);
 			if(class_field_form != '') { class_field += ' ' + class_field_form; }
+
+			// Full width class for buttons
+			var class_field_full_button_remove = this.get_object_meta_value(field, 'class_field_full_button_remove', '');
+			if(!class_field_full_button_remove) {
+
+				var class_field_full_button = this.get_field_value_fallback(field.type, label_position, 'class_field_full_button', '');
+				if(typeof(class_field_full_button) === 'object') {
+					class_field += ' ' + class_field_full_button.join(' ');
+				}
+			}
 		}
 
 		// Label / field column widths (For left/right label positioning)

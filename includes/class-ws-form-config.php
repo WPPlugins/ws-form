@@ -1072,7 +1072,7 @@
 
 										array(
 											'label'		=>	__('Classes', 'ws-form'),
-											'meta_keys'	=>	array('class_field_wrapper', 'class_field')
+											'meta_keys'	=>	array('class_field_wrapper', 'class_field', 'class_field_full_button_remove')
 										),
 
 										array(
@@ -4424,7 +4424,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
 									),
 									array(
 
@@ -4433,7 +4433,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
 									),
 									array(
 
@@ -4442,7 +4442,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
 									)
 								)
 							)
@@ -4519,7 +4519,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
 									),
 									array(
 
@@ -4528,7 +4528,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
 									),
 									array(
 
@@ -4537,7 +4537,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
 									)
 								)
 							)
@@ -4614,7 +4614,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('$1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
 									),
 									array(
 
@@ -4623,7 +4623,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('$2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
 									),
 									array(
 
@@ -4632,7 +4632,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('$3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
 									)
 								)
 							)
@@ -5472,7 +5472,8 @@
 
 
 									'submit' 	=> array(
-										'class_field'		=> array('wsf-button', 'wsf-button-full', 'wsf-button-primary')
+										'class_field'		=> array('wsf-button', 'wsf-button-primary'),
+										'class_field_full_button'		=> array('wsf-button-full')
 									),
 
 								)
@@ -5645,7 +5646,8 @@
 
 
 									'submit' 	=> array(
-										'class_field'		=> array('btn', 'btn-block', 'btn-primary')
+										'class_field'		=> array('btn', 'btn-primary'),
+										'class_field_full_button'		=> array('btn-block')
 									),
 
 								)
@@ -5847,7 +5849,8 @@
 
 
 									'submit' 	=> array(
-										'class_field'		=> array('btn', 'btn-block', 'btn-primary')
+										'class_field'		=> array('btn', 'btn-primary'),
+										'class_field_full_button'		=> array('btn-block')
 									),
 
 								)
@@ -6036,7 +6039,8 @@
 									'submit' 	=> array(
 
 										'mask_field_label'	=>	'#label',
-										'class_field'		=>	array('button', 'expand', 'primary')
+										'class_field'		=>	array('button', 'primary'),
+										'class_field_full_button'		=> array('expand')
 									),
 
 								)
@@ -6226,7 +6230,8 @@
 									'submit' 	=> array(
 
 										'mask_field_label'	=>	'#label',
-										'class_field'		=>	array('button', 'expanded', 'primary')
+										'class_field'		=>	array('button', 'primary'),
+										'class_field_full_button'	=> array('expanded')
 									),
 
 								)
@@ -6416,7 +6421,8 @@
 									'submit' 	=> array(
 
 										'mask_field_label'	=>	'#label',
-										'class_field'		=>	array('button', 'expanded', 'primary')
+										'class_field'		=>	array('button', 'primary'),
+										'class_field_full_button'	=> array('expanded')
 									),
 
 								)
@@ -6679,7 +6685,7 @@
 				// E-Commerce
 				'ecommerce' 	=> array(
 
-					'label'		=> __('Price', 'ws-form'),
+					'label'		=> __('Ecommerce', 'ws-form'),
 
 					'variables'	=> array(
 

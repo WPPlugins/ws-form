@@ -378,7 +378,7 @@
 			$sql = sprintf("UPDATE %s SET label =  '%s' WHERE id = %u;", $this->table_name, esc_sql(sprintf(__('%s (Copy)', 'ws-form'), $this->label)), $this->id);
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error update form label', 'ws-form')); }
 
-			return $form_id_new;
+			return $this->id;
 		}
 
 		// Restore
