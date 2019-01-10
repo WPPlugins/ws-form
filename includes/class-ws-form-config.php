@@ -2991,6 +2991,13 @@
 					)
 				),
 
+				'class_field_full_button_remove'	=> array(
+
+					'label'						=>	__('Remove Full Width Class', 'ws-form'),
+					'type'						=>	'checkbox',
+					'default'					=>	''
+				),
+
 
 				// Sets default value attribute (unless saved value exists)
 				'default_value'			=> array(
