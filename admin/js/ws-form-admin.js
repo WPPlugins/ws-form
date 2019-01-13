@@ -3033,6 +3033,29 @@
 
 		switch(object) {
 
+			case 'form' :
+
+				var sidebar_label = this.language('sidebar_title_' + object);
+				var sidebar_icon = this.svg(object);
+				var sidebar_compatibility_html = '';
+
+				// Build ID html
+				var sidebar_field_id_html = ($.WS_Form.settings_plugin.helper_field_id) ? '<span>ID: ' + this.form_id + '</span>' : '';
+
+				break;
+
+			case 'group' :
+			case 'section' :
+
+				var sidebar_label = this.language('sidebar_title_' + object);
+				var sidebar_icon = this.svg(object);
+				var sidebar_compatibility_html = '';
+
+				// Build ID html
+				var sidebar_field_id_html = ($.WS_Form.settings_plugin.helper_field_id) ? '<span>ID: ' + object_id + '</span>' : '';
+
+				break;
+
 			case 'field' :
 
 				var sidebar_label = this.html_encode(object_meta.label);
@@ -3044,11 +3067,8 @@
 					var sidebar_compatibility_html = '<a class="wsf-compatibility" href="' + object_meta['compatibility_url'] + '" target="_blank" title="' + this.language('field_compatibility') + '" tabindex="-1">' + this.svg('question-circle') + '</a>';
 				}
 
-				// Build field ID html
-				if($.WS_Form.settings_plugin.helper_field_id) {
-
-					var sidebar_field_id_html = '<span>#field(' + object_id + ')</span>';
-				}
+				// Build ID html
+				var sidebar_field_id_html = ($.WS_Form.settings_plugin.helper_field_id) ? '<span>ID: ' + object_id + '</span>' : '';
 
 				break;
 

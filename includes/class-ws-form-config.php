@@ -748,6 +748,11 @@
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
+
+										array(
+											'label'		=>	__('Custom Attributes', 'ws-form'),
+											'meta_keys'	=>	array('custom_attributes')
+										),
 									)
 								),
 
@@ -2210,7 +2215,7 @@
 
 										array(
 											'label'		=>	__('Form', 'ws-form'),
-											'meta_keys'	=> array('label_mask_form', 'class_form_wrapper', 'submit_reload', 'submit_show_errors')
+											'meta_keys'	=> array('label_mask_form', 'class_form_wrapper', 'submit_reload', 'submit_show_errors', 'form_action')
 										),
 
 										array(
@@ -2881,6 +2886,15 @@
 					'help'						=>	__('Should the form be reset to its default state when submitted? (Note: E-Commerce forms are always reset)', 'ws-form')
 				),
 
+				// Form action
+				'form_action'		=> array(
+
+					'label'						=>	__('Custom Form Action', 'ws-form'),
+					'type'						=>	'text',
+					'default'					=>	'',
+					'help'						=>	__('Enter a custom action for this form. Leave blank to use WS Form (Recommended).', 'ws-form')
+				),
+
 				// Show errors on submit
 				'submit_show_errors'		=> array(
 
@@ -2989,13 +3003,6 @@
 							'logic_previous'	=>	'||'
 						)
 					)
-				),
-
-				'class_field_full_button_remove'	=> array(
-
-					'label'						=>	__('Remove Full Width Class', 'ws-form'),
-					'type'						=>	'checkbox',
-					'default'					=>	''
 				),
 
 
@@ -5664,11 +5671,214 @@
 
 					'bootstrap4'	=> array(
 
-						'name'						=>	__('Bootstrap 4.x', 'ws-form'),
+						'name'						=>	__('Bootstrap 4.0', 'ws-form'),
 
 						'default'					=>	false,
 
 						'css_file'					=>	'bootstrap4.css',
+
+						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
+
+						'minicolors_args'			=>	array(
+
+							'changeDelay' 	=> 200,
+							'letterCase' 	=> 'uppercase',
+							'theme' 		=> 'bootstrap'
+						),
+
+						'columns'					=>	array(
+
+							'column_count' 			=> 	12,
+							'column_class'				=>	'col-#id-#size',
+							'column_css_selector'		=>	'.col-#id-#size',
+							'offset_class'			=>	'offset-#id-#offset',
+							'offset_css_selector'	=>	'.offset-#id-#offset'
+						),
+
+						'breakpoints'				=>	array(
+
+							// Up to 575px
+							25	=>	array(
+								'id'				=>	'xs',
+								'name'				=>	__('Extra Small', 'ws-form'),
+								'column_class'			=>	'col-#size',
+								'column_css_selector'	=>	'.col-#size',
+								'offset_class'			=>	'offset-#offset',
+								'offset_css_selector'	=>	'.offset-#offset',
+								'admin_max_width'		=>	575,
+								'column_size_default'	=>	'column_count'	// Set to column count if XS framework breakpoint size is not set in object meta
+							),
+						),
+
+						'form' => array(
+
+							'admin' => array('mask_single' => '#form'),
+							'public' => array(
+
+								'mask_single' 	=> '#label#form',
+								'mask_label'	=> '<h2>#label</h2>',
+							),
+						),
+
+						'tabs' => array(
+
+							'public' => array(
+
+								'mask_wrapper'					=>	'<ul class="nav nav-tabs">#tabs</ul>',
+								'mask_single'					=>	'<li class="nav-item"><a class="nav-link" href="#href" data-toggle="tab">#label</a></li>',
+								'activate_js'					=>	"$('#form ul.nav-tabs li:eq(#index) a').tab('show');"
+							),
+						),
+
+						'message' => array(
+
+							'public'	=>	array(
+
+								'mask_wrapper'		=>	'<div class="alert #mask_wrapper_class">#message</div>',
+
+								'types'	=>	array(
+
+									'success'		=>	array('mask_wrapper_class' => 'alert-success', 'text_class' => 'text-success'),
+									'information'	=>	array('mask_wrapper_class' => 'alert-info', 'text_class' => 'text-info'),
+									'warning'		=>	array('mask_wrapper_class' => 'alert-warning', 'text_class' => 'text-warning'),
+									'danger'		=>	array('mask_wrapper_class' => 'alert-danger', 'text_class' => 'text-danger')
+								)
+							)
+						),
+
+						'action_js' => array(
+
+							'message'	=>	array(
+
+								'mask_wrapper'		=>	'<div class="alert #mask_wrapper_class">#message</div>',
+
+								'types'	=>	array(
+
+									'success'		=>	array('mask_wrapper_class' => 'alert-success'),
+									'information'	=>	array('mask_wrapper_class' => 'alert-info'),
+									'warning'		=>	array('mask_wrapper_class' => 'alert-warning'),
+									'danger'		=>	array('mask_wrapper_class' => 'alert-danger')
+								)
+							)
+						),
+
+						'groups' => array(
+
+							'public' => array(
+
+								'mask_wrapper'	=>	'<div class="tab-content">#groups</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id" data-group-index="#data_group_index">#label#group</div>',
+								'mask_label' 	=> '<h3>#label</h3>',
+								'class'			=> 'tab-pane',
+								'class_active'	=> 'active',
+							)
+						),
+
+						'sections' => array(
+
+							'public' => array(
+
+								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+							)
+						),
+
+						'fields' => array(
+
+							'public' => array(
+
+								// Label position - Left
+								'left' => array(
+
+									'mask'							=>	'<div class="form-row">#field</div>',
+									'mask_field_label_wrapper'		=>	'<div class="col-#column_width_label col-form-label text-right">#label</div>',
+									'mask_field_wrapper'			=>	'<div class="col-#column_width_field">#field</div>',
+								),
+
+								// Label position - Right
+								'right' => array(
+
+									'mask'							=>	'<div class="form-row">#field</div>',
+									'mask_field_label_wrapper'		=>	'<div class="col-#column_width_label col-form-label">#label</div>',
+									'mask_field_wrapper'			=>	'<div class="col-#column_width_field">#field</div>',
+								),
+
+								// Flex within a fieldset doesn't work, so we embed a div within the fieldset to get it working
+								'mask_wrapper' 		=> '<fieldset#attributes>#label<div class="form-row" id="#id" data-id="#data_id">#fields</div></fieldset>',
+								'mask_wrapper_label'	=> '<legend>#label</legend>',
+								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
+
+								// Required
+								'mask_required_label'	=> ' <small>Required</small>',
+
+								// Help
+								'mask_help'			=>	'<small id="#help_id" class="#help_class">#help#help_append</small>',
+
+								// Invalid feedback
+								'mask_invalid_feedback'	=>	'<div id="#invalid_feedback_id" class="#invalid_feedback_class">#invalid_feedback</div>',
+
+								// Classes - Default
+								'class_single'				=> array('form-group'),
+//								'class_single_required'		=> array('required'),
+								'class_field'				=> array('form-control'),
+								'class_field_label'			=> array(),
+								'class_help'				=> array('form-text', 'text-muted'),
+								'class_invalid_feedback'	=> array('invalid-feedback'),
+								'class_inline' 				=> array('form-inline'),
+								'class_form_validated'		=> array('was-validated'),
+
+								// Classes - Custom by field type
+								'field_types'		=> array(
+
+									'select' 	=> array(
+										'class_field'			=> array('custom-select')
+									),
+
+									'checkbox' 	=> array(
+
+										'class_field'			=> array(),
+										'class_row'				=> array('custom-control', 'custom-checkbox'),
+										'class_row_disabled'	=> array('disabled'),
+										'class_row_field'		=> array('custom-control-input'),
+										'class_row_field_label'	=> array('custom-control-label'),
+										'class_inline' 			=> array('custom-control-inline'),
+										'mask_field'			=> '<div#attributes>#data</div>#help',
+										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
+									),
+
+									'radio' 	=> array(
+
+										'class_field'			=> array(),
+										'class_row'				=> array('custom-control', 'custom-radio'),
+										'class_row_disabled'	=> array('disabled'),
+										'class_row_field'		=> array('custom-control-input'),
+										'class_row_field_label'	=> array('custom-control-label'),
+										'class_inline' 			=> array('custom-control-inline'),
+										'mask_row_label'		=> '#row_field<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#radio_field_label</label>#invalid_feedback'
+									),
+
+									'spacer' 	=> array(
+										'class_single'			=> array(),
+									),
+
+
+									'submit' 	=> array(
+										'class_field'		=> array('btn', 'btn-primary'),
+										'class_field_full_button'		=> array('btn-block')
+									),
+
+								)
+							)
+						)
+					),
+
+					'bootstrap41'	=> array(
+
+						'name'						=>	__('Bootstrap 4.1+', 'ws-form'),
+
+						'default'					=>	false,
+
+						'css_file'					=>	'bootstrap41.css',
 
 						'label_positions'			=>	array('default', 'top', 'left', 'right', 'bottom'),
 
@@ -6451,11 +6661,13 @@
 					// Strings to look for in CSS for each framework type
 					'types'	=> array(
 
-						'bootstrap3'	=> array(
+						'bootstrap41'	=> array(
 
-							'Bootstrap v3',
-							'.control-label',
-							'.form-control-static'
+							'Bootstrap v4',
+							'.col-form-label',
+							'.form-control-plaintext',
+							'.form-row',
+							'.custom-range'
 						),
 
 						'bootstrap4'	=> array(
@@ -6466,10 +6678,18 @@
 							'.form-row'
 						),
 
-						'foundation5'	=> array(
+						'bootstrap3'	=> array(
 
-							'.hide-for-small',
-							'.tab-title'
+							'Bootstrap v3',
+							'.control-label',
+							'.form-control-static'
+						),
+
+						'foundation64'	=> array(
+
+							'.cell',
+							'.grid-x',
+							'.grid-y' 
 						),
 
 						'foundation6'	=> array(
@@ -6478,12 +6698,11 @@
 							'.hide-for-small-only'
 						),
 
-						'foundation64'	=> array(
+						'foundation5'	=> array(
 
-							'.cell',
-							'.grid-x',
-							'.grid-y' 
-						)
+							'.hide-for-small',
+							'.tab-title'
+						)				
 					)
 				)
 			);

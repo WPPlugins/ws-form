@@ -150,6 +150,10 @@
 
 				} catch(Exception $e) { return $e->getMessage(); }
 
+				// Filter
+				$form_array = apply_filters('wsf_pre_render_' . $form_id, $form_array, $preview);
+				$form_array = apply_filters('wsf_pre_render', $form_array, $preview);
+
 				// Get form HTML
 				$return_value = self::form_html($this->form_instance++, $form_id, $form_array, $published);
 
@@ -228,8 +232,25 @@
 				wp_enqueue_style($this->plugin_name . '-css-framework', $css_file_path, array(), $this->version, 'all');
 			}
 
+			// Form action
+			$form_action = WS_Form_Common::get_api_path() . 'submit';
+
+			// Check for custom form action
+			$form_action_custom = trim(WS_Form_Common::get_object_meta_value((object) $form_array, 'form_action', ''));
+			if($form_action_custom != '') { $form_action = $form_action_custom; }
+
+			// Filter - Form action
+			$form_action = apply_filters('wsf_shortcode_form_action', $form_action);
+
+			// Form method
+			$form_method = 'POST';
+			$form_method = apply_filters('wsf_shortcode_form_method', $form_method);
+
 			// Form wrapper
-			$return_value = sprintf("<form class=\"wsf-form\" id=\"ws-form-%1\$u\" data-id=\"%2\$u\" data-instance-id=\"%1\$u\" method=\"post\" novalidate%3\$s></form>", $form_instance, $form_id, $form_attributes);
+			$return_value = sprintf("<form action=\"%1\$s\" class=\"wsf-form\" id=\"ws-form-%2\$u\" data-id=\"%3\$u\" data-instance-id=\"%2\$u\" method=\"%4\$s\" novalidate%5\$s></form>", $form_action, $form_instance, $form_id, $form_method, $form_attributes);
+
+			// Shortcode filter
+			$return_value = apply_filters('wsf_shortcode', $return_value);
 
 			// Build JSON
 			$form_json = json_encode($form_array);
@@ -283,7 +304,6 @@
 
 				// Should framework CSS be rendered? (WS Form framework only)
 				'css_framework'			=> WS_Form_Common::option_get('css_framework', true),
-
 
 				// Is design enabled?
 				'design'				=> (WS_Form_Common::option_get('css_skin', true)) && (WS_Form_Common::option_get('framework', 'ws-form') == 'ws-form'),

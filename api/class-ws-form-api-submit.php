@@ -97,6 +97,10 @@
 					if($form_array === false) { self::api_throw_error_submit(__('No published form data', 'ws-form')); }
 				}
 
+				// Filter
+				$form_array = apply_filters('wsf_pre_submit_' . $this->ws_form_submit->form_id, $form_array, $preview);
+				$form_array = apply_filters('wsf_pre_submit', $form_array, $preview);
+
 				// Convert to object
 				$form_object = json_decode(json_encode($form_array));
 

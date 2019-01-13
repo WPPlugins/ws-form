@@ -134,6 +134,9 @@
 		this.ecommerce_cart_price_type = false;
 		this.has_ecommerce = false;
 
+
+		// Custom action URL
+		var form_action_custom = false;
 	}
 
 	// Render

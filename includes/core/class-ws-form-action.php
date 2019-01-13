@@ -169,6 +169,10 @@
 			// Get action object
 			$action_obj = self::$actions[$id];
 
+			// Filter
+			$action_obj = apply_filters('wsf_action_pre_post', $action_obj, $form, $submit, $config);
+			$action_obj = apply_filters('wsf_action_pre_post_' . $id, $action_obj, $form, $submit, $config);
+
 			// Run the action
 			$return_value = $action_obj->post($form, $submit, $config);
 

@@ -45,6 +45,9 @@
 			}
 		}
 
+		// Custom action URL
+		this.form_action_custom = (this.form_obj.attr('action') != (ws_form_settings.url + 'submit'));
+
 		// Get activated class
 		var class_validated_array = (typeof this.framework.fields.public.class_form_validated !== 'undefined') ? this.framework.fields.public.class_form_validated : [];
 		this.class_validated = class_validated_array.join(' ');
@@ -1234,7 +1237,7 @@
 				// Form - Submit
 				case 'form_submit' :
 
-					form_obj.submit();
+					this.form_obj.submit();
 					break;
 			}
 
@@ -1566,17 +1569,32 @@
 	// API Call
 	$.WS_Form.prototype.api_call = function(ajax_path, method, params, success_callback, error_callback) {
 
+		var ws_this = this;
+
+
+		// Make AJAX request
+		var url = (ajax_path == 'submit') ? this.form_obj.attr('action') : (ws_form_settings.url + ajax_path);
+
+		// Check for custom action URL
+		if(
+			this.form_action_custom &&
+			((ajax_path == 'submit') || (ajax_path == 'save'))
+		) {
+
+			// Custom action submit
+			this.form_obj.off('submit');
+			this.form_obj.submit();
+			return true;
+		}
 
 		// Defaults
 		if(typeof method === 'undefined') { var method = 'POST'; }
 		if(typeof params === 'undefined') { var params = false; }
 
-		// Make AJAX request
-		var url = ws_form_settings.url + ajax_path;
-
+		// Check for AJAX HTTP method override
 		var ajax_http_method_override = ($.WS_Form.settings_plugin.ajax_http_method_override === true);
 
-		var ws_this = this;
+		// Call AJAX
 		$.ajax({
 
 			method: ajax_http_method_override ? 'POST' : method,
