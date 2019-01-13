@@ -2717,6 +2717,12 @@
 							inits.push('range');
 							break;
 
+						// Password
+						case 'password' :
+
+							var sidebar_html_field = sidebar_html_label + meta_key_options_html + '<input type="password"' + field_attributes + ' value="' + this.html_encode(meta_value) + '"' + ' autocomplete="new-password" />' + sidebar_html_help;
+							break;
+
 						// Email
 						case 'email' :
 

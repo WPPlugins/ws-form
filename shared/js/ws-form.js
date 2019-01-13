@@ -1111,12 +1111,16 @@
 		// Process each parse variable key
 		for(var parse_variables_key in $.WS_Form.parse_variables) {
 
+			if(!$.WS_Form.parse_variables.hasOwnProperty(parse_variables_key)) { continue; }
+
 			if(parse_string.indexOf('#' + parse_variables_key) == -1) { continue; }
 
 			// Process each parse variable
 			var parse_variables = $.WS_Form.parse_variables[parse_variables_key];
 
 			for(var parse_variable in parse_variables['variables']) {
+
+				if(!parse_variables['variables'].hasOwnProperty(parse_variable)) { continue; }
 
 				if(parse_string.indexOf('#' + parse_variable) == -1) { continue; }
 
@@ -1201,6 +1205,8 @@
 
 						// Check each attribute
 						for(var parse_variable_attributes_index in parse_variable_attributes) {
+
+							if(!parse_variable_attributes.hasOwnProperty(parse_variable_attributes_index)) { continue; }
 
 							var parse_variable_attribute = parse_variable_attributes[parse_variable_attributes_index];
 
@@ -1380,6 +1386,8 @@
 
 		for(var breakpoint in framework_breakpoints) {
 
+			if(!framework_breakpoints.hasOwnProperty(breakpoint)) { continue; }
+
 			var column_framework = framework_breakpoints[breakpoint];
 
 			var column_size_value = this.get_object_meta_value(object, 'breakpoint_size_' + breakpoint, '');
@@ -1520,6 +1528,8 @@
 		var mask_lookups = [];
 		for(var key in lookups) {
 
+			if(!lookups.hasOwnProperty(key)) { continue; }
+
 			var value = lookups[key];
 
 			mask_lookups.push({'key': key, 'value': value})
@@ -1530,6 +1540,8 @@
 
 		// Process mask_lookups array
 		for(var lookups_index in mask_lookups) {
+
+			if(!mask_lookups.hasOwnProperty(lookups_index)) { continue; }
 
 			var lookup = mask_lookups[lookups_index];
 			var key = lookup['key'];
@@ -1651,7 +1663,7 @@
 		// Find cookie
 		var decodedCookie = decodeURIComponent(document.cookie);
 		var ca = decodedCookie.split(';');
-		for(var i = 0; i <ca.length; i++) {
+		for(var i = 0; i < ca.length; i++) {
 
 			var c = ca[i];
 
@@ -1851,6 +1863,8 @@
 
 			var rows = action.groups[0].rows;
 			for(var row_index in rows) {
+
+				if(!rows.hasOwnProperty(row_index)) { continue; }
 
 				var row = rows[row_index];
 
@@ -2098,6 +2112,8 @@
 		var meta_key_parse_variables = this.get_field_value_fallback(field.type, label_position, 'meta_key_parse_variables', []);
 		for(var meta_key_parse_variables_index in meta_key_parse_variables) {
 
+			if(!meta_key_parse_variables.hasOwnProperty(meta_key_parse_variables_index)) { continue; }
+
 			// Get meta value
 			var meta_key = meta_key_parse_variables[meta_key_parse_variables_index];
 			var meta_value = this.get_object_meta_value(field, meta_key, '');
@@ -2217,6 +2233,8 @@
 			// Run through each custom attribute
 			for(var mask_field_attributes_custom_index in mask_field_attributes_custom) {
 
+				if(!mask_field_attributes_custom.hasOwnProperty(mask_field_attributes_custom_index)) { continue; }
+
 				// Get custom attribute name/value pair
 				var mask_field_attribute_custom = mask_field_attributes_custom[mask_field_attributes_custom_index];
 
@@ -2326,6 +2344,8 @@
 			// Run through each data mask field
 			for(var mask_row_lookup_key in mask_row_lookups) {
 
+				if(!mask_row_lookups.hasOwnProperty(mask_row_lookup_key)) { continue; }
+
 				// Read data mask field value (this will be the  ID for that data grid column)
 				var mask_row_lookup 		= mask_row_lookups[mask_row_lookup_key];
 				var mask_row_lookup_value 	= this.get_object_meta_value(field, mask_row_lookup, false, false, true);
@@ -2336,6 +2356,8 @@
 				// Run through the data grid columns until we find the ID
 				var data_column_index = false;
 				for(var data_columns_index in data_columns) {
+
+					if(!data_columns.hasOwnProperty(data_columns_index)) { continue; }
 
 					var data_column = data_columns[data_columns_index];
 					var data_column_id = data_column.id;
@@ -2357,6 +2379,8 @@
 
 			// Cycle through groups
 			for(var data_group_index in data_groups) {
+
+				if(!data_groups.hasOwnProperty(data_group_index)) { continue; }
 
 				// Mask values
 				var mask_values_group = $.extend(true, {}, mask_values_field);
@@ -2394,7 +2418,7 @@
 				if(mask_group_use && mask_field_label_hide_group) { mask_field_label = ''; }
 
 				// Get group rows (If there are no rows, data_group.rows = undefined)
-				var group = ''
+				var group = '';
 				if(typeof(data_group.rows) !== 'undefined') {
 
 					var data_rows = data_group.rows;
@@ -2404,6 +2428,8 @@
 
 					// Cycle through rows
 					for(var data_row_index in data_rows) {
+
+						if(!data_rows.hasOwnProperty(data_row_index)) { continue; }
 
 						// Get row of data from data grid
 						var data_row = data_rows[data_row_index];
@@ -2419,6 +2445,8 @@
 
 						// Mask values - Data mask fields
 						for(var mask_row_lookup in mask_row_lookup_array) {
+
+							if(!mask_row_lookup_array.hasOwnProperty(mask_row_lookup)) { continue; }
 
 							var data_column_index = mask_row_lookup_array[mask_row_lookup];
 							mask_values_row[mask_row_lookup] = this.parse_variables_process(data_row['data'][data_column_index]);
@@ -2769,12 +2797,16 @@
 
 		for(var key in fieldsets) {
 
+			if(!fieldsets.hasOwnProperty(key)) { continue; }
+
 			var fieldset = fieldsets[key];
 
 			// Render fieldset variables
 			if(typeof fieldset.meta_keys !== 'undefined') {
 
 				for(var key in fieldset.meta_keys) {
+
+					if(!fieldset.meta_keys.hasOwnProperty(key)) { continue; }
 
 					var meta_key = fieldset.meta_keys[key];
 
@@ -2863,6 +2895,8 @@
 		if(mask_attributes !== false) {
 
 			for(var mask_attributes_key in mask_attributes) {
+
+				if(!mask_attributes.hasOwnProperty(mask_attributes_key)) { continue; }
 
 				var mask_attribute_meta_key = mask_attributes[mask_attributes_key];
 

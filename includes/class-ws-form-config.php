@@ -2131,6 +2131,7 @@
 							__('Conversion Tracking (PRO)', 'ws-form'),
 							__('Run WordPress Hook (PRO)', 'ws-form'),
 							__('Run JavaScript (PRO)', 'ws-form'),
+							__('Push to Custom API (PRO)', 'ws-form'),
 						)
 					),
 

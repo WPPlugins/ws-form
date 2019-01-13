@@ -753,7 +753,7 @@
 		public function api_call($endpoint, $path = '', $method = 'GET', $body = null, $headers = array(), $authentication = 'basic', $username = false, $password = false, $accept = 'application/json', $content_type = 'application/json') {
 
 			// Build query string
-			$query_string = (($body !== null) && ($method == 'GET')) ? '?' . http_build_query($body): '';
+			$query_string = (($body !== null) && ($method == 'GET')) ? '?' . http_build_query($body) : '';
 
 			// Filters
 			$timeout = apply_filters('wsf_api_call_timeout', WS_FORM_API_CALL_TIMEOUT);

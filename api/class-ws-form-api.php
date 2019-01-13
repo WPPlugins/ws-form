@@ -4,7 +4,6 @@
 
 		public $error;
 		public $error_message;
-		public $error_debug;
 		public $error_code;
 
 		protected $loader;
@@ -13,7 +12,6 @@
 
 			$this->error = false;
 			$this->error_message = '';
-			$this->error_debug = true;
 			$this->error_code = 0;
 		}
 

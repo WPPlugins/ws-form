@@ -187,6 +187,8 @@
 		// Clear fields
 		for(var key in this.field_data_cache) {
 
+			if(!this.field_data_cache.hasOwnProperty(key)) { continue; }
+
 			var field = this.field_data_cache[key];
 
 			// Only process on submit save fields
@@ -669,6 +671,8 @@
 		// Set up form validation events
 		for(var field_index in this.field_data_cache) {
 
+			if(!this.field_data_cache.hasOwnProperty(field_index)) { continue; }
+
 			var field_type = this.field_data_cache[field_index].type;
 			var field_type_config = $.WS_Form.field_type_cache[field_type];
 
@@ -722,6 +726,8 @@
 
 		// Execute hooks and pass form_valid to them
 		for(var hook_index in this.form_validation_real_time_hooks) {
+
+			if(!this.form_validation_real_time_hooks.hasOwnProperty(hook_index)) { continue; }
 
 			var hook = this.form_validation_real_time_hooks[hook_index];
 
@@ -838,6 +844,8 @@
 		var process_required = false;
 
 		for(var action_index in actions) {
+
+			if(!actions.hasOwnProperty(action_index)) { continue; }
 
 			var action_single = actions[action_index];
 
@@ -1505,6 +1513,8 @@
 
 		 		for(var error_index in response.data.errors) {
 
+					if(!response.data.errors.hasOwnProperty(error_index)) { continue; }
+
 		 			var error_message = response.data.errors[error_index];
 		 			ws_this.action_message(error_message, 'danger', 'before', 4000, false, false, false, false, true);
 		 		}
@@ -1845,6 +1855,8 @@
 
 		// Run through each input that accepts text
 		for(var field_id in this.field_data_cache) {
+
+			if(!this.field_data_cache.hasOwnProperty(field_id)) { continue; }
 
 			var field = this.field_data_cache[field_id];
 
