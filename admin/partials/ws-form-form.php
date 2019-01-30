@@ -20,7 +20,7 @@
 
 	if(WS_Form_Common::can_user('import_form')) {
 ?>
-<button class="wsf-button wsf-button-small" data-action="wsf-form-upload"><?php WS_Form_Common::render_icon_16_svg('upload'); ?> <?php _e('Import', 'ws-form'); ?></button>
+<button class="wsf-button wsf-button-small" data-action-button="wsf-form-upload"><?php WS_Form_Common::render_icon_16_svg('upload'); ?> <?php _e('Import', 'ws-form'); ?></button>
 <?php
 	}
 ?>
@@ -71,6 +71,13 @@
 		// On load
 		$(function() {
 
+			// Manually inject language strings (Avoids having to call the full config)
+			$.WS_Form.settings_form = [];
+			$.WS_Form.settings_form.language = [];
+			$.WS_Form.settings_form.language['draft'] = '<?php _e('Draft', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['publish'] = '<?php _e('Published', 'ws-form'); ?>';
+
+			// Initialize WS Form
 			var wsf_obj = new $.WS_Form();
 			wsf_obj.wp_list_table_form();
 			$('#wsf-form-table h1').html('<?php echo __('Drop file to upload', 'ws-form'); ?>');

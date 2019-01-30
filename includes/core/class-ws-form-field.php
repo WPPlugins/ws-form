@@ -338,9 +338,10 @@
 			// Check for field ID in $field
 			if(isset($field['id']) && !$new) { $this->id = absint($field['id']); }
 			if($new) {
+
 				$this->id = 0;
-				$field_id_old = absint($field['id']);
-				unset($field['id']);
+				$field_id_old = (isset($field['id'])) ? $field['id'] : 0;		// Do not convert to in, some imported forms require strings for keys (e.g. '1.3')
+				if(isset($field['id'])) { unset($field['id']); }
 			}
 
 			// Check for label
@@ -353,7 +354,30 @@
 
 			// Update / Insert
 			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $field, 'field', $this->id);
-			if($new) { $this->new_lookup['field'][$field_id_old] = $this->id; }
+			if($new) {
+
+				if($field_id_old) { $this->new_lookup['field'][$field_id_old] = $this->id; }
+				if(
+					isset($field['meta']) &&
+					isset($field['meta']['parent_id']) &&
+					$field['meta']['parent_id'] &&
+					!isset($this->new_lookup['field'][$field['meta']['parent_id']])
+				) {
+
+					$this->new_lookup['field'][$field['meta']['parent_id']] = $this->id;
+				}
+			}
+
+			// Base meta for new records
+			if(!isset($field['meta']) || !is_array($field['meta'])) { $field['meta'] = array(); }
+			if($new) {
+
+				$this->type = $field['type'];
+				$meta_data = self::db_check_type();
+				$meta_keys = WS_Form_Config::get_meta_keys();
+				$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
+				$field['meta'] = array_merge($meta_data_array, $field['meta']);
+			}
 
 			// Update meta
 			if(isset($field['meta'])) {
@@ -361,8 +385,10 @@
 				$ws_form_meta = New WS_Form_Meta();
 				$ws_form_meta->object = 'field';
 				$ws_form_meta->parent_id = $this->id;
-				$ws_form_meta->db_update_from_array($field['meta']);
+				$ws_form_meta->db_update_from_array($field['meta'], $this->new_lookup['field']);
 			}
+
+			$this->previous_id = $this->id;
 		}
 
 		// Push all fields from array
@@ -442,7 +468,7 @@
 
 				if(isset($types['types'][$this->type])) { return $types['types'][$this->type]; }
 			}
-			parent::db_throw_error(__('Invalid field type', 'ws-form'));
+			parent::db_throw_error(sprintf(__('Invalid field type: %s', 'ws-form'), $this->type));
 		}
 
 		// Check licensed

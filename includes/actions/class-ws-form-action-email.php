@@ -72,8 +72,14 @@
 			$email_to = array();
 			foreach($this->tos as $to) {
 
-				$to_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($to['action_' . $this->id . '_email'], $form, $submit, 'text/plain'), ($to['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($to['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-				if($to_full !== false) { $email_to[] = $to_full; }
+				// Explode in case the email addresses are comma separated
+				$to_array = explode(',', $to['action_' . $this->id . '_email']);
+				foreach($to_array as $to_email) {
+
+					$to_email = trim($to_email);
+					$to_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($to_email, $form, $submit, 'text/plain'), ($to['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($to['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
+					if($to_full !== false) { $email_to[] = $to_full; }
+				}
 			}
 			if(count($email_to) == 0) { self::error(__("Invalid 'to' email address(es)", 'ws-form')); }
 
@@ -100,8 +106,15 @@
 
 				foreach($this->ccs as $cc) {
 
-					$cc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($cc['action_' . $this->id . '_email'], $form, $submit, 'text/plain'), ($cc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($cc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-					if($cc_full !== false) { $email_headers[] = 'Cc: ' . $cc_full; }
+					// Explode in case the email addresses are comma separated
+					$cc_array = explode(',', $cc['action_' . $this->id . '_email']);
+					foreach($cc_array as $cc_email) {
+
+						$cc_email = trim($cc_email);
+
+						$cc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($cc_email, $form, $submit, 'text/plain'), ($cc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($cc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
+						if($cc_full !== false) { $email_headers[] = 'Cc: ' . $cc_full; }
+					}
 				}
 			}
 
@@ -110,8 +123,15 @@
 
 				foreach($this->bccs as $bcc) {
 
-					$bcc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($bcc['action_' . $this->id . '_email'], $form, $submit, 'text/plain'), ($bcc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($bcc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-					if($bcc_full !== false) { $email_headers[] = 'Bcc: ' . $bcc_full; }
+					// Explode in case the email addresses are comma separated
+					$bcc_array = explode(',', $bcc['action_' . $this->id . '_email']);
+					foreach($bcc_array as $bcc_email) {
+
+						$bcc_email = trim($bcc_email);
+
+						$bcc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($bcc_email, $form, $submit, 'text/plain'), ($bcc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($bcc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
+						if($bcc_full !== false) { $email_headers[] = 'Bcc: ' . $bcc_full; }
+					}
 				}
 			}
 

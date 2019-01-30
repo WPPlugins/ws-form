@@ -9,7 +9,7 @@
 	 * Plugin Name:       WS Form
 	 * Plugin URI:        https://wsform.com/
 	 * Description:       Build Better WordPress Forms
-	 * Version:           1.2.20
+	 * Version:           1.3.0
 	 * Author:            Westguard Solutions
 	 * Author URI:        https://wsform.com/
 	 * License:           GPL-2.0+
@@ -38,7 +38,7 @@
 		define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 		define('WS_FORM_UPLOAD_DIR', 'ws-form');
 		define('WS_FORM_IDENTIFIER', 'ws_form');
-		define('WS_FORM_VERSION', '1.2.20');
+		define('WS_FORM_VERSION', '1.3.0');
 		define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 		define('WS_FORM_SHORTCODE', 'ws_form');
 		define('WS_FORM_CAPABILITY_PREFIX', 'wsf_');
@@ -56,7 +56,7 @@
 		define('WS_FORM_RESTFUL_NAMESPACE', 'ws-form/v1');
 
 		define('WS_FORM_STATUS_FORM', 'draft,publish,trash');
-		define('WS_FORM_STATUS_SUBMIT', 'draft,publish,error,trash');
+		define('WS_FORM_STATUS_SUBMIT', 'draft,publish,error,spam,trash');
 
 		define('WS_FORM_COMPATIBILITY_NAME', 'caniuse.com');
 		define('WS_FORM_COMPATIBILITY_URL', 'https://caniuse.com');

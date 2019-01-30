@@ -72,7 +72,7 @@
 <div id="titlediv">
 <div id="titlewrap">
 
-<label class="screen-reader-text" id="title-prompt-text" for="title"><?php _e('Form Name'); ?></label>
+<label class="screen-reader-text" id="title-prompt-text" for="title"><?php _e('Form Name', 'ws-form'); ?></label>
 <input type="text" id="title" class="wsf-field" data-action="wsf-form-label" name="form_label" size="30" value="" spellcheck="true" autocomplete="off" />
 
 </div>
@@ -110,10 +110,6 @@
 
 </div>
 <!-- /Wrapper -->
-
-<!-- WS Editor -->
-<div id="wsf-text-editor-home" style="display: none;"><?php wp_editor('', 'wsf-text-editor'); ?></div>
-<!-- /WS Editor -->
 
 <script>
 

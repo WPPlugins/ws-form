@@ -12,25 +12,25 @@
 
 			foreach($fields as $field) {
 
-				$field = trim($field);
+				if(!is_null($field)) { $field = trim($field); }
 				$value = '';
-				$is_integer = false;
+				$format_set = false;
 
 				// Set value if found
-				if(isset($array[$field])) { $value = $array[$field]; }
+				if(array_key_exists($field, $array)) { $value = $array[$field]; }
 
 				switch($field) {
 
 					case 'parent_section_id' :
 
 						if($insert) { $value = 0; }
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'child_count' :
 
 						if($insert) { $value = 0; }
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'date_added' :
@@ -45,39 +45,43 @@
 
 					case 'user_id' :
 
-						$value = WS_Form_Common::get_user_id(false);
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'sort_index' :
 
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'form_id' :
 
 						if($insert) { $value = $this->form_id; }
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'group_id' :
 
 						if($insert) { $value = $this->group_id; }
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
 					case 'section_id' :
 
 						if($insert) { $value = $this->section_id; }
-						$is_integer = true;
+						$format_set = '%d';
 						break;
 
-					default :
+					case 'spam_level' :
 
+						$format_set = '%d';
+						break;
 				}
 
+				// Check for null values
+				if(is_null($value)) { $format_set = null; }
+
 				$data[$field] = $value;
-				$format[] = $is_integer ? '%d' : '%s';
+				$format[] = ($format_set !== false) ? $format_set : '%s';
 			}
 
 			return array('data' => $data, 'format' => $format);

@@ -55,73 +55,75 @@ final class WS_Form {
 	// Load the required dependencies for this plugin.
 	private function load_dependencies() {
 
-		$plugin_path = plugin_dir_path(dirname(__FILE__));
+		// WP_List_Table
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/wp/class-wp-list-table-ws-form.php';
 
 		// Configuration (Options, field types, field variables)
-		require_once $plugin_path . 'includes/class-ws-form-config.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-config.php';
 
 		// The class responsible for orchestrating the actions and filters of the core plugin.
-		require_once $plugin_path . 'includes/class-ws-form-loader.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-loader.php';
 
 		// The class responsible for defining internationalization functionality of the plugin.
-		require_once $plugin_path . 'includes/class-ws-form-i18n.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-i18n.php';
 
 		// The class responsible for customizing
-		require_once $plugin_path . 'includes/class-ws-form-customize.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-customize.php';
 
 		// The classes responsible for populating WP List Tables
-		require_once $plugin_path . 'admin/class-ws-form-wp-list-table-form.php';
-		require_once $plugin_path . 'admin/class-ws-form-wp-list-table-submit.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-form.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-submit.php';
 
 		// The class responsible for defining all actions that occur in the admin area.
-		require_once $plugin_path . 'admin/class-ws-form-admin.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-admin.php';
 
 		// The class responsible for defining all actions that occur in the public-facing side of the site.
-		require_once $plugin_path . 'public/class-ws-form-public.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'public/class-ws-form-public.php';
 
 		// The class responsible for managing form previews.
-		require_once $plugin_path . 'public/class-ws-form-preview.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'public/class-ws-form-preview.php';
 
 		// The class responsible for the widget
-		require_once $plugin_path . 'includes/class-ws-form-widget.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-widget.php';
 
 		// Core
-		require_once $plugin_path . 'includes/core/class-ws-form-core.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-core.php';
 
 		// Object classes
-		require_once $plugin_path . 'includes/core/class-ws-form-meta.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-form.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-group.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-section.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-field.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-submit-meta.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-submit.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-wizard.php';
-		require_once $plugin_path . 'includes/core/class-ws-form-css.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-meta.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-group.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-section.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-field.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit-meta.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-wizard.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-css.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form-stat.php';
 
 		// Object classes - Actions
-		require_once $plugin_path . 'includes/core/class-ws-form-action.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-action.php';
 
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-akismet.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-database.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-message.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-redirect.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-email.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-data-erasure-request.php';
-		require_once $plugin_path . 'includes/actions/class-ws-form-action-data-export-request.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-akismet.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-database.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-message.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-redirect.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-email.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-erasure-request.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-export-request.php';
 
 		// API core
-		require_once $plugin_path . 'api/class-ws-form-api.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api.php';
 
 		// API
-		require_once $plugin_path . 'api/class-ws-form-api-helper.php';
-		require_once $plugin_path . 'api/class-ws-form-api-config.php';
-		require_once $plugin_path . 'api/class-ws-form-api-form.php';
-		require_once $plugin_path . 'api/class-ws-form-api-group.php';
-		require_once $plugin_path . 'api/class-ws-form-api-section.php';
-		require_once $plugin_path . 'api/class-ws-form-api-field.php';
-		require_once $plugin_path . 'api/class-ws-form-api-submit.php';
-		require_once $plugin_path . 'api/class-ws-form-api-wizard.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-helper.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-config.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-form.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-group.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-section.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-field.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-submit.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-wizard.php';
 
 		$this->loader = new WS_Form_Loader();
 	}
@@ -157,8 +159,6 @@ final class WS_Form {
 		$this->loader->add_action('admin_notices', 'WS_Form_Common', 'admin_messages_render');
 		$this->loader->add_action('customize_register', $plugin_admin, 'customize_register');
 		$this->loader->add_filter('plugin_action_links_' . WS_FORM_PLUGIN_BASENAME, $plugin_admin, 'plugin_action_links');
-		$this->loader->add_filter('mce_buttons', $plugin_admin, 'mce_buttons');
-		$this->loader->add_filter('tiny_mce_before_init', $plugin_admin, 'tiny_mce_before_init');
 		$this->loader->add_filter('dashboard_glance_items', $plugin_admin, 'dashboard_glance_items');
 	}
 

@@ -141,7 +141,7 @@
 				'action_' . $this->id . '_message'	=> array(
 
 					'label'						=>	__('Message', 'ws-form'),
-					'type'						=>	'textarea',
+					'type'						=>	'text_editor',
 					'help'						=>	__('Message shown on the form', 'ws-form'),
 					'default'					=>	__('Thank you for your inquiry', 'ws-form')
 				),

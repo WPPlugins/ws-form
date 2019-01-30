@@ -30,6 +30,9 @@
 
 			try {
 
+				// Mark as viewed
+				$this->ws_form_submit->db_set_viewed();
+
 				// Send JSON response
 				self::api_json_response($this->ws_form_submit->db_read());
 
@@ -105,7 +108,7 @@
 				$form_object = json_decode(json_encode($form_array));
 
 				// Spam protection - Honeypot
-				$honeypot_hash = ($form_object->published_checksum != '') ? $form_object->published_checksum : 'honeypot_unpublished';
+				$honeypot_hash = ($form_object->published_checksum != '') ? $form_object->published_checksum : 'honeypot_unpublished_' . $this->ws_form_submit->form_id;
 				$honeypot_value = WS_Form_Common::get_query_var("field_$honeypot_hash");
 				if($honeypot_value != '') { self::api_throw_error_submit(__('Spam protection error', 'ws-form')); }
 
@@ -260,6 +263,23 @@
 
 			// Add errors to response
 			if(isset($action_complete_array['errors']) && is_array($action_complete_array['errors']) && count($action_complete_array['errors']) > 0) { $json_response['errors'] = $action_complete_array['errors']; }
+
+			// Log save or submit
+			$ws_form_form_stat = new WS_Form_Form_Stat();
+			$ws_form_form_stat->form_id = $this->ws_form_submit->form_id;
+
+			switch($post_mode) {
+
+				case 'save' :
+
+					$ws_form_form_stat->db_add_save();
+					break;
+
+				case 'submit' :
+
+					$ws_form_form_stat->db_add_submit();
+					break;
+			}
 
 			// Send response
 			self::api_json_response_submit($json_response);
@@ -451,6 +471,70 @@
 
 			// Stop execution
 			exit;
+		}
+
+		// API - PUT - Starred - On
+		public function api_put_starred_on($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
+
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->id = self::api_get_id($parameters);
+
+			// Publish
+			$ws_form_submit->db_set_starred(true);
+
+			// Send JSON response
+			parent::api_json_response([], false, false, false);
+		}
+
+		// API - PUT - Starred - Off
+		public function api_put_starred_off($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
+
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->id = self::api_get_id($parameters);
+
+			// Publish
+			$ws_form_submit->db_set_starred(false);
+
+			// Send JSON response
+			parent::api_json_response([], false, false, false);
+		}
+
+		// API - PUT - Viewed - On
+		public function api_put_viewed_on($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
+
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->id = self::api_get_id($parameters);
+
+			// Publish
+			$ws_form_submit->db_set_viewed(true);
+
+			// Send JSON response
+			parent::api_json_response([], false, false, false);
+		}
+
+		// API - PUT - Viewed - Off
+		public function api_put_viewed_off($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
+
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->id = self::api_get_id($parameters);
+
+			// Publish
+			$ws_form_submit->db_set_viewed(false);
+
+			// Send JSON response
+			parent::api_json_response([], false, false, false);
 		}
 
 		// Get form ID

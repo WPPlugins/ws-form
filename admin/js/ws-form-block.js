@@ -69,7 +69,7 @@ register_block_type('wsf-block/form-add', {
 			for(var form_index in wsf_settings_block.forms) {
 
 				var form = wsf_settings_block.forms[form_index];
-				options.push(el('option', { value: form.id }, form.label));
+				options.push(el('option', { value: form.id }, form.label + ' (ID: ' + form.id + ')'));
 			}
 
 			children.push(

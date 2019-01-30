@@ -4,17 +4,20 @@
 
 		public $id;
 		public $form_id;
-		public $hash;
-		public $duration;
-		public $count_submit;
-		public $meta;
-		public $meta_protected;
-		public $actions;
-		public $preview;
 		public $date_added;
 		public $date_updated;
 		public $date_expire;
+		public $user_id;
+		public $hash;
+		public $duration;
+		public $count_submit;
+		public $status;
+		public $actions;
+		public $preview;
 		public $spam_level;
+
+		public $meta;
+		public $meta_protected;
 
 		public $event;
 
@@ -28,9 +31,9 @@
 		public $table_name;
 		public $table_name_meta;
 
-		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,status,actions,preview,spam_level';
-		const DB_UPDATE = 'form_id,date_updated,user_id,hash,actions';
-		const DB_SELECT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,status,actions,preview,spam_level,id';
+		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level';
+		const DB_UPDATE = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed';
+		const DB_SELECT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,id';
 
 		public function __construct() {
 
@@ -41,7 +44,7 @@
 			$this->table_name = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit';
 			$this->table_name_meta = $this->table_name . '_meta';
 			$this->hash = '';
-			$this->status = 'publish';
+			$this->status = 'draft';
 			$this->duration = 0;
 			$this->count_submit = 0;
 			$this->meta = array();
@@ -73,7 +76,7 @@
 			global $wpdb;
 
 			// get_user_id(false) = Does not exit on zero
-			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', '%s', '%s', %u, %s);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), 'draft', esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level));
+			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', %u, %u, '%s', '%s', %u, %s);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), $this->duration, $this->count_submit, esc_sql($this->status), esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level));
 			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adding submit', 'ws-form')); }
 
 			// Get inserted ID
@@ -115,6 +118,9 @@
 				$this->meta = self::db_get_submit_meta($return_array);
 				$return_array['meta'] = $this->meta;
 			}
+
+			// Preview to boolean
+			if(isset($this->preview)) { $this->preview = $return_array['preview'] = (bool) $this->preview; }
 
 			// Get user data
 			if($get_expanded) {
@@ -375,7 +381,7 @@
 			// Read the submit status
 			self::db_read(false, false);
 
-			if($this->status == 'trash') { $permanent_delete = true; }
+			if(in_array($this->status, array('spam', 'trash'))) { $permanent_delete = true; }
 
 			// If status is trashed, do a permanent delete of the data
 			if($permanent_delete) {
@@ -584,13 +590,13 @@
 			// User capability check
 			if(!WS_Form_Common::can_user('read_submission')) { return false; }
 
-			if(!WS_Form_Common::check_form_status($status, false)) { $status = ''; }
+			if(!WS_Form_Common::check_submit_status($status, false)) { $status = ''; }
 			if($form_id == 0) { return 0; }
 
 			global $wpdb;
 
 			$sql = sprintf("SELECT COUNT(id) FROM %s WHERE", $this->table_name);
-			if($status == '') { $sql .= " NOT(status = 'trash')"; } else { $sql .= " status = '$status'"; }
+			if($status == '') { $sql .= " NOT(status = 'trash' OR status = 'spam')"; } else { $sql .= " status = '$status'"; }
 			$sql .= " AND form_id = $form_id;";
 
 			$form_count = $wpdb->get_var($sql);
@@ -699,6 +705,39 @@
 			self::db_set_status('draft');
 		}
 
+		// Set starred on / off
+		public function db_set_starred($starred = true) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('edit_submission')) { parent::api_access_denied(); }
+
+			self::db_check_id();
+
+			global $wpdb;
+
+			// Build SQL
+			$sql = sprintf("UPDATE %s SET starred = %u WHERE id = %u LIMIT 1;", $this->table_name, ($starred ? 1 : 0), $this->id);
+
+			// Update submit record
+			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error setting starred status', 'ws-form')); }
+		}
+
+		// Set a submit record as viewed
+		public function db_set_viewed($viewed = true) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('read_submission')) { return false; }
+
+			// Check ID
+			self::db_check_id();
+
+			global $wpdb;
+
+			// Set viewed true
+			$sql = sprintf("UPDATE %s SET viewed = %u WHERE id=%u LIMIT 1", $this->table_name, ($viewed ? 1 : 0), $this->id);
+			if($wpdb->query($sql) === false) { parent::error(__('Error updating viewed status', 'ws-form')); }
+		}
+
 		// Set status of submit
 		public function db_set_status($status) {
 
@@ -706,19 +745,37 @@
 
 			self::db_check_id();
 
-			// Ensure provided form status is valid
+			// Mark As Spam
+			switch($status) {
+
+				case 'spam' :
+
+					$sql = sprintf("UPDATE %s SET status = '%s', spam_level = 100 WHERE id = %u LIMIT 1;", $this->table_name, esc_sql($status), $this->id);
+					break;
+
+				case 'not_spam' :
+
+					$status = 'publish';
+					$sql = sprintf("UPDATE %s SET status = '%s', spam_level = 0 WHERE id = %u LIMIT 1;", $this->table_name, esc_sql($status), $this->id);
+					break;
+
+				default :
+
+					$sql = sprintf("UPDATE %s SET status = '%s' WHERE id = %u LIMIT 1;", $this->table_name, esc_sql($status), $this->id);
+			}
+
+			// Ensure provided submit status is valid
 			self::db_check_status($status);
 
 			global $wpdb;
 
-			// Update form record
-			$sql = sprintf("UPDATE %s SET status = '%s' WHERE id = %u LIMIT 1;", $this->table_name, esc_sql($status), $this->id);
+			// Update submit record
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error setting submit status', 'ws-form')); }
 
 			return true;
 		}
 
-		// Check form status
+		// Check submit status
 		public function db_check_status($status) {
 
 			// Check status is valid
@@ -736,6 +793,7 @@
 				case 'draft' : 		return __('In Progress', 'ws-form'); break;
 				case 'publish' : 	return __('Submitted', 'ws-form'); break;
 				case 'error' : 		return __('Error', 'ws-form'); break;
+				case 'spam' : 		return __('Spam', 'ws-form'); break;
 				case 'trash' : 		return __('Trash', 'ws-form'); break;
 				default :			return $status;
 			}

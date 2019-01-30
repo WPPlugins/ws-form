@@ -10,7 +10,7 @@
 
 		const DB_INSERT = 'label,user_id,date_added,date_updated,version';
 		const DB_UPDATE = 'label,user_id,date_updated';
-		const DB_SELECT = 'label,status,checksum,published_checksum,count_submit,id';
+		const DB_SELECT = 'label,status,checksum,published_checksum,count_stat_view,count_stat_save,count_stat_submit,count_submit,id';
 
  		const FILE_ACCEPTED_MIME_TYPES = 'application/json';
 
@@ -225,6 +225,25 @@
 			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error publishing form', 'ws-form')); }
 		}
 
+		// Set - Published
+		public function db_draft() {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('publish_form')) { return false; }
+
+			global $wpdb;
+
+			// Set form as published
+			$sql = sprintf("UPDATE %s SET status = 'draft', date_publish = '', date_updated = '%s', published = '', published_checksum = '' WHERE id = %u LIMIT 1;", $this->table_name, WS_Form_Common::get_mysql_date(), $this->id);
+			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error drafting form', 'ws-form')); }
+
+			// Read full form
+			$form = self::db_read(true, true);
+
+			// Update checksum
+			self::db_checksum();
+		}
+
 		// Import reset
 		public function db_import_reset() {
 
@@ -258,7 +277,7 @@
 			global $wpdb;
 
 			// Update count submit on all forms
-			if($count_submit_update_all) { self::db_count_submit_update_all(); }
+			if($count_submit_update_all) { self::db_count_update_all(); }
 
 			// Get form data
 			$select = self::DB_SELECT;
@@ -309,6 +328,11 @@
 				$ws_form_group = New WS_Form_Group();
 				$ws_form_group->form_id = $this->id;
 				$ws_form_group->db_delete_by_form();
+
+				// Delete form stats
+				$ws_form_form_stat = New WS_Form_Form_Stat();
+				$ws_form_form_stat->form_id = $this->id;
+				$ws_form_form_stat->db_delete();
 
 				// Delete form
 				$sql = sprintf("DELETE FROM %s WHERE id = %u;", $this->table_name, $this->id);
@@ -433,7 +457,7 @@
 		}
 
 		// Update all count_submit values
-		public function db_count_submit_update_all() {
+		public function db_count_update_all() {
 
 			// Update form submit count
 			global $wpdb;
@@ -447,25 +471,39 @@
 				$this->id = $form['id'];
 
 				// Update
-				self::db_count_submit_update();
+				self::db_count_update();
 			}
 		}
 
 		// Set count_submit
-		public function db_count_submit_update() {
+		public function db_count_update($stats = true) {
 
 			global $wpdb;
 
 			self::db_check_id();
 
-			// Get number of times this form was submitted
-			$ws_form_submit = New WS_Form_Submit();
-			$ws_form_submit->form_id = $this->id;
-			$count_submit_form = $ws_form_submit->db_get_count_submit_form();
+			// Get form stat totals
+			$ws_form_form_stat = New WS_Form_Form_Stat();
+			$ws_form_form_stat->form_id = $this->id;
+			$count_array = $ws_form_form_stat->db_get_counts();
 
-			// Update form record
-			$sql = sprintf("UPDATE %s SET count_submit = %u WHERE id = %u LIMIT 1;", $this->table_name, absint($count_submit_form), $this->id);
-			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error updating count_submit', 'ws-form')); }
+			if($stats) {
+
+				// Get form submit total
+				$ws_form_submit = New WS_Form_Submit();
+				$ws_form_submit->form_id = $this->id;
+				$count_submit = $ws_form_submit->db_get_count_submit_form();
+
+				// Update form record
+				$sql = sprintf("UPDATE %s SET count_stat_view = %u, count_stat_save = %u, count_stat_submit = %u, count_submit = %u WHERE id = %u LIMIT 1;", $this->table_name, absint($count_array['count_view']), absint($count_array['count_save']), absint($count_array['count_submit']), $count_submit, $this->id);
+				if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error updating counts', 'ws-form')); }
+
+			} else {
+
+				// Update form record
+				$sql = sprintf("UPDATE %s SET count_submit = %u WHERE id = %u LIMIT 1;", $this->table_name, $count_submit, $this->id);
+				if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error updating submit count', 'ws-form')); }
+			}
 		}
 
 		// Get checksum of current form and store it to database
@@ -536,10 +574,22 @@
 			// Check for form ID in $form
 			if(isset($form['id']) && !$new) { $this->id = absint($form['id']); }
 
-			self::db_check_id();
+			if(!$new) { self::db_check_id(); }
 
 			// Update / Insert
 			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $form, 'form', $this->id, false);
+
+			// Base meta for new records
+			if(!isset($form['meta']) || !is_array($form['meta'])) { $form['meta'] = array(); }
+			if($new) {
+
+				$settings_form_admin = WS_Form_Config::get_settings_form_admin();
+				$meta_data = $settings_form_admin['sidebars']['form']['meta'];
+				$meta_keys = WS_Form_Config::get_meta_keys();
+				$meta_keys = apply_filters('wsf_form_create_meta_keys', $meta_keys);
+				$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
+				$form['meta'] = array_merge($meta_data_array, $form['meta']);
+			}
 
 			// Update meta
 			$ws_form_meta = New WS_Form_Meta();
@@ -744,6 +794,16 @@
 									$metas->{$meta_key}[$repeater_key]->ws_form_field = $this->new_lookup['field'][$meta_value];
 								}
 							}
+
+							foreach($repeater_row as $key => $value) {
+
+								// String replace
+								foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+
+									$metas->{$meta_key}[$repeater_key]->{$key} = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '',$metas->{$meta_key}[$repeater_key]->{$key});
+									$metas->{$meta_key}[$repeater_key]->{$key} = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $metas->{$meta_key}[$repeater_key]->{$key});
+								}
+							}
 						}
 
 					} else {
@@ -751,13 +811,13 @@
 						if(isset($this->new_lookup['field']) && isset($this->new_lookup['field'][$meta_value])) {
 							$metas->{$meta_key} = $this->new_lookup['field'][$meta_value];
 						}
-					}
 
-					// String replace
-					foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
+						// String replace
+						foreach($this->new_lookup['field'] as $field_id_old => $field_id_new) {
 
-						$metas->{$meta_key} = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $metas->{$meta_key});
-						$metas->{$meta_key} = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $metas->{$meta_key});
+							$metas->{$meta_key} = str_replace('#field(' . $field_id_old . ')', ($field_id_new != '') ? '#field(' . $field_id_new . ')' : '', $metas->{$meta_key});
+							$metas->{$meta_key} = str_replace('#ecommerce_field_price(' . $field_id_old . ')', ($field_id_new != '') ? '#ecommerce_field_price(' . $field_id_new . ')' : '', $metas->{$meta_key});
+						}
 					}
 				}
 

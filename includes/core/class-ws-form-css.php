@@ -958,14 +958,21 @@ textarea.wsf-field {
 	resize: vertical;
 }
 
+textarea.wsf-field[data-textarea-type='tinymce'] {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
 input[type=checkbox].wsf-field {
-	height: 0;
+	height: <?php echo $checkbox_size . $unit_of_measurement; ?>;
+	margin: 0;
 	opacity: 0;
 	position: absolute;
-	width: 0;
+	width: <?php echo $checkbox_size . $unit_of_measurement; ?>;
 }
 
 input[type=checkbox].wsf-field + .wsf-label {
+	display: inline-block;
 	margin-bottom: <?php echo $spacing_small . $unit_of_measurement; ?>;
 	padding-left: <?php echo ($checkbox_size + $spacing_extra_small) . $unit_of_measurement; ?>;
 }
@@ -1043,14 +1050,89 @@ input[type=checkbox].wsf-field:checked + .wsf-label:before {
 	box-shadow: inset 0 0 0 2px <?php echo $color_default_inverted; ?>;
 }
 
+input[type=checkbox].wsf-field.wsf-switch {
+	width: <?php echo ($checkbox_size * 2) . $unit_of_measurement; ?>;
+}
+
+input[type=checkbox].wsf-field.wsf-switch + .wsf-label {
+	padding-left: <?php echo (($checkbox_size * 2) + $spacing_extra_small) . $unit_of_measurement; ?>;
+	position: relative;
+}
+
+input[type=checkbox].wsf-field.wsf-switch + .wsf-label:before {
+	left: <?php echo ($checkbox_size + $spacing_extra_small) . $unit_of_measurement; ?>;
+	position: absolute;
+	width: <?php echo ($checkbox_size * 2) . $unit_of_measurement; ?>;
+}
+
+input[type=checkbox].wsf-field.wsf-switch + .wsf-label:after {
+	background-color: <?php echo $form_border_color; ?>;
+<?php if ($form_border) { ?>
+	border: <?php echo $form_border_width . $unit_of_measurement . ' ' . $form_border_style . ' ' . $form_border_color; ?>;
+<?php } ?>
+<?php if ($form_border_radius > 0) { ?>
+	border-radius: <?php echo $form_border_radius . $unit_of_measurement; ?>;
+<?php } ?>
+	content: '';
+	cursor: pointer;
+	display: inline-block;
+	height: <?php echo $checkbox_size . $unit_of_measurement; ?>;
+	left: 0;
+	position: absolute;
+	top: 0;
+<?php if ($form_transition) { ?>
+	transition: background-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, border-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, left <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>;
+<?php } ?>
+	vertical-align: top;
+	width: <?php echo $checkbox_size . $unit_of_measurement; ?>;
+}
+
+<?php if ($form_hover) { ?>
+input[type=checkbox].wsf-field.wsf-switch:enabled:hover + .wsf-label:after {
+<?php if ($form_hover_border_color != $form_border_color) { ?>
+	border-color: <?php echo $form_hover_border_color; ?>
+<?php } ?>
+}
+<?php } ?>
+
+<?php if ($form_focus) { ?>
+input[type=checkbox].wsf-field.wsf-switch:focus + .wsf-label:after {
+<?php if ($form_focus_border_color != $form_border_color) { ?>
+	border-color: <?php echo $form_focus_border_color; ?>;
+<?php } ?>
+}
+<?php } ?>
+
+input[type=checkbox].wsf-field.wsf-switch:disabled + .wsf-label:after {
+<?php if ($form_border) { ?>
+<?php if ($form_disabled_border_color != $form_border_color) { ?>
+	border-color: <?php echo $form_disabled_border_color; ?>;
+<?php } ?>
+<?php } ?>
+	cursor: not-allowed;
+}
+
+input[type=checkbox].wsf-field.wsf-switch:checked + .wsf-label:before {
+	background-color: <?php echo $form_background_color; ?>;
+	box-shadow: none;
+}
+
+input[type=checkbox].wsf-field.wsf-switch:checked + .wsf-label:after {
+	background-color: <?php echo $form_checked_color; ?>;
+	border-color: <?php echo $form_checked_color; ?>;
+	left: <?php echo $checkbox_size . $unit_of_measurement; ?>;
+}
+
 input[type=radio].wsf-field {
-	height: 0;
+	height: <?php echo $radio_size . $unit_of_measurement; ?>;
+	margin: 0;
 	opacity: 0;
 	position: absolute;
-	width: 0;
+	width: <?php echo $radio_size . $unit_of_measurement; ?>;
 }
 
 input[type=radio].wsf-field + .wsf-label {
+	display: inline-block;
 	margin-bottom: <?php echo $spacing_small . $unit_of_measurement; ?>;
 	padding-left: <?php echo ($radio_size + $spacing_extra_small) . $unit_of_measurement; ?>;
 }
@@ -1126,6 +1208,49 @@ input[type=radio].wsf-field:checked + .wsf-label:before {
 	box-shadow: inset 0 0 0 2px <?php echo $color_default_inverted; ?>;
 }
 
+input[type=checkbox].wsf-field.wsf-button + .wsf-label,
+input[type=radio].wsf-field.wsf-button + .wsf-label {
+  	appearance: none;
+  	background-color: <?php echo $color_default_lighter; ?>;
+  <?php if ($form_border) { ?>
+  	border: <?php echo $form_border_width . $unit_of_measurement . ' ' . $form_border_style . ' ' . $form_border_color; ?>;
+  <?php } else { ?>
+  	border: none;
+  <?php } ?>
+  <?php if ($form_border_radius > 0) { ?>
+  	border-radius: <?php echo $form_border_radius . $unit_of_measurement; ?>;
+  <?php } ?>
+  	color: <?php echo $form_color; ?>;
+  	cursor: pointer;
+  	display: inline-block;
+  	font-family: <?php echo $font_family; ?>;
+  	font-size: <?php echo $form_font_size . $unit_of_measurement; ?>;
+  	line-height: <?php echo $line_height; ?>;
+  	padding: <?php echo $form_spacing_vertical . $unit_of_measurement . ' ' . $form_spacing_horizontal . $unit_of_measurement; ?>;
+  	margin: 0 0 <?php echo ($grid_gutter / 2) . $unit_of_measurement; ?>;
+  	text-align: center;
+  	text-decoration: none;
+  	touch-action: manipulation;
+  <?php if ($form_transition) { ?>
+  	transition: background-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, border-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, opacity <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>;
+  <?php } ?>
+  	user-select: none;
+  	vertical-align: middle;
+}
+
+input[type=checkbox].wsf-field.wsf-button + .wsf-label:before,
+input[type=radio].wsf-field.wsf-button + .wsf-label:before {
+  display: none;
+}
+
+input[type=checkbox].wsf-field.wsf-button:checked + .wsf-label,
+input[type=radio].wsf-field.wsf-button:checked + .wsf-label {
+  background-color: <?php echo $color_primary; ?>;
+  border-color: <?php echo $color_primary; ?>;
+  color: <?php echo $color_default_inverted; ?>;
+}
+
+
 .wsf-validated input[type=email].wsf-field:invalid,
 .wsf-validated input[type=number].wsf-field:invalid,
 .wsf-validated input[type=tel].wsf-field:invalid,
@@ -1165,6 +1290,7 @@ select.wsf-field:not([multiple]):invalid {
 <?php if ($form_border) { ?>
 <?php if ($form_error_border_color != $form_border_color) { ?>
 .wsf-validated input[type=checkbox].wsf-field:invalid + .wsf-label:before,
+.wsf-validated input[type=checkbox].wsf-field.wsf-switch:invalid + .wsf-label:after,
 .wsf-validated input[type=radio].wsf-field:invalid + .wsf-label:before {
 	border-color: <?php echo $form_error_border_color; ?>;
 }

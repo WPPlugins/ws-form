@@ -92,12 +92,6 @@
 					wp_enqueue_script('jquery-ui-slider');
 					wp_enqueue_script('jquery-touch-punch');
 
-					// CodeMirror
-					if(function_exists('wp_enqueue_code_editor')) {
-
-						$this->html_editor_settings = wp_enqueue_code_editor(array('type' => 'text/html'));
-					}
-
 					break;
 
 				// WS Form - Edit Form
@@ -122,6 +116,12 @@
 					add_action('admin_footer', array($this, 'media_buttons_html'));
 					break;
 			}
+
+			// Enqueue WP editors
+			global $wp_version;
+
+			if(version_compare($wp_version, '4.4', '>=')) { wp_enqueue_editor(); wp_enqueue_media(); }
+			if(version_compare($wp_version, '4.9', '>=')) { wp_enqueue_code_editor(array('type' => 'text/html')); }
 
 			self::load_ws_form();
 		}
@@ -435,7 +435,7 @@
 			$this->hook_suffix_form_submit = add_submenu_page(
 
 				$this->plugin_name,
-				__('Form - Submissions', 'ws-form'),
+				__('Submissions', 'ws-form'),
 				__('Submissions', 'ws-form'),
 				'read_submission',
 				$this->plugin_name . '-submit',
@@ -444,12 +444,12 @@
 
 			add_action('load-' . $this->hook_suffix_form_submit, array($this, 'ws_form_wp_list_table_submit_options'));
 			add_filter('default_hidden_columns', array($this, 'ws_form_default_hidden_columns'), 10, 2); 
- 
+
 			// Forms - Edit (Hidden)
 			$this->hook_suffix_form_edit = add_submenu_page(
 
 				'options.php',
-				__('Form - Edit', 'ws-form'),
+				__('Edit', 'ws-form'),
 				__('WS Form', 'ws-form'),
 				'edit_form',
 				$this->plugin_name . '-edit',
@@ -542,24 +542,6 @@
 			}
 
 			return $status;
-		}
-
-		// wp_editor button configuration
-		public function mce_buttons($buttons) {
-
-			$remove = array('fullscreen', 'wp_more');
-
-			return array_diff($buttons, $remove);
-		}
-
-		// TinyMCE before init
-		public function tiny_mce_before_init($init_array) {
-
-	        $init_array['relative_urls'] = false;
-	        $init_array['remove_script_host'] = false;
-	        $init_array['convert_urls'] = true;
-
-		    return $init_array;
 		}
 
 		// Gutenberg Editor Block
@@ -682,12 +664,18 @@
 					// Process action
 					switch($action) {
 
-						case 'wsf-delete' : 		self::submit_delete($submit_id); self::redirect('ws-form-submit', $this->form_id, self::get_filter_query()); break;
-						case 'wsf-restore' : 		self::submit_restore($submit_id); self::redirect('ws-form-submit', $this->form_id); break;
-						case 'wsf-export' : 		self::submit_export($submit_id); break;
-						case 'wsf-bulk-delete' : 	self::submit_bulk('delete'); break;
-						case 'wsf-bulk-restore' : 	self::submit_bulk('restore'); break;
-						case 'wsf-bulk-export' : 	self::submit_bulk('export'); break;
+						case 'wsf-delete' : 			self::submit_delete($submit_id); self::redirect('ws-form-submit', $this->form_id, self::get_filter_query()); break;
+						case 'wsf-restore' : 			self::submit_restore($submit_id); self::redirect('ws-form-submit', $this->form_id); break;
+						case 'wsf-export' : 			self::submit_export($submit_id); break;
+						case 'wsf-bulk-delete' : 		self::submit_bulk('delete'); break;
+						case 'wsf-bulk-restore' : 		self::submit_bulk('restore'); break;
+						case 'wsf-bulk-export' : 		self::submit_bulk('export'); break;
+						case 'wsf-bulk-spam' : 			self::submit_bulk('spam'); break;
+						case 'wsf-bulk-not-spam' : 		self::submit_bulk('not-spam'); break;
+						case 'wsf-bulk-read' : 			self::submit_bulk('read'); break;
+						case 'wsf-bulk-not-read' : 		self::submit_bulk('not-read'); break;
+						case 'wsf-bulk-starred' : 		self::submit_bulk('starred'); break;
+						case 'wsf-bulk-not-starred' : 	self::submit_bulk('not-starred'); break;
 						case '-1':
 
 							// Check for delete_all
@@ -989,6 +977,66 @@
 			// No redirect here in case it is called by bulk loop
 		}
 
+		// Submit - Mark As Spam
+		public function submit_spam($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_status('spam');
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Submit - Mark As Not Spam
+		public function submit_not_spam($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_status('not_spam');
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Submit - Mark As Read
+		public function submit_read($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_viewed(true);
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Submit - Mark As Unread
+		public function submit_not_read($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_viewed(false);
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Submit - Mark As Starred
+		public function submit_starred($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_starred(true);
+
+			// No redirect here in case it is called by bulk loop
+		}
+
+		// Submit - Mark As Not Starred
+		public function submit_not_starred($id) {
+
+			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit->id = $id;
+			$ws_form_submit->db_set_starred(false);
+
+			// No redirect here in case it is called by bulk loop
+		}
+
 		// Submit - Bulk
 		public function submit_bulk($method = '') {
 
@@ -1013,6 +1061,42 @@
 				case 'export' :
 
 					self::submit_export($ids);
+					break;
+
+				case 'spam' :
+
+					foreach ($ids as $id) { self::submit_spam($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
+					break;
+
+				case 'not-spam' :
+
+					foreach ($ids as $id) { self::submit_not_spam($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
+					break;
+
+				case 'read' :
+
+					foreach ($ids as $id) { self::submit_read($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
+					break;
+
+				case 'not-read' :
+
+					foreach ($ids as $id) { self::submit_not_read($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
+					break;
+
+				case 'starred' :
+
+					foreach ($ids as $id) { self::submit_starred($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
+					break;
+
+				case 'not-starred' :
+
+					foreach ($ids as $id) { self::submit_not_starred($id); }
+					self::redirect('ws-form-submit', $this->form_id, self::get_filter_query());
 					break;
 			}
 		}
@@ -1178,30 +1262,6 @@
 			return $links;
 		}
 
-		// TinyMCE customization
-		public function tinymce() {
-
-			if (current_user_can('edit_posts') && current_user_can('edit_pages')) {
-
-				add_filter('mce_buttons', array($this, 'register_custom_tinymce_buttons'));
-			}
-		} 
-
-		// TinyMCE buttons
-		public function register_custom_tinymce_buttons($buttons) {
-
-			// Add WS Form buttons
-			$buttons[] = 'wsf_button_variables';
-
-			// Remove full screen button
-			if(($key = array_search('fullscreen', $buttons)) !== false) { unset($buttons[$key]); }
-
-			// Remove next page button
-			if(($key = array_search('wp_more', $buttons)) !== false) { unset($buttons[$key]); }
-
-			return $buttons;
-		}
-
 		function dashboard_glance_items( $items = array() ) {
 
 			// Get form count
@@ -1255,6 +1315,7 @@
 
 			include_once 'partials/ws-form-form-submit.php';
 		}
+
 
 		// Admin page - Form - Delete
 		public function admin_page_form_delete() {

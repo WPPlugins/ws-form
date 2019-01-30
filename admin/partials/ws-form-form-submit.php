@@ -116,7 +116,17 @@
 		// On load
 		$(function() {
 
+			// Manually inject language strings (Avoids having to call the full config)
+			$.WS_Form.settings_form = [];
+			$.WS_Form.settings_form.language = [];
+			$.WS_Form.settings_form.language['starred_on'] = '<?php _e('Starred', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['starred_off'] = '<?php _e('Not Starred', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['viewed_on'] = '<?php _e('Mark As Unread', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['viewed_off'] = '<?php _e('Mark As Read', 'ws-form'); ?>';
+
+			// Initialize WS Form
 			var wsf_obj = new $.WS_Form();
+
 			wsf_obj.wp_list_table_submit(<?php echo $form_id; ?>);
 		});
 

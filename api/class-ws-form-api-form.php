@@ -277,6 +277,22 @@
 			parent::api_json_response([], $ws_form_form->id, false, false);
 		}
 
+		// API - PUT - Draft
+		public function api_put_draft($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('publish_form')) { parent::api_access_denied(); }
+
+			$ws_form_form = new WS_Form_Form();
+			$ws_form_form->id = self::api_get_id($parameters);
+
+			// Draft
+			$ws_form_form->db_draft();
+
+			// Send JSON response
+			parent::api_json_response([], false, false, false);
+		}
+
 		// API - DELETE
 		public function api_delete($parameters) {
 

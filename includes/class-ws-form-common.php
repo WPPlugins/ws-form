@@ -538,13 +538,13 @@
 		}
 
 		// Mask parse
-		public static function mask_parse($mask, $values) {
+		public static function mask_parse($mask, $values, $prefix = '#') {
 
 			if($mask == '') { return ''; }
 
 			foreach($values as $key => $value) {
 
-				$mask = str_replace('#' . $key, $value, $mask);
+				$mask = str_replace($prefix . $key, $value, $mask);
 			}
 
 			return $mask;
@@ -690,6 +690,18 @@
 			if(!isset($object->meta->{$meta_key})) { return $default_value; }
 
 			return $object->meta->{$meta_key};
+		}
+
+		// Get array meta value
+		public static function get_array_meta_value($array, $meta_key, $default_value = '') {
+
+			// Check for meta data
+			if(!isset($array['meta'])) { return $default_value; }
+
+			// Check for meta_key
+			if(!isset($array['meta']->{$meta_key})) { return $default_value; }
+
+			return $array['meta']->{$meta_key};
 		}
 
 		// Extract numbers from string

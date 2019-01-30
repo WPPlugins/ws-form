@@ -1,9 +1,9 @@
 === WS Form - Build Better WordPress Forms ===
 Contributors: westguard
-Tags: form,build form,contact form,contact us form,create form,custom form,custom forms,email form,form builder,form creator,form creation,form manager
+Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form
 Requires at least: 4.4
 Tested up to: 5.0.3
-Stable tag: 1.2.20
+Stable tag: 1.3.0
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -108,6 +108,29 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.3.0 =
+
+* Added: Gravity Forms and Visual Form Builder Pro migration tool (PRO)
+* Added: Rating field type (PRO)
+* Added: Form stats capturing and display on form list (PRO)
+* Added: Submission starred states
+* Added: Submission viewed states
+* Added: Submission count limiting (PRO)
+* Added: Form scheduling (PRO)
+* Added: Form only show if user logged in (PRO)
+* Added: Visual editor and HTML editor options for textarea field types (PRO)
+* Added: Ability to hide fields
+* Added: Spam filter level selector
+* Added: Ability to set value of text editor fields using conditional logic (PRO)
+* Added: Select All on checkbox fields
+* Change: Improved visual editor and HTML editor rendering
+* Change: Improved database indexing
+* Change: ID's and/or submission counts added for form lists
+* Bug Fix: Default color value
+* Bug Fix: Sentence population
+* Bug Fix: Improved form reload handling
+* Bug Fix: Submit duration
 
 = 1.2.20 =
 

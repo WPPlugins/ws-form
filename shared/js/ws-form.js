@@ -328,14 +328,6 @@
 	// Get configuration
 	$.WS_Form.prototype.get_form = function(success_callback) {
 
-		// Timer
-		this.date_start = this.cookie_get('date_start', false);
-		if((this.date_start === false) || isNaN(this.date_start) || (this.date_start == '')) {
-
-			this.date_start = new Date().getTime();
-			this.cookie_set('date_start', this.date_start, false);
-		}
-
 		// Start rendering
 		if(this.form_id == 0) { this.error(this.language('error_form_id')); }
 
@@ -702,6 +694,9 @@
 			var label_html_parsed = '';
 		}
 
+		// Hidden
+		var hidden = (!this.is_admin && this.get_object_meta_value(section, 'hidden', '') == 'on') ? ' data-hidden' : '';
+
 		// HTML
 		if(section.child_count == 0) {
 
@@ -716,7 +711,7 @@
 
 		// Parse wrapper section
 		var mask = framework_sections['mask_single'];
-		var mask_values = {'class': class_array.join(' '), 'id': this.form_id_prefix + 'section-' + section.id, 'data_id': section.id, 'section': section_single_html, 'label': label_html_parsed};
+		var mask_values = {'hidden': hidden, 'class': class_array.join(' '), 'id': this.form_id_prefix + 'section-' + section.id, 'data_id': section.id, 'section': section_single_html, 'label': label_html_parsed};
 		var section_html_parsed = this.comment_html(this.language('comment_section') + ': ' + section_label) + this.mask_parse(mask, mask_values) + this.comment_html(this.language('comment_section') + ': ' + section_label, true);
 
 		return section_html_parsed;
@@ -741,7 +736,9 @@
 		// Disabled
 		if(!this.is_admin) {
 
+			var hidden = this.get_object_meta_value(section, 'hidden_section', '');
 			var disabled = this.get_object_meta_value(section, 'disabled_section', '');
+			if(hidden == 'on') { attributes.push('hidden'); }
 			if(disabled == 'on') { attributes.push('disabled'); }
 		}
 
@@ -784,10 +781,20 @@
 	// Get field html
 	$.WS_Form.prototype.get_field_html = function(field) {
 
+		// Attributes
+		var attributes = [];
+
 		// Get current framework for tabs
 		var framework_type = this.is_admin ? ws_form_settings.framework_admin : $.WS_Form.settings_plugin.framework;
 		var framework = $.WS_Form.frameworks.types[framework_type];
 		var framework_fields = framework['fields'][this.is_admin ? 'admin' : 'public'];
+
+		// Hidden
+		if(!this.is_admin) {
+
+			var hidden = this.get_object_meta_value(field, 'hidden', '');
+			if(hidden == 'on') { attributes.push('style="display:none;"'); }
+		}
 
 		// Get column class array
 		var class_array = this.column_class_array(field);
@@ -852,7 +859,7 @@
 		if(mask_wrappers_drop) { var mask_single = '#field'; } else { var mask_single = this.get_field_value_fallback(field.type, false, 'mask_single', false, framework_fields); }
 
 		// Build parse values
-		var mask_values = {'class': class_array.join(' '), 'id': this.form_id_prefix + 'field-wrapper-' + field.id, 'data_id': field.id, 'type': field.type, 'field': field_html};
+		var mask_values = {'attributes': ((attributes.length > 0) ? ' ' : '') + attributes.join(' '), 'class': class_array.join(' '), 'id': this.form_id_prefix + 'field-wrapper-' + field.id, 'data_id': field.id, 'type': field.type, 'field': field_html};
 
 		// Parse wrapper field
 		var field_html_parsed = this.comment_html(this.language('comment_field') + ': ' + field_label) + this.mask_parse(mask_single, mask_values) + this.comment_html(this.language('comment_field') + ': ' + field_label, true);
@@ -1942,6 +1949,8 @@
 	// Get nice duration
 	$.WS_Form.prototype.get_nice_duration = function(duration) {
 
+		if(duration == 0) { return '-'; }
+
 		var duration_hours = ~~(duration / 3600);
 		var duration_minutes = ~~((duration % 3600) / 60);
 		var duration_seconds = duration % 60;
@@ -2421,7 +2430,45 @@
 				var group = '';
 				if(typeof(data_group.rows) !== 'undefined') {
 
-					var data_rows = data_group.rows;
+					// Clone data group rows
+					var data_rows = JSON.parse(JSON.stringify(data_group.rows));
+
+					// Add 'Select All' row
+					var select_all_row = this.get_object_meta_value(field, 'select_all', '');
+					if(((field.type == 'checkbox') || (field.type == 'price_checkbox')) && (select_all_row == 'on')) {
+
+						// Mask values - Data mask fields
+						var select_all_value_index = false;
+						var select_all_label_index = false;
+						for(var mask_row_lookup in mask_row_lookup_array) {
+
+							if(!mask_row_lookup_array.hasOwnProperty(mask_row_lookup)) { continue; }
+
+							var select_all_index = mask_row_lookup_array[mask_row_lookup];
+
+							if(mask_row_lookup == 'checkbox_field_value') { var select_all_value_index = select_all_index; }
+							if(mask_row_lookup == 'checkbox_field_label') { var select_all_label_index = select_all_index; }
+							if(mask_row_lookup == 'checkbox_price_field_value') { var select_all_value_index = select_all_index; }
+							if(mask_row_lookup == 'checkbox_price_field_label') { var select_all_label_index = select_all_index; }
+						}
+
+						// Inject new row
+						var select_all_row = {
+
+							id: 0,
+							default: '',
+							required: '',
+							hidden: '',
+							disabled: '',
+							select_all: true,
+							data: []
+						}
+						var select_all_label = this.get_object_meta_value(field, 'select_all_label', '');
+						if(select_all_label == '') { select_all_label = this.language('select_all_label'); }
+						select_all_row.data[select_all_value_index] = select_all_label;
+						select_all_row.data[select_all_label_index] = select_all_label;
+						data_rows.unshift(select_all_row);
+					}
 
 					// Randomize data rows?
 					if(rows_randomize) { data_rows = this.array_randomize(data_rows); }
@@ -2436,9 +2483,6 @@
 
 						// Is this the last row?
 						var last_row = !invalid_feedback_last_row || (data_row_index == (data_rows.length - 1));
-
-						// Skip hidden rows
-						if((typeof data_row['hidden'] !== 'undefined') && data_row['hidden'] && !is_submit) { continue; }
 
 						// Mask values
 						var mask_values_row = $.extend(true, {}, mask_values_field);
@@ -2499,6 +2543,23 @@
 						if(mask_row_attributes.length > 0) {
 				 			var get_attributes_return = this.get_attributes(field, mask_row_attributes, extra_values);
 							mask_values_row['attributes'] += ' ' + get_attributes_return.attributes;
+						}
+
+						// Skip hidden rows
+						if((typeof data_row['hidden'] !== 'undefined') && data_row['hidden'] && !is_submit) {
+
+							switch(field.type) {
+
+								// Select
+								case 'select' :
+
+									continue;
+
+								// Checkboxes and radios
+								default :
+
+									mask_values_row['attributes'] += ' style="display:none;"';
+							}
 						}
 
 						// Row - Label - Attributes
@@ -2565,6 +2626,11 @@
 						}
 						if(mask_values_row_field['attributes'] != '') { mask_values_row_field['attributes'] = ' ' + mask_values_row_field['attributes']; }
 
+						if(typeof(data_row.select_all) !== 'undefined') {
+
+							mask_values_row_field['attributes'] += ' data-select-all';
+						}
+
 						// Parse invalid feedback for rows
 						if(invalid_feedback_render && !invalid_feedback_last_row) {
 
@@ -2579,9 +2645,6 @@
 								var invalid_feedback_parsed = '';
 							}
 						}
-
-						// Add space before attributes
-
 
 						// Invalid feedback
 						mask_values_row_field['invalid_feedback'] = (last_row ? invalid_feedback_parsed : '');

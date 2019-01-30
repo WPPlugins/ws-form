@@ -1,12 +1,6 @@
 <?php
 
-	// If WP_List_Table class doesn't exist, load it
-	if(!class_exists('WP_List_Table')) {
-
-		require_once(ABSPATH . 'wp-admin/includes/class-wp-list-table.php');
-	}
-
-	class WS_Form_WP_List_Table_Form extends WP_List_Table {
+	class WS_Form_WP_List_Table_Form extends WP_List_Table_WS_Form {
 
 		// Construct
 	    public function __construct() {
@@ -17,6 +11,9 @@
 				'plural'		=> __('Forms', 'ws-form'), //plural label, also this well be one of the table css class
 				'ajax'			=> false //We won't support Ajax for this table
 			));
+
+			// Set primary column
+			add_filter('list_table_primary_column',[$this, 'list_table_primary_column'], 10, 2);
 	    }
 
 	    // Get columns
@@ -25,11 +22,22 @@
   		  	$columns = [
 
 				'cb'			=> '<input type="checkbox" />',
-				'label'			=> __('Name', 'ws-form'),
-				'status'		=> __('Status', 'ws-form'),
-				'count_submit'	=> __('Submissions', 'ws-form'),
-				'shortcode'		=> __('Shortcode', 'ws-form')
 			];
+
+			$current = (!empty($_REQUEST['ws-form-status']) ? $_REQUEST['ws-form-status'] : 'all');
+
+			if($current == 'all') {
+
+				$columns['status'] = __('Status', 'ws-form');
+			}
+
+			$columns = array_merge($columns, array(
+
+				'label'				=> __('Name', 'ws-form'),
+				'id'				=> __('ID', 'ws-form'),
+				'count_submit'		=> __('Submissions', 'ws-form'),
+				'shortcode'			=> __('Shortcode', 'ws-form')
+			));
 
 			return $columns;
 		}
@@ -39,11 +47,19 @@
 
 			$sortable_columns = array(
 
-				'label'			=> array('label', true),
-				'status'		=> array('status', true),
-				'count_submit'	=> array('count_submit', true),
-				'shortcode'		=> array('id', true)
+				'status'			=> array('status', true),
+				'label'				=> array('label', true),
+				'id'				=> array('id', true),
+				'count_submit'		=> array('count_submit', true),
+				'shortcode'			=> array('id', true)
 			);
+
+			$current = (!empty($_REQUEST['ws-form-status']) ? $_REQUEST['ws-form-status'] : 'all');
+
+			if($current == 'all') {
+
+				$column['status'] = array('status', true);
+			}
 
 			return $sortable_columns;
 		}
@@ -54,7 +70,7 @@
 			switch ($column_name) {
 
 				case 'name':
-				case 'count_submit':
+				case 'id':
 
 					return $item[$column_name];
 					break;
@@ -132,13 +148,44 @@
 		}
 
 		// Column - Status
-		function column_status($item) {
+		function _column_status($item) {
 
 			// Title
 			$ws_form_form = New WS_Form_Form();
-			$title = $ws_form_form->db_get_status_name($item['status']);
+			$status_name = $ws_form_form->db_get_status_name($item['status']);
 
-			return $title;
+			$toggle_enabled = true;
+
+			switch($item['status']) {
+
+				case 'publish' :
+
+					$toggle_checked = true;
+					break;
+
+				case 'trash' :
+
+					$toggle_enabled = false;
+					break;
+
+				default :
+
+					$toggle_checked = false;
+			}
+
+			// User capability check
+			if(!WS_Form_Common::can_user('publish_form')) { $toggle_enabled = false; }
+
+			if($toggle_enabled) {
+
+				$toggle_id = 'wsf-status-' . $item['id'];
+				$status_html = '<input type="checkbox" id="' . $toggle_id . '" class="wsf-field wsf-switch" data-id="' . $item['id'] . '" data-action-ajax="wsf-form-status"' . ($toggle_checked ? ' checked="checked"': '') . ' /><label id="' . $toggle_id . '-label" for="' . $toggle_id . '" class="wsf-label" title="' . $status_name . '">&nbsp;</label>';
+			} else {
+
+				$status_html = $status_name;
+			}
+
+			return '<th scope="row" class="manage-column column-is_active">' . $status_html . '</th>';
 		}
 
 		// Column - Submit Count
@@ -148,9 +195,8 @@
 			$id = absint($item['id']);
 			$url_submissions = WS_Form_Common::get_admin_url('ws-form-submit&id=' . $id);
 
-			// Get count (everything but trash)
-			$ws_form_submit = new WS_Form_Submit();
-			$count_submit = absint($ws_form_submit->db_get_count_by_status($id));
+			// Get count
+			$count_submit = $item['count_submit'];
 
 			if($count_submit > 0) {
 
@@ -266,7 +312,9 @@
 			if (!empty($_REQUEST['orderby'])) {
 
 				$order_by = esc_sql($_REQUEST['orderby']);
-				$order_by .= !empty($_REQUEST['order']) ? ' ' . esc_sql($_REQUEST['order']) : ' ASC';
+
+				$order_by .= !empty($order_by) ? ' ' . esc_sql($_REQUEST['order']) : ' ASC';
+
 			} else {
 
 				$order_by = 'id DESC';
@@ -356,6 +404,14 @@
 
 					break;
 			}
+		}
+
+		// Set primary column
+		public function list_table_primary_column($default, $screen) {
+
+		    if($screen === 'toplevel_page_ws-form') { $default = 'label'; }
+
+		    return $default;
 		}
 
 		// Get record count

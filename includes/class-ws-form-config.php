@@ -158,7 +158,7 @@
 								'basic'	=>	array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value', 'placeholder', 'help_count_char_word'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value', 'placeholder', 'help_count_char_word'),
 
 									'fieldsets'	=>	array(
 
@@ -232,7 +232,7 @@
 								'basic'	=>	array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value_textarea', 'placeholder', 'help_count_char_word_with_default'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value_textarea', 'placeholder', 'help_count_char_word_with_default'),
 
 									'fieldsets'		=>	array(
 
@@ -310,7 +310,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_number', 'help'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_number', 'help'),
 
 									'fieldsets'	=>	array(
 
@@ -395,7 +395,7 @@
 								'basic'	=>	array(
 
 									'label'				=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'default_value_tel', 'placeholder', 'help_count_char'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value_tel', 'placeholder', 'help_count_char'),
 
 									'fieldsets'		=>	array(
 
@@ -480,7 +480,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_email', 'multiple_email', 'help_count_char'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_email', 'multiple_email', 'help_count_char'),
 
 									'fieldsets'	=>	array(
 
@@ -565,7 +565,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder', 'default_value_url', 'help_count_char'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_url', 'help_count_char'),
 
 									'fieldsets'	=>	array(
 
@@ -616,15 +616,22 @@
 
 						'divider' => array (
 
-							'label'				=>	__('Divider', 'ws-form'),
-							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('Divider', 'ws-form'),
-							'mask_field'		=>	'<hr />',
-							'submit_save'		=>	false,
-							'submit_edit'		=>	false,
+							'label'					=>	__('Divider', 'ws-form'),
+							'pro_required'			=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'			=>	__('Divider', 'ws-form'),
+							'mask_field'			=>	'<hr#attributes />',
+							'submit_save'			=>	false,
+							'submit_edit'			=>	false,
 							'label_disabled'			=>	true,
 
 							'fieldsets'	=> array(
+
+								// Tab: Basic
+								'basic'	=> array(
+
+									'label'			=>	__('Basic', 'ws-form'),
+									'meta_keys'	=>	array('hidden')
+								),
 
 								// Tab: Advanced
 								'advanced'	=>	array(
@@ -644,15 +651,15 @@
 
 						'spacer' => array (
 
-							'label'					=>	__('Spacer', 'ws-form'),
-							'pro_required'	=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'	=>	__('Spacer', 'ws-form'),
+							'label'				=>	__('Spacer', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'		=>	__('Spacer', 'ws-form'),
 							'mask_field'		=>	'',
 							'submit_save'		=>	false,
 							'submit_edit'		=>	false,
-							'label_disabled'			=>	true,
+							'label_disabled'	=>	true,
 
-							'fieldsets'		=> array(
+							'fieldsets'			=> array(
 
 								// Tab: Advanced
 								'advanced'	=>	array(
@@ -662,7 +669,7 @@
 									'fieldsets'	=>	array(
 
 										array(
-											'label'			=>	__('Classes', 'ws-form'),
+											'label'		=>	__('Classes', 'ws-form'),
 											'meta_keys'	=> array('class_field_wrapper', 'class_field')
 										),
 									)
@@ -716,7 +723,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=> array('label_render', 'label_position', 'label_column_width', 'required', 'placeholder_row', 'size', 'multiple', 'help'),
+									'meta_keys'		=> array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder_row', 'size', 'multiple', 'help'),
 
 									'fieldsets'		=>	array(
 
@@ -797,7 +804,6 @@
 
 							// Fields
 							'mask_field'					=>	'<div#attributes>#data</div>#help',
-							'mask_field_attributes'			=>	array('class'),
 							'mask_field_label'				=>	'<label id="#label_id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 //							'mask_field_label_hide_group'	=>	true,
@@ -808,7 +814,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render_off', 'label_position', 'label_column_width', 'class_inline', 'help'),
+									'meta_keys'	=>	array('label_render_off', 'label_position', 'label_column_width', 'hidden', 'select_all', 'select_all_label', 'class_inline', 'help'),
 
 									'fieldsets'	=>	array(
 
@@ -872,7 +878,7 @@
 							'mask_row_label'			=>	'<label id="#label_row_id" for="#row_id" data-label-required-id="#label_id"#attributes>#row_field#radio_field_label</label>#invalid_feedback',
 							'mask_row_label_attributes'	=>	array('class'),
 							'mask_row_field'			=>	'<input type="radio" id="#row_id" name="#name" value="#radio_field_value"#attributes />',
-							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required_row', 'aria_labelledby'),
+							'mask_row_field_attributes'	=>	array('class', 'default', 'disabled', 'required_row', 'aria_labelledby', 'hidden'),
 							'mask_row_lookups'			=>	array('radio_field_value', 'radio_field_label'),
 							'datagrid_column_value'		=>	'radio_field_value',
 							'mask_row_default' 			=>	' checked',
@@ -892,7 +898,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required_attribute_no', 'class_inline', 'help'),
+									'meta_keys'		=>	array('label_render', 'label_position', 'label_column_width', 'required_attribute_no', 'hidden', 'class_inline', 'help'),
 
 									'fieldsets'		=>	array(
 
@@ -946,6 +952,12 @@
 						'color' => array (
 
 							'label'				=>	__('Color Picker', 'ws-form'),
+							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+						),
+
+						'rating' => array (
+
+							'label'				=>	__('Rating', 'ws-form'),
 							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
@@ -1001,30 +1013,30 @@
 
 						'texteditor' => array (
 
-							'label'				=>	__('Text Editor', 'ws-form'),
-							'pro_required'		=>	!WS_Form_Common::is_edition('basic'),
-							'label_default'		=>	__('Text Editor', 'ws-form'),
-							'mask_field'		=>	'#value',
-							'mask_preview'		=>	'#text_editor',
-							'submit_save'		=>	false,
-							'submit_edit'		=>	false,
-							'static'			=>	'text_editor',
+							'label'					=>	__('Text Editor', 'ws-form'),
+							'pro_required'			=>	!WS_Form_Common::is_edition('basic'),
+							'label_default'			=>	__('Text Editor', 'ws-form'),
+							'mask_field'			=>	'<div#attributes>#value</div>',
+							'mask_preview'			=>	'#text_editor',
+							'submit_save'			=>	false,
+							'submit_edit'			=>	false,
+							'static'				=>	'text_editor',
 
-							'fieldsets'			=>	array(
+							'fieldsets'				=>	array(
 
 								// Tab: Basic
 								'basic'	=>	array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('text_editor')
+									'meta_keys'	=>	array('text_editor', 'hidden')
 								),
 							)
 						),
 
 						'html' => array (
 
-							'label'				=>	__('HTML', 'ws-form'),
-							'pro_required'		=>	!WS_Form_Common::is_edition('pro'),
+							'label'					=>	__('HTML', 'ws-form'),
+							'pro_required'			=>	!WS_Form_Common::is_edition('pro'),
 						)
 					)
 				),
@@ -1057,7 +1069,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('help'),
+									'meta_keys'	=>	array('hidden', 'help'),
 
 									'fieldsets'	=>	array(
 
@@ -1179,7 +1191,6 @@
 
 							// Fields
 							'mask_field'				=>	'<div#attributes>#data</div>#help',
-							'mask_field_attributes'		=>	array('class'),
 							'mask_field_label'				=>	'<label id="#label_id"#attributes>#label</label>',
 							'mask_field_label_attributes'	=>	array('class'),
 //							'mask_field_label_hide_group'	=>	true,
@@ -1190,7 +1201,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=>	array('label_render_off', 'label_position', 'label_column_width', 'class_inline', 'help'),
+									'meta_keys'		=>	array('label_render_off', 'label_position', 'label_column_width', 'hidden', 'select_all', 'select_all_label', 'class_inline', 'help'),
 
 									'fieldsets'	=>	array(
 
@@ -2196,7 +2207,7 @@
 
 										array(
 											'label'			=>	__('Spam Protection', 'ws-form'),
-											'meta_keys'	=> array('honeypot')
+											'meta_keys'	=> array('honeypot', 'spam_threshold')
 										),
 
 										array(
@@ -2234,7 +2245,7 @@
 											'meta_keys'	=> array('invalid_field_focus', 'invalid_field_scroll', 'class_field_wrapper', 'class_field', 'label_position_form', 'label_column_width_form', 'label_required', 'label_mask_required')
 										)
 									)
-								)
+								),
 							),
 
 							// Hidden meta data used to render admin interface
@@ -2279,11 +2290,11 @@
 					// Sections
 					'section' => array(
 
-						'label'		=>	__('Group', 'ws-form'),
-						'icon'		=>	'group',
+						'label'		=>	__('Section', 'ws-form'),
+						'icon'		=>	'section',
 						'buttons'	=>	true,
 						'static'	=>	false,
-						'nav'			=>	false,
+						'nav'		=>	false,
 						'expand'	=>	true,
 
 						'meta' => array (
@@ -2294,7 +2305,7 @@
 								'basic' 		=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render_off')
+									'meta_keys'	=>	array('label_render_off', 'hidden_section')
 								),
 
 								// Tab: Advanced
@@ -2484,6 +2495,10 @@
 					'reset'				=>	__('Reset', 'ws-form'),
 					'close'				=>	__('Close', 'ws-form'),
 
+					// Form statuses
+					'draft'				=>	__('Draft', 'ws-form'),
+					'publish'			=>	__('Published', 'ws-form'),
+
 					// Uses constants because these are used by the API also
 					'default_label_form'		=>	__(WS_FORM_DEFAULT_FORM_NAME, 'ws-form'),
 					'default_label_group'		=>	__(WS_FORM_DEFAULT_GROUP_NAME, 'ws-form'),
@@ -2645,7 +2660,8 @@
 					'submit_ecommerce'							=>	__('E-Commerce', 'ws-form'),
 
 					// Add form
-					'form_add_create'	=>	__('Create', 'ws-form'),
+					'form_add_create'		=>	__('Create', 'ws-form'),
+					'form_import_confirm'	=>	__("Are you sure you want to import this file?\n\nImporting a form file will overwrite the existing form and create new field ID's.\n\nIt is not recommended that you use this feature for forms that are in use on your website.", 'ws-form'),
 
 					// Sidebar - Expand / Contract
 					'sidebar_expand'	=>	__('Expand', 'ws-form'),
@@ -2659,7 +2675,15 @@
 
 					// Contact
 					'support_contact_thank_you'			=>	__('Thank you for your inquiry.', 'ws-form'),
-					'support_contact_error'				=>	__('An error occurred when submitting your support inquiry. Please email support@wsform.com (%s)', 'ws-form')
+					'support_contact_error'				=>	__('An error occurred when submitting your support inquiry. Please email support@wsform.com (%s)', 'ws-form'),
+
+					// Starred
+					'starred_on'						=>	__('Starred'),
+					'starred_off'						=>	__('Not Starred'),
+
+					// Viewed
+					'viewed_on'							=>	__('Mark As Unread'),
+					'viewed_off'						=>	__('Mark As Read')
 				)
 			);
 
@@ -2841,14 +2865,46 @@
 					)
 				),
 
+				// Hidden
+				'hidden'		=>	array(
+
+					'label'						=>	__('Hidden', 'ws-form'),
+					'mask'						=>	'data-hidden',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	'',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update')
+				),
+
+				'hidden_section'				=> array(
+
+					'label'						=>	__('Hidden', 'ws-form'),
+					'mask'						=>	'data-hidden',
+					'mask_disregard_on_empty'	=>	true,
+					'type'						=>	'checkbox',
+					'default'					=>	'',
+					'data_change'				=>	array('event' => 'change', 'action' => 'update')
+				),
+
 
 				// Spam Protection - Honeypot
 				'honeypot'		=> array(
 
 					'label'						=>	__('HoneyPot', 'ws-form'),
 					'type'						=>	'checkbox',
-					'default'					=>	'on',
+					'default'					=>	'',
 					'help'						=>	__('Adds a hidden field to fool spammers.', 'ws-form'),
+				),
+
+				// Spam Protection - Threshold
+				'spam_threshold'	=> array(
+
+					'label'						=>	__('Spam Threshold', 'ws-form'),
+					'type'						=>	'range',
+					'default'					=>	50,
+					'min'						=>	0,
+					'max'						=>	100,
+					'help'						=>	__('If your form is configured to check for spam (e.g. Akismet or reCAPTCHA), each submission will be given a score between 0 (Not spam) and 100 (Blatant spam). Use this setting to determine the minimum score that will move a submission into the spam folder.', 'ws-form'),
 				),
 
 				// Duplicate Protection - Lock submit
@@ -2877,14 +2933,13 @@
 					'default'					=>	'',
 					'help'						=>	__('On form submit, should a field be scrolled to?', 'ws-form')
 				),
-
 				// Reload on submit
 				'submit_reload'		=> array(
 
 					'label'						=>	__('Reset Form On Submit', 'ws-form'),
 					'type'						=>	'checkbox',
 					'default'					=>	'on',
-					'help'						=>	__('Should the form be reset to its default state when submitted? (Note: E-Commerce forms are always reset)', 'ws-form')
+					'help'						=>	__('Should the form be reset to its default state when submitted?', 'ws-form')
 				),
 
 				// Form action
@@ -2897,7 +2952,7 @@
 				),
 
 				// Show errors on submit
-				'submit_show_errors'		=> array(
+				'submit_show_errors'			=> array(
 
 					'label'						=>	__('Show Error Messages', 'ws-form'),
 					'type'						=>	'checkbox',
@@ -2906,7 +2961,7 @@
 				),
 
 				// Render label checkbox (On by default)
-				'label_render'			=> array(
+				'label_render'					=> array(
 
 					'label'						=>	__('Render Label', 'ws-form'),
 					'type'						=>	'checkbox',
@@ -2914,7 +2969,7 @@
 				),
 
 				// Render label checkbox (Off by default)
-				'label_render_off'		=> array(
+				'label_render_off'				=> array(
 
 					'label'						=>	__('Render Label', 'ws-form'),
 					'type'						=>	'checkbox',
@@ -2923,7 +2978,7 @@
 				),
 
 				// Label position (Form)
-				'label_position_form'	=> array(
+				'label_position_form'			=> array(
 
 					'label'						=>	__('Default Label Position', 'ws-form'),
 					'type'						=>	'select',
@@ -3022,6 +3077,7 @@
 
 					'label'						=>	__('Default Value', 'ws-form'),
 					'type'						=>	'number',
+					'type_advanced'				=>	'text',
 					'default'					=>	'',
 					'help'						=>	__('Default number entered in field.', 'ws-form'),
 					'key'						=>	'default_value',
@@ -3299,7 +3355,7 @@
 
 				'text_editor'			=> array(
 
-					'label'						=>	__('Text Editor', 'ws-form'),
+					'label'						=>	__('Content', 'ws-form'),
 					'mask'						=>	'#value',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'text_editor',
@@ -3880,6 +3936,32 @@
 					'type'						=>	'number',
 					'attributes'				=>	array('min' => 0),
 					'help'						=>	__('The number of visible options.', 'ws-form')
+				),
+
+				'select_all'				=> array(
+
+					'label'						=>	__('Enable Select All', 'ws-form'),
+					'type'						=>	'checkbox',
+					'default'					=>	'',
+					'help'						=>	__('Show a \'Select All\' option above the first row.', 'ws-form')
+				),
+
+				'select_all_label'			=> array(
+
+					'label'						=>	__('Select All Label', 'ws-form'),
+					'type'						=>	'text',
+					'default'					=>	'',
+					'placeholder'				=>	__('Select All', 'ws-form'),
+					'help'						=>	__('Enter custom label for \'Select All\' row.', 'ws-form'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'==',
+							'meta_key'			=>	'select_all',
+							'meta_value'		=>	'on'
+						)
+					),
 				),
 
 				'spellcheck'	=> array(
@@ -4696,7 +4778,6 @@
 					'label'							=>	__('Value', 'ws-form'),
 					'type'							=>	'text'
 				),
-
 				// Hidden (Never rendered but either have default values or are special attributes)
 
 				'breakpoint'			=> array(
@@ -5111,6 +5192,11 @@
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M16 6h-3.6c-0.7-1.2-2-2-3.4-2s-2.8 0.8-3.4 2h-5.6v4h5.6c0.7 1.2 2 2 3.4 2s2.8-0.8 3.4-2h3.6v-4zM1 9v-2h4.1c0 0.3-0.1 0.7-0.1 1s0.1 0.7 0.1 1h-4.1zM9 11c-1.7 0-3-1.3-3-3s1.3-3 3-3 3 1.3 3 3c0 1.7-1.3 3-3 3z" fill="#444"></path></svg>';
 					break;
 
+				case 'rating' :
+
+					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path d="M12.9 15.8c-1.6-1.2-3.2-2.5-4.9-3.7-1.6 1.3-3.3 2.5-4.9 3.7 0 0-.1 0-.1-.1.6-2 1.2-4 1.9-6C3.3 8.4 1.7 7.2 0 5.9h6C6.7 3.9 7.3 2 8 0h.1c.7 1.9 1.3 3.9 2 5.9H16V6c-1.6 1.3-3.2 2.5-4.9 3.8.6 1.9 1.3 3.9 1.8 6 .1-.1 0 0 0 0z" fill="#444"></path></svg>';
+					break;
+
 				case 'readonly' :
 
 					$return_value = '<svg height="16" width="16" viewBox="0 0 16 16"><path fill="#444" d="M12 8v-3.1c0-2.2-1.6-3.9-3.8-3.9h-0.3c-2.1 0-3.9 1.7-3.9 3.9v3.1h-1l0.1 5c0 0-0.1 3 4.9 3s5-3 5-3v-5h-1zM9 14h-1v-2c-0.6 0-1-0.4-1-1s0.4-1 1-1 1 0.4 1 1v3zM10 8h-4v-3.1c0-1.1 0.9-1.9 1.9-1.9h0.3c1 0 1.8 0.8 1.8 1.9v3.1z"></path></svg>';
@@ -5401,14 +5487,14 @@
 
 								'mask_wrapper' 	=> '<ul class="wsf-sections" id="#id" data-id="#data_id">#sections</ul>',
 								'mask_single' 	=> '<li class="#class" id="#id" data-id="#data_id"><div class="wsf-section-inner">#label#section</div></li>',
-								'mask_label' 	=> '<div class="wsf-section-label"><span class="wsf-section-disabled">' . self::get_icon_16_svg('disabled') . '</span><input type="text" value="#label" data-label="#data_id" readonly></div>',
+								'mask_label' 	=> '<div class="wsf-section-label"><span class="wsf-section-hidden">' . self::get_icon_16_svg('hidden') . '</span><span class="wsf-section-disabled">' . self::get_icon_16_svg('disabled') . '</span><input type="text" value="#label" data-label="#data_id" readonly></div>',
 								'class_single'	=> array('wsf-section')
 							),
 
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="wsf-grid" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 								'class_single'	=> array('wsf-tile')
 							)
 						),
@@ -5444,7 +5530,7 @@
 								// Flex within a fieldset doesn't work, so we embed a div within the fieldset to get it working
 								'mask_wrapper' 			=> '<fieldset#attributes>#label<div class="wsf-grid" id="#id" data-id="#data_id">#fields</div></fieldset>',
 								'mask_wrapper_label'	=> '<legend>#label</legend>',
-								'mask_single' 			=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
+								'mask_single' 			=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type"#attributes>#field</div>',
 
 								// Required
 								'mask_required_label'	=> ' <small>Required</small>',
@@ -5469,6 +5555,7 @@
 
 									'checkbox' 	=> array(
 
+										'class_field'			=> array(),
 										'class_row_field'		=> array('wsf-field'),
 										'class_row_field_label'	=> array('wsf-label'),
 										'mask_row_label'		=>	'#row_field<label id="#label_row_id" for="#row_id"#attributes>#checkbox_field_label</label>#invalid_feedback',
@@ -5476,6 +5563,7 @@
 
 									'radio' 	=> array(
 
+										'class_field'			=> array(),
 										'class_row_field'		=> array('wsf-field'),
 										'class_row_field_label'	=> array('wsf-label'),
 										'mask_row_label'		=>	'#row_field<label id="#label_row_id" data-label-required-id="#label_id" for="#row_id"#attributes>#radio_field_label</label>#invalid_feedback',
@@ -5586,7 +5674,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 								'class_single'	=> array('col')
 							)
 						),
@@ -5614,7 +5702,7 @@
 								// Flex within a fieldset doesn't work, so we embed a div within the fieldset to get it working
 								'mask_wrapper' 		=> '<fieldset#attributes>#label<div class="row" id="#id" data-id="#data_id">#fields</div></fieldset>',
 								'mask_wrapper_label'	=> '<legend>#label</legend>',
-								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
+								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type"#attributes>#field</div>',
 
 								// Required
 								'mask_required_label'	=> ' <small>Required</small>',
@@ -5780,7 +5868,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 							)
 						),
 
@@ -5807,7 +5895,7 @@
 								// Flex within a fieldset doesn't work, so we embed a div within the fieldset to get it working
 								'mask_wrapper' 		=> '<fieldset#attributes>#label<div class="form-row" id="#id" data-id="#data_id">#fields</div></fieldset>',
 								'mask_wrapper_label'	=> '<legend>#label</legend>',
-								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
+								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type"#attributes>#field</div>',
 
 								// Required
 								'mask_required_label'	=> ' <small>Required</small>',
@@ -5836,7 +5924,7 @@
 									),
 
 									'checkbox' 	=> array(
-
+										
 										'class_field'			=> array(),
 										'class_row'				=> array('custom-control', 'custom-checkbox'),
 										'class_row_disabled'	=> array('disabled'),
@@ -5983,7 +6071,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 							)
 						),
 
@@ -6010,7 +6098,7 @@
 								// Flex within a fieldset doesn't work, so we embed a div within the fieldset to get it working
 								'mask_wrapper' 		=> '<fieldset#attributes>#label<div class="form-row" id="#id" data-id="#data_id">#fields</div></fieldset>',
 								'mask_wrapper_label'	=> '<legend>#label</legend>',
-								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type">#field</div>',
+								'mask_single' 		=> '<div class="#class" id="#id" data-id="#data_id" data-type="#type"#attributes>#field</div>',
 
 								// Required
 								'mask_required_label'	=> ' <small>Required</small>',
@@ -6170,7 +6258,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 								'class_single'	=> array('columns')
 							)
 						),
@@ -6360,7 +6448,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="row" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 								'class_single'	=> array('columns')
 							)
 						),
@@ -6551,7 +6639,7 @@
 							'public' => array(
 
 								'mask_wrapper'	=> '<div class="grid-x grid-margin-x" id="#id" data-id="#data_id">#sections</div>',
-								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id">#section</div>',
+								'mask_single' 	=> '<div class="#class" id="#id" data-id="#data_id"#hidden>#section</div>',
 
 								'class_single'	=> array('cell')
 							)
@@ -8156,9 +8244,14 @@
 
 					'new'				=> array('label' =>	__('New', 'ws-form')),
 					'pending_payment'	=> array('label' =>	__('Pending Payment', 'ws-form')),
+					'processing'		=> array('label' =>	__('Processing', 'ws-form')),
+					'active'			=> array('label' =>	__('Active', 'ws-form')),
 					'cancelled'			=> array('label' =>	__('Cancelled', 'ws-form')),
+					'authorized'		=> array('label' =>	__('Authorized', 'ws-form')),
+					'completed'			=> array('label' =>	__('Completed', 'ws-form')),
 					'failed'			=> array('label' =>	__('Failed', 'ws-form')),
-					'completed'			=> array('label' =>	__('Completed', 'ws-form'))
+					'refunded'			=> array('label' =>	__('Refunded', 'ws-form')),
+					'voided'			=> array('label' =>	__('Voided', 'ws-form'))
 				),
 
 				'meta_keys' => array(

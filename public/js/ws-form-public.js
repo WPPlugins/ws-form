@@ -106,6 +106,10 @@
 	// Render any interface elements that rely on the form object
 	$.WS_Form.prototype.form_render = function() {
 
+		// Timer
+		this.form_timer();
+
+
 		// Initialize JS
 		this.form_init_js();
 
@@ -121,6 +125,9 @@
 
 		// Required
 		this.form_required();
+
+		// Select All
+		this.form_select_all();
 
 		// Input masks
 		this.form_input_mask();
@@ -141,6 +148,17 @@
 		// Form validation - Real time
 		this.form_validate_real_time();
 
+	}
+
+	$.WS_Form.prototype.form_timer = function() {
+
+		// Timer
+		this.date_start = this.cookie_get('date_start', false);
+		if((this.date_start === false) || isNaN(this.date_start) || (this.date_start == '')) {
+
+			this.date_start = new Date().getTime();
+			this.cookie_set('date_start', this.date_start, false);
+		}
 	}
 
 	// Trigger events
@@ -178,7 +196,6 @@
 
 		// HTML form reset
 		this.form_obj[0].reset();
-
 	}
 
 	// Form - Clear
@@ -216,6 +233,19 @@
 
 					var field_trigger = ($('[name="' + field_name + '[]"]').val() != '');
 					$('[name="' + field_name + '[]"]').val('');
+					break;
+
+				case 'textarea' :
+
+					var field_trigger = ($(field_selector).val() != '');
+					$(field_selector).val('');
+					this.textarea_set_value($(field_selector), '');
+					break;
+
+				case 'color' :
+
+					var field_trigger = ($(field_selector).val() != '');
+					$(field_selector).val('#000000');
 					break;
 
 				default:
@@ -467,10 +497,10 @@
 		if(honeypot) {
 
 			// Add honeypot field
-			var honeypot_hash = (this.form.published_checksum != '') ? this.form.published_checksum : 'honeypot_unpublished';
+			var honeypot_hash = (this.form.published_checksum != '') ? this.form.published_checksum : ('honeypot_unpublished_' + this.form_id);
 
 			// Build honeypot input
-			var honeypot_input = '<input type="text" name="field_' + honeypot_hash + '" value="" />';
+			var honeypot_input = '<input type="text" name="field_' + honeypot_hash + '" value="" autocomplete="off" />';
 
 			// Add to form
 			$(this.form_obj).append(honeypot_input);
@@ -560,6 +590,23 @@
 				// Remove it
 				required_wrapper.html('');
 			}
+		});
+	}
+
+	// Select all
+	$.WS_Form.prototype.form_select_all = function() {
+
+		$('[data-select-all]', this.form_obj).each(function() {
+
+			var select_all_name = $(this).attr('name');
+			$(this).removeAttr('name').removeAttr('value').attr('data-select-all', select_all_name);
+
+			$(this).click(function() {
+
+				var select_all = $(this).is(':checked');
+				var select_all_name = $(this).attr('data-select-all');
+				$('[name="' + select_all_name + '"]').prop('checked', select_all);
+			})
 		});
 	}
 	// Form - Client side validation
@@ -916,6 +963,7 @@
 
 				// Set HTML
 				case 'html' :
+				case 'text_editor' :
 
 					obj_wrapper.html(value);
 					break;
@@ -1447,6 +1495,14 @@
 		form_data.append('id', this.form_obj.attr('data-id'));
 		form_data.append('hash', this.hash);
 		form_data.append('duration', Math.round((new Date().getTime() - this.date_start) / 1000));
+
+		// Reset date start
+		if(post_mode == 'submit') {
+
+			this.date_start = false;
+			this.cookie_set('date_start', false, false);
+			this.form_timer();
+		}
 
 		if((typeof(ws_form_settings.post_id) !== 'undefined') && (ws_form_settings.post_id > 0)) {
 

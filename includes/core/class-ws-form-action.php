@@ -534,13 +534,13 @@
 
 			$config_settings_form_admin['sidebars']['form']['meta']['fieldsets']['action'] = array(
 
-				'label'		=>	__('Auto Populate', 'ws-form'),
+				'label'		=>	__('Populate', 'ws-form'),
 
 				'fieldsets'		=>	array(
 
 					array(
 
-						'label'			=>	__('Auto Populate', 'ws-form'),
+						'label'			=>	__('Populate', 'ws-form'),
 						'meta_keys'		=> array('form_populate_enabled', 'form_populate_action_id', 'form_populate_list_id', 'form_populate_field_mapping', 'form_populate_tag_mapping')
 					)
 				)

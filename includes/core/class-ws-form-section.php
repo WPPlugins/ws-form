@@ -392,14 +392,26 @@
 			// Check for section ID in $section
 			if(isset($section['id']) && !$new) { $this->id = absint($section['id']); }
 			if($new) {
+
 				$this->id = 0;
-				$section_id_old = absint($section['id']);
-				unset($section['id']);
+				$section_id_old = (isset($section['id'])) ? absint($section['id']) : 0;
+				if(isset($section['id'])) { unset($section['id']); }
 			}
 
 			// Update / Insert
 			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $section, 'section', $this->id);
-			if($new) { $this->new_lookup['section'][$section_id_old] = $this->id; }
+			if($new && $section_id_old) { $this->new_lookup['section'][$section_id_old] = $this->id; }
+
+			// Base meta for new records
+			if(!isset($section['meta']) || !is_array($section['meta'])) { $section['meta'] = array(); }
+			if($new) {
+
+				$settings_form_admin = WS_Form_Config::get_settings_form_admin();
+				$meta_data = $settings_form_admin['sidebars']['section']['meta'];
+				$meta_keys = WS_Form_Config::get_meta_keys();
+				$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
+				$section['meta'] = array_merge($meta_data_array, $section['meta']);
+			}
 
 			// Update meta
 			if(isset($section['meta'])) {
@@ -420,6 +432,7 @@
 					$ws_form_field->db_update_from_array($section['fields'], $new);
 
 					if($new) {
+
 						$this->new_lookup['field'] = $this->new_lookup['field'] + $ws_form_field->new_lookup['field'];
 					}
 				}

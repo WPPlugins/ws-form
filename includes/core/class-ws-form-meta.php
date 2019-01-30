@@ -190,7 +190,7 @@
 		}
 
 		// Add meta data from array
-		public function db_update_from_array($meta_data_array) {
+		public function db_update_from_array($meta_data_array, $lookups = false) {
 
 			// User capability check
 			if(!WS_Form_Common::can_user('edit_form')) { return false; }
@@ -203,6 +203,18 @@
 
 				// Serialize arrays
 				if(is_array($value)) { $value = serialize($value); }
+
+				// Field lookup for ecommerce_field_id (Auto mapping)
+				if(
+					($lookups !== false) &&
+					($key == 'ecommerce_field_id') &&
+					($value != '') &&
+					(substr($value, 0, 7) == 'lookup_')
+				) {
+
+					$field_id = substr($value, 7);
+					$value = isset($lookups[$field_id]) ? $lookups[$field_id] : '';
+				}
 
 				// Build meta data
 				$meta_data = array('parent_id' => $this->parent_id, 'meta_key' => $key, 'meta_value' => $value);

@@ -144,7 +144,7 @@
 					$ws_form_section = New WS_Form_Section();
 					$ws_form_section->group_id = $group['id'];
 					$ws_form_section_return = $ws_form_section->db_read_all($get_meta, $fields_array);
-					if(is_array($fields_array)) { $fields_array = $ws_form_section_return; }
+					if(is_array($fields_array)) { $fields_array = array_merge($fields_array, $ws_form_section_return); }
 					$groups[$key]['sections'] = $ws_form_section_return;
 
 					if($get_meta) {
@@ -328,14 +328,26 @@
 			// Check for group ID in $group
 			if(isset($group['id']) && !$new) { $this->id = absint($group['id']); }
 			if($new) {
+
 				$this->id = 0;
-				$group_id_old = absint($group['id']);
-				unset($group['id']);
+				$group_id_old = (isset($group['id'])) ? absint($group['id']) : 0;
+				if(isset($group['id'])) { unset($group['id']); }
 			}
 
 			// Update / Insert
 			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $group, 'group', $this->id);
-			if($new) { $this->new_lookup['group'][$group_id_old] = $this->id; }
+			if($new && $group_id_old) { $this->new_lookup['group'][$group_id_old] = $this->id; }
+
+			// Base meta for new records
+			if(!isset($group['meta']) || !is_array($group['meta'])) { $group['meta'] = array(); }
+			if($new) {
+
+				$settings_form_admin = WS_Form_Config::get_settings_form_admin();
+				$meta_data = $settings_form_admin['sidebars']['group']['meta'];
+				$meta_keys = WS_Form_Config::get_meta_keys();
+				$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
+				$group['meta'] = array_merge($meta_data_array, $group['meta']);
+			}
 
 			// Update meta
 			if(isset($group['meta'])) {

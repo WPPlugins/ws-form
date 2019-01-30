@@ -144,6 +144,7 @@
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/full/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put_full')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/publish/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put_publish')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/draft/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put_draft')));
 
 			/* API - Group */
 			$plugin_api_group = new WS_Form_API_Group();
@@ -186,6 +187,10 @@
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/download/csv/', array('methods' => 'POST', 'callback' => array($plugin_api_submit, 'api_post_download_csv')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/(?P<submit_id>[\d]+)/', array('methods' => 'GET', 'callback' => array($plugin_api_submit, 'api_get')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/hash/(?P<hash>[a-zA-Z0-9]+)/', array('methods' => 'GET', 'callback' => array($plugin_api_submit, 'api_get_by_hash')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/(?P<submit_id>[\d]+)/starred/on/', array('methods' => 'PUT', 'callback' => array($plugin_api_submit, 'api_put_starred_on')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/(?P<submit_id>[\d]+)/starred/off/', array('methods' => 'PUT', 'callback' => array($plugin_api_submit, 'api_put_starred_off')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/(?P<submit_id>[\d]+)/viewed/on/', array('methods' => 'PUT', 'callback' => array($plugin_api_submit, 'api_put_viewed_on')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/submit/(?P<submit_id>[\d]+)/viewed/off/', array('methods' => 'PUT', 'callback' => array($plugin_api_submit, 'api_put_viewed_off')));
 
 			/* API - Wizard */
 			$plugin_api_wizard = new WS_Form_API_Wizard();

@@ -33,6 +33,10 @@
 		// Footer JS
 		public $footer_js = '';
 
+		// Enqueuing
+		public $enqueue_wp_editor = false;
+		public $enqueue_wp_html_editor = false;
+
 		// Initialize the class and set its properties.
 		public function __construct($plugin_name, $version) {
 
@@ -150,6 +154,22 @@
 
 				} catch(Exception $e) { return $e->getMessage(); }
 
+				// Check to see if a textarea field is using wp_editor
+				if($form_array !== false) {
+
+					$fields = WS_Form_Common::get_fields_from_form(json_decode(json_encode($form_array)));
+					foreach($fields as $field) {
+
+						if(!isset($field->type)) { continue; }
+						if($field->type == 'textarea') {
+
+							$input_type_textarea = WS_Form_Common::get_object_meta_value($field, 'input_type_textarea', '');
+							if($input_type_textarea == 'tinymce') { $this->enqueue_wp_editor = true; }
+							if($input_type_textarea == 'html') { $this->enqueue_wp_html_editor = true; }
+						}
+					}
+				}
+
 				// Filter
 				$form_array = apply_filters('wsf_pre_render_' . $form_id, $form_array, $preview);
 				$form_array = apply_filters('wsf_pre_render', $form_array, $preview);
@@ -168,6 +188,15 @@
 
 		// Footer scripts
 		public function wp_footer() {
+
+			// If a textarea exists in a form that requires wp_editor or wp_code_editor, enqueue the scripts
+			global $wp_version;
+			if(version_compare($wp_version, '4.4', '>=')) {
+				if($this->enqueue_wp_editor) { wp_enqueue_editor(); }
+			}
+			if(version_compare($wp_version, '4.9', '>=')) {
+				if($this->enqueue_wp_html_editor) { wp_enqueue_code_editor(array('type' => 'text/html')); }
+			}
 
 			if(count($this->wsf_form_json) == 0) { return; };
 
@@ -193,24 +222,39 @@
 			if($form_array === false) { return __('Unpublished form', 'ws-form'); }
 			if(!is_array($form_array)) { return __('Invalid form data', 'ws-form'); }
 
-			// Do not render if draft, future or trash
+			// Do not render if draft or trash
 			switch($form_array['status']) {
 
 				case 'draft' :
-				case 'future' :
 				case 'trash' :
 
 					if($published) { return ''; };
 			}
 
+			// Init framework config
+			$framework_id = WS_Form_Common::option_get('framework', WS_FORM_DEFAULT_FRAMEWORK);
+			$frameworks = WS_Form_Config::get_frameworks();
+			$framework = $frameworks['types'][$framework_id];
+
+			// Check form scheduling
+			$form_schedule_message = self::form_schedule($form_id, $form_array, $framework);
+			if($form_schedule_message !== false) { return $form_schedule_message; }
+
+			// Check submission limits
+			$submit_limit_message = self::submit_limit($form_id, $form_array, $framework);
+			if($submit_limit_message !== false) { return $submit_limit_message; }
+
+			// Check user
+			$user_limit_message = self::user_limit($form_id, $form_array, $framework);
+			if($user_limit_message !== false) { return $user_limit_message; }
+
+			// Custom limits filter
+			$form_limit_message = apply_filters('wsf_form_limit', false);
+			if($form_limit_message !== false) { return $form_limit_message; }
+
+
 			// Check for form attributes
 			$form_attributes = '';
-
-			$framework_id = WS_Form_Common::option_get('framework', WS_FORM_DEFAULT_FRAMEWORK);
-
-			$frameworks = WS_Form_Config::get_frameworks();
-
-			$framework = $frameworks['types'][$framework_id];
 
 			if(isset($framework['form']['public']['attributes'])) {
 
@@ -271,7 +315,172 @@
 				$this->wsf_form_json[$form_id] = true;
 			}
 
+			// Log view
+			$ws_form_stat = new WS_Form_Form_Stat();
+			$ws_form_stat->form_id = $form_id;
+			$ws_form_stat->db_add_view();
+
 			return $return_value;
+		}
+
+		public function form_schedule($form_id, $form_array, $framework) {
+
+			// Get current GMT time
+			$gmt_time = current_time('timestamp', 1);
+
+			// Schedule - Start
+			$schedule_start = WS_Form_Common::get_array_meta_value($form_array, 'schedule_start', '');
+			if($schedule_start) {
+
+				// Check schedule start
+				$schedule_start_datetime = WS_Form_Common::get_array_meta_value($form_array, 'schedule_start_datetime', '');
+				$schedule_start_datetime = ($schedule_start_datetime == '') ? false : strtotime(get_gmt_from_date($schedule_start_datetime));
+
+				// Before start date
+				if(($schedule_start_datetime !== false) && ($gmt_time < $schedule_start_datetime)) {
+
+					$message = WS_Form_Common::get_array_meta_value($form_array, 'schedule_start_message', '');
+					$message_type = WS_Form_Common::get_array_meta_value($form_array, 'schedule_start_message_type', '');
+					if($message == '') { return ''; }
+				}
+			}
+
+			// Schedule - End
+			$schedule_end = WS_Form_Common::get_array_meta_value($form_array, 'schedule_end', '');
+			if($schedule_end && !isset($message)) {
+
+				// Check schedule end
+				$schedule_end_datetime = WS_Form_Common::get_array_meta_value($form_array, 'schedule_end_datetime', '');
+				$schedule_end_datetime = ($schedule_end_datetime == '') ? false : strtotime(get_gmt_from_date($schedule_end_datetime));
+
+				// After end date
+				if(($schedule_end_datetime !== false) && ($gmt_time >= $schedule_end_datetime)) {
+
+					$message = WS_Form_Common::get_array_meta_value($form_array, 'schedule_end_message', '');
+					$message_type = WS_Form_Common::get_array_meta_value($form_array, 'schedule_end_message_type', '');
+					if($message == '') { return ''; }
+				}
+			}
+
+			// Show message
+			if(isset($message)) {
+
+				// Check type
+				if(($message_type == '') || !in_array($message_type, array('success', 'information', 'warning', 'danger'))) { return $message; }
+
+				// Build return
+				$mask_wrapper = $framework['message']['public']['mask_wrapper'];
+
+				$mask_wrapper_lookups = array(
+
+					'mask_wrapper_class' 	=> $framework['message']['public']['types'][$message_type]['mask_wrapper_class'],
+					'message'				=> $message
+				);
+
+				return WS_Form_Common::mask_parse($mask_wrapper, $mask_wrapper_lookups);
+
+			} else {
+
+				// No scheduling issues
+				return false;
+			}
+		}
+
+		public function submit_limit($form_id, $form_array, $framework) {
+
+			// Check for submission limits
+			$submit_limit = WS_Form_Common::get_array_meta_value($form_array, 'submit_limit', '');
+			if(!$submit_limit) { return false; }
+
+			// Check limit count
+			$submit_limit_count = WS_Form_Common::get_array_meta_value($form_array, 'submit_limit_count', '');
+			$submit_limit_count = ($submit_limit_count == '') ? false : absint($submit_limit_count);
+			if($submit_limit_count === false) { return false; }
+
+			// Check limit period
+			$submit_limit_period = WS_Form_Common::get_array_meta_value($form_array, 'submit_limit_period', '');
+			switch($submit_limit_period) {
+
+				case 'hour' :
+				case 'day' :
+				case 'week' :
+				case 'month' :
+				case 'year' :
+
+					$sql_where_date = " AND date_added > '" . WS_Form_Common::get_mysql_date('-1 ' . $submit_limit_period) . "'";
+
+					break;
+
+				default :
+
+					$sql_where_date = '';
+			}
+
+			// Get submit count
+			$sql_where = sprintf('form_id = %u%s', $form_id, $sql_where_date);
+
+			$ws_form_submit = new WS_Form_Submit();
+			$submit_count = $ws_form_submit->db_read_count('', $sql_where);
+
+			// Check submit count
+			if($submit_count < $submit_limit_count) { return false; }
+
+			// Get message
+			$submit_limit_message = WS_Form_Common::get_array_meta_value($form_array, 'submit_limit_message', '');
+
+			// If message is blank, return nothing
+			if($submit_limit_message == '') { return ''; }
+
+			// Get message type
+			$submit_limit_message_type = WS_Form_Common::get_array_meta_value($form_array, 'submit_limit_message_type', '');
+
+			// Check type
+			if(($submit_limit_message_type == '') || !in_array($submit_limit_message_type, array('success', 'information', 'warning', 'danger'))) { return $submit_limit_message; }
+
+			// Build return
+			$mask_wrapper = $framework['message']['public']['mask_wrapper'];
+
+			$mask_wrapper_lookups = array(
+
+				'mask_wrapper_class' 	=> $framework['message']['public']['types'][$submit_limit_message_type]['mask_wrapper_class'],
+				'message'				=> $submit_limit_message
+			);
+
+			return WS_Form_Common::mask_parse($mask_wrapper, $mask_wrapper_lookups);
+		}
+
+		public function user_limit($form_id, $form_array, $framework) {
+
+			// Check for user logged in limit
+			$user_limit_logged_in = WS_Form_Common::get_array_meta_value($form_array, 'user_limit_logged_in', '');
+			if(!$user_limit_logged_in) { return false; }
+
+			// Check if user is logged in
+			$current_user = wp_get_current_user();
+			if($current_user->ID > 0) { return false; }
+
+			// Get message
+			$user_limit_logged_in_message = WS_Form_Common::get_array_meta_value($form_array, 'user_limit_logged_in_message', '');
+
+			// If message is blank, return nothing
+			if($user_limit_logged_in_message == '') { return ''; }
+
+			// Get message type
+			$user_limit_logged_in_message_type = WS_Form_Common::get_array_meta_value($form_array, 'user_limit_logged_in_message_type', '');
+
+			// Check type
+			if(($user_limit_logged_in_message_type == '') || !in_array($user_limit_logged_in_message_type, array('success', 'information', 'warning', 'danger'))) { return $user_limit_logged_in_message; }
+
+			// Build return
+			$mask_wrapper = $framework['message']['public']['mask_wrapper'];
+
+			$mask_wrapper_lookups = array(
+
+				'mask_wrapper_class' 	=> $framework['message']['public']['types'][$user_limit_logged_in_message_type]['mask_wrapper_class'],
+				'message'				=> $user_limit_logged_in_message
+			);
+
+			return WS_Form_Common::mask_parse($mask_wrapper, $mask_wrapper_lookups);
 		}
 
 		public function localization_object($debug = false) {

@@ -7,7 +7,7 @@
 
 			// These are set here to avoid problems if someone has both plugins installed and migrates from basic to PRO without de-activating the basic edition first. This ensures the PRO options are set up.
 			$ws_form_edition = 'basic';
-			$ws_form_version = '1.2.20';
+			$ws_form_version = '1.3.0';
 
 			$run_version_check = true;
 
@@ -75,6 +75,9 @@
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_publish datetime,
 				status varchar(16) DEFAULT 'draft' NOT NULL,
+				count_stat_view mediumint(9) DEFAULT 0 NOT NULL,
+				count_stat_save mediumint(9) DEFAULT 0 NOT NULL,
+				count_stat_submit mediumint(9) DEFAULT 0 NOT NULL,
 				count_submit mediumint(9) DEFAULT 0 NOT NULL,
 				published longtext DEFAULT '' NOT NULL,
 				published_checksum varchar(32) DEFAULT '' NOT NULL,
@@ -84,6 +87,9 @@
 				KEY label (label),
 				KEY date_added (date_added),
 				KEY status (status),
+				KEY count_stat_view (count_stat_view),
+				KEY count_stat_save (count_stat_save),
+				KEY count_stat_submit (count_stat_submit),
 				KEY count_submit (count_submit)
 			) $charset_collate;";
 			dbDelta($table_sql);
@@ -101,6 +107,21 @@
 			) $charset_collate;";
 			dbDelta($table_sql);
 
+			// Table: Stats
+			$table_name = $table_prefix . 'form_stat';
+			$table_sql = "CREATE TABLE $table_name (
+				id mediumint(9) NOT NULL AUTO_INCREMENT,
+				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				form_id mediumint(9) NOT NULL,
+				count_view mediumint(9) NOT NULL,
+				count_save mediumint(9) NOT NULL,
+				count_submit mediumint(9) NOT NULL,
+				PRIMARY KEY  (id),
+				KEY form_id (form_id),
+				KEY date_added (date_added)
+			) $charset_collate;";
+			dbDelta($table_sql);
+
 			// Table: Group
 			$table_name = $table_prefix . 'group';
 			$table_sql = "CREATE TABLE $table_name (
@@ -112,7 +133,8 @@
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY form_id (form_id)
+				KEY form_id (form_id),
+				KEY sort_index (sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
@@ -143,7 +165,8 @@
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
 				KEY parent_section_id (parent_section_id),
-				KEY group_id (group_id)
+				KEY group_id (group_id),
+				KEY sort_index (sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
@@ -172,7 +195,8 @@
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY section_id (section_id)
+				KEY section_id (section_id),
+				KEY section_id_sort_index (section_id, sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
@@ -205,6 +229,8 @@
 				status char(20) NOT NULL,
 				preview tinyint(1) NOT NULL,
 				spam_level tinyint(1),
+				starred tinyint(1) DEFAULT 0 NOT NULL,
+				viewed tinyint(1) DEFAULT 0 NOT NULL,
 				PRIMARY KEY  (id),
 				KEY form_id (form_id),
 				KEY date_added (date_added),

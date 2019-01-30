@@ -60,20 +60,20 @@
 				}
 			}
 
-			// Set spam level
+			// If form being submitted, set status to publish
+			if($submit->event == 'submit') { $submit->status = 'publish'; }
+
+			// Spam check - If spam_level > threshold put this submission in the 'spam' status
 			$submit->spam_level = parent::$spam_level;
+			$spam_level = intval($submit->spam_level);
+			$spam_threshold = intval(WS_Form_Common::get_object_meta_value($form, 'spam_threshold', 50));
+			if($spam_level >= $spam_threshold) { $submit->status = 'spam'; }
 
 			// Add submit
 			if($submit->id == 0) { $submit->db_create(); }
 
 			// Stamp
 			$submit->db_stamp();
-
-			// If form being submitted, set status to publish
-			if($submit->event == 'submit') {
-
-				$submit->db_set_status('publish');
-			}
 
 			// Filter data
 			if($this->field_filter != '') {
