@@ -2191,6 +2191,7 @@ input[type=file].wsf-file-upload {
     padding-right: 3px; }
 
 .wsf-label {
+  cursor: inherit;
   display: inline-block;
   margin-bottom: 3px;
   -ms-touch-action: manipulation;
@@ -2411,13 +2412,14 @@ input[type=checkbox].wsf-field {
   position: absolute;
   width: 16px; }
   input[type=checkbox].wsf-field + .wsf-label {
-    cursor: pointer;
-    padding-left: 21px; }
+    padding-left: 21px;
+    position: relative; }
     input[type=checkbox].wsf-field + .wsf-label:before {
       background-color: #FFFFFF;
       border: 1px solid #CECED2;
       border-radius: 4px;
       content: '';
+      cursor: pointer;
       display: inline-block;
       height: 16px;
       margin-left: -21px;
@@ -2449,20 +2451,21 @@ input[type=checkbox].wsf-field {
       margin-left: -16.6px;
       width: 13.6px; }
   input[type=checkbox].wsf-field:disabled + .wsf-label {
-    color: #8E8E93;
-    cursor: not-allowed; }
+    color: #8E8E93; }
     input[type=checkbox].wsf-field:disabled + .wsf-label:before {
-      background-color: #F1F1F1; }
+      background-color: #F1F1F1;
+      cursor: not-allowed; }
   input[type=checkbox].wsf-field:checked + .wsf-label:before {
     background-color: #3399DD;
     border-color: #3399DD;
     -webkit-box-shadow: inset 0 0 0 2px #FFFFFF;
             box-shadow: inset 0 0 0 2px #FFFFFF; }
+  input[type=checkbox].wsf-field:checked:disabled + .wsf-label:before {
+    opacity: .5; }
   input[type=checkbox].wsf-field.wsf-switch {
     width: 32px; }
     input[type=checkbox].wsf-field.wsf-switch + .wsf-label {
-      padding-left: 37px;
-      position: relative; }
+      padding-left: 37px; }
       input[type=checkbox].wsf-field.wsf-switch + .wsf-label:before {
         left: 21px;
         position: absolute;
@@ -2509,6 +2512,8 @@ input[type=checkbox].wsf-field {
       background-color: #3399DD;
       border-color: #3399DD;
       left: 16px; }
+    input[type=checkbox].wsf-field.wsf-switch:checked:disabled + .wsf-label:after {
+      opacity: .5; }
 
 input[type=radio].wsf-field {
   margin-top: 3px;
@@ -2517,13 +2522,14 @@ input[type=radio].wsf-field {
   position: absolute;
   width: 16px; }
   input[type=radio].wsf-field + .wsf-label {
-    cursor: pointer;
-    padding-left: 21px; }
+    padding-left: 21px;
+    position: relative; }
     input[type=radio].wsf-field + .wsf-label:before {
       background-color: #FFFFFF;
       border: 1px solid #CECED2;
       border-radius: 50%;
       content: '';
+      cursor: pointer;
       display: inline-block;
       height: 16px;
       margin-left: -21px;
@@ -2550,15 +2556,17 @@ input[type=radio].wsf-field {
       margin-left: -16.6px;
       width: 13.6px; }
   input[type=radio].wsf-field:disabled + .wsf-label {
-    color: #8E8E93;
-    cursor: not-allowed; }
+    color: #8E8E93; }
     input[type=radio].wsf-field:disabled + .wsf-label:before {
-      background-color: #F1F1F1; }
+      background-color: #F1F1F1;
+      cursor: not-allowed; }
   input[type=radio].wsf-field:checked + .wsf-label:before {
     background-color: #3399DD;
     border-color: #3399DD;
     -webkit-box-shadow: inset 0 0 0 2px #FFFFFF;
             box-shadow: inset 0 0 0 2px #FFFFFF; }
+  input[type=radio].wsf-field:checked:disabled + .wsf-label:before {
+    opacity: .5; }
 
 input[type=range].wsf-field {
   -webkit-appearance: none;
@@ -3869,6 +3877,7 @@ body.ws-form_page_ws-form-submit #starred {
 
 body.ws-form_page_ws-form-submit .wsf-starred {
   cursor: pointer;
+  display: inline-block;
   height: 16px;
   width: 16px; }
   body.ws-form_page_ws-form-submit .wsf-starred svg path {

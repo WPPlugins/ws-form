@@ -187,6 +187,11 @@
 										),
 
 										array(
+											'label'		=>	__('Duplication', 'ws-form'),
+											'meta_keys'	=>	array('dedupe','dedupe_message')
+										),
+
+										array(
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
@@ -261,6 +266,11 @@
 										),
 
 										array(
+											'label'		=>	__('Duplication', 'ws-form'),
+											'meta_keys'	=>	array('dedupe','dedupe_message')
+										),
+
+										array(
 											'label'		=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
@@ -310,7 +320,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_number', 'help'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value_number', 'placeholder', 'help'),
 
 									'fieldsets'	=>	array(
 
@@ -424,6 +434,11 @@
 										),
 
 										array(
+											'label'		=>	__('Duplication', 'ws-form'),
+											'meta_keys'	=>	array('dedupe','dedupe_message')
+										),
+
+										array(
 											'label'			=>	__('Validation', 'ws-form'),
 											'meta_keys'	=>	array('invalid_feedback_render', 'invalid_feedback')
 										),
@@ -480,7 +495,7 @@
 								'basic'	=> array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_email', 'multiple_email', 'help_count_char'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value_email', 'multiple_email', 'placeholder', 'help_count_char'),
 
 									'fieldsets'	=>	array(
 
@@ -506,6 +521,11 @@
 										array(
 											'label'		=>	__('Restrictions', 'ws-form'),
 											'meta_keys'	=> array('disabled','readonly', 'min_length', 'max_length', 'pattern')
+										),
+
+										array(
+											'label'		=>	__('Duplication', 'ws-form'),
+											'meta_keys'	=>	array('dedupe','dedupe_message')
 										),
 
 										array(
@@ -565,7 +585,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder', 'default_value_url', 'help_count_char'),
+									'meta_keys'	=>	array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'default_value_url', 'placeholder', 'help_count_char'),
 
 									'fieldsets'	=>	array(
 
@@ -591,6 +611,11 @@
 										array(
 											'label'			=>	__('Restrictions', 'ws-form'),
 											'meta_keys'	=> array('disabled','readonly', 'min_length', 'max_length', 'pattern')
+										),
+
+										array(
+											'label'		=>	__('Duplication', 'ws-form'),
+											'meta_keys'	=>	array('dedupe','dedupe_message')
 										),
 
 										array(
@@ -661,6 +686,13 @@
 
 							'fieldsets'			=> array(
 
+								// Tab: Basic
+								'basic'	=> array(
+
+									'label'			=>	__('Basic', 'ws-form'),
+									'meta_keys'	=>	array('hidden')
+								),
+
 								// Tab: Advanced
 								'advanced'	=>	array(
 
@@ -670,7 +702,7 @@
 
 										array(
 											'label'		=>	__('Classes', 'ws-form'),
-											'meta_keys'	=> array('class_field_wrapper', 'class_field')
+											'meta_keys'	=> array('class_field_wrapper')
 										),
 									)
 								)
@@ -723,7 +755,7 @@
 								'basic'	=> array(
 
 									'label'			=>	__('Basic', 'ws-form'),
-									'meta_keys'		=> array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'placeholder_row', 'size', 'multiple', 'help'),
+									'meta_keys'		=> array('label_render', 'label_position', 'label_column_width', 'required', 'hidden', 'size', 'multiple', 'placeholder_row', 'help'),
 
 									'fieldsets'		=>	array(
 
@@ -1028,7 +1060,7 @@
 								'basic'	=>	array(
 
 									'label'		=>	__('Basic', 'ws-form'),
-									'meta_keys'	=>	array('text_editor', 'hidden')
+									'meta_keys'	=>	array('hidden', 'text_editor')
 								),
 							)
 						),
@@ -4778,6 +4810,32 @@
 					'label'							=>	__('Value', 'ws-form'),
 					'type'							=>	'text'
 				),
+				// No duplicates
+				'dedupe'	=> array(
+
+					'label'						=>	__('No Duplicates', 'ws-form'),
+					'type'						=>	'checkbox',
+					'help'						=>	__('Do not allow duplicate values for this field.', 'ws-form')
+				),
+
+				// No duplications - Message
+				'dedupe_message'	=> array(
+
+					'label'						=>	__('Duplication Message', 'ws-form'),
+					'placeholder'				=>	__('The value entered for #label_lowercase has already been used.', 'ws-form'),
+					'type'						=>	'textarea',
+					'help'						=>	__('Enter a message to be shown if a duplicate value is entered for this field. Leave blank for the default message.', 'ws-form'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'==',
+							'meta_key'			=>	'dedupe',
+							'meta_value'		=>	'on'
+						)
+					)
+				),
+
 				// Hidden (Never rendered but either have default values or are special attributes)
 
 				'breakpoint'			=> array(
@@ -7292,6 +7350,36 @@
 							array('id' => 'key', 'required' => true),
 						)
 					),
+				)
+			);
+
+			// Author
+			$parse_variables['author'] = array(
+
+				'label'		=> __('Author', 'ws-form'),
+
+				'variables'	=> array(
+
+					'author_id'				=>	array('label' => __('ID', 'ws-form'), 'value' => get_the_author_meta('ID')),
+					'author_display_name'	=>	array('label' => __('Display Name', 'ws-form'), 'value' => get_the_author_meta('display_name')),
+					'author_first_name'		=>	array('label' => __('First Name', 'ws-form'), 'value' => get_the_author_meta('first_name')),
+					'author_last_name'		=>	array('label' => __('Last Name', 'ws-form'), 'value' => get_the_author_meta('last_name')),
+					'author_nickname'		=>	array('label' => __('Nickname', 'ws-form'), 'value' => get_the_author_meta('nickname')),
+					'author_email'			=>	array('label' => __('Email', 'ws-form'), 'value' => get_the_author_meta('user_email')),
+				)
+			);
+
+			// URL
+			$parse_variables['url'] = array(
+
+				'label'		=> __('URL', 'ws-form'),
+
+				'variables'	=> array(
+
+					'url_login'				=>	array('label' => __('Login', 'ws-form'), 'value' => wp_login_url()),
+					'url_logout'			=>	array('label' => __('Logout', 'ws-form'), 'value' => wp_logout_url()),
+					'url_lost_password'				=>	array('label' => __('Login', 'ws-form'), 'value' => wp_lostpassword_url()),
+					'url_register'				=>	array('label' => __('Register', 'ws-form'), 'value' => wp_registration_url()),
 				)
 			);
 

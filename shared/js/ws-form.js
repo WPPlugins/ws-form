@@ -2917,7 +2917,7 @@
 		// HTML 5 custom validity
 		if(obj.length) { obj[0].setCustomValidity(value); }
 
-		// Invalud feedback text
+		// Invalid feedback text
 		if(invalid_feedback_obj.length) {
 
 			if(typeof(this.invalid_feedback_cache[object_id]) == 'undefined') {

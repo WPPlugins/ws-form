@@ -157,7 +157,6 @@
 					// Field required
 					$field_required = WS_Form_Common::get_object_meta_value($field, 'required', false);
 
-
 					// Check for bypass
 					if(in_array($field_name, $bypass_array)) { $field_required = false; }
 
@@ -165,6 +164,41 @@
 					if($form_submit && $field_required && ($field_value == '')) {
 
 						self::api_throw_error_submit_validation(sprintf(__('Required field missing: %s', 'ws-form'), $field->label));
+					}
+
+					// Dedupe
+					if($field_value != '') {
+
+						$field_dedupe = WS_Form_Common::get_object_meta_value($field, 'dedupe', false);
+						if($field_dedupe) {
+
+							// Check for a dupe
+							$ws_form_submit_meta = new WS_Form_Submit_Meta();
+							if($ws_form_submit_meta->db_dupe_check($this->ws_form_submit->form_id, $field_id, $field_value)) {
+
+								$field_dedupe_message = WS_Form_Common::get_object_meta_value($field, 'dedupe_message', '');
+								if($field_dedupe_message == '') {
+
+									$field_dedupe_message = __('The value entered for #label_lowercase has already been used.', 'ws-form');
+								}
+
+								$field_dedupe_message_lookups = array(
+
+									'label_lowercase' 	=> strtolower($field->label),
+									'label' 			=> $field->label
+								);
+
+								$field_dedupe_message = WS_Form_Common::mask_parse($field_dedupe_message, $field_dedupe_message_lookups);
+
+								$this->ws_form_submit->error_validation_fields[] = array(
+
+									'field_id' 				=> $field_id,
+									'invalid_feedback'  	=> $field_dedupe_message
+								);
+
+								$this->ws_form_submit->error_validation = true;
+							}
+						}
 					}
 
 					// If field type should not be saved, skip
@@ -211,25 +245,37 @@
 					foreach($this->ws_form_submit->error_validation_messages as $message) {
 
 						// Add to JS actions
-						$action_complete_array['js'] = array(
+						$action_complete_array['js'][] = array(
 
-							array(
-
-								'action' => 'message',
-								'message' => $message,
-								'type' => 'danger',
-								'method' => 'before',
-								'duration' => 4000,
-								'form_hide' => false,
-								'clear' => true,
-								'scroll_top' => false,
-								'form_show' => false,
-								'message_hide' => true
-							)
+							'action' => 'message',
+							'message' => $message,
+							'type' => 'danger',
+							'method' => 'before',
+							'duration' => 4000,
+							'form_hide' => false,
+							'clear' => true,
+							'scroll_top' => false,
+							'form_show' => false,
+							'message_hide' => true
 						);
 
 						// Add to debug error log
 						$action_complete_array['errors'][] = $message;
+					}
+
+					// Add errors to response
+					foreach($this->ws_form_submit->error_validation_fields as $field) {
+
+						$field_id 				= $field['field_id'];
+						$invalid_feedback 		= $field['invalid_feedback'];
+
+						// Add to JS actions
+						$action_complete_array['js'][] = array(
+
+							'action' 				=> 'field_invalid_feedback',
+							'invalid_feedback' 	=> $invalid_feedback,
+							'field_id' 				=> $field_id
+						);
 					}
 
 					// No actions should be run, so just return the submit JSON response

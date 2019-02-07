@@ -1399,7 +1399,7 @@
 			return $svg;
 		}
 
-		public function get_submit_value($submit, $submit_field, $default_value, $protected = false) {
+		public static function get_submit_value($submit, $submit_field, $default_value, $protected = false) {
 
 			if(!isset($submit->meta)) return $default_value;
 			if(!isset($submit->meta[$submit_field]) && !isset($submit->meta_protected[$submit_field])) return $default_value;

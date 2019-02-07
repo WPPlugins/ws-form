@@ -319,7 +319,7 @@
 					$file_upload_path = apply_filters('wsf_file_upload_path_file', $file_upload_path);
 
 					$upload_dir = WS_Form_Common::upload_dir_create($file_upload_path);
-					if($upload_dir['error']) { self::api_throw_error($upload_dir['error']); }
+					if($upload_dir['error']) { parent::db_throw_error($upload_dir['error']); }
 					$file_upload_dir = $upload_dir['dir'];
 
 					// Get file type
@@ -407,7 +407,7 @@
 			$file_upload_path = apply_filters('wsf_file_upload_path_signature', $file_upload_path);
 
 			$upload_dir = WS_Form_Common::upload_dir_create($file_upload_path);
-			if($upload_dir['error']) { self::api_throw_error($upload_dir['message']); }
+			if($upload_dir['error']) { parent::db_throw_error($upload_dir['message']); }
 			$file_upload_dir = $upload_dir['dir'];
 
 		    // Open the output file for writing
@@ -443,5 +443,21 @@
 
 			// Return single array containing signature object
 			return array($file_object);
+		}
+
+
+		// Duplicate check
+		public function db_dupe_check($form_id, $field_id, $value) {
+
+			global $wpdb;
+
+			$ws_form_submit = new WS_Form_Submit();
+			$table_name_submit = $ws_form_submit->table_name;
+
+			// Check for a duplicate record
+			$sql = sprintf('SELECT %1$s.id FROM %2$s LEFT JOIN %1$s ON %2$s.id = %1$s.parent_id WHERE %2$s.form_id = %3$u AND %1$s.field_id = %4$u AND %1$s.meta_value = \'%5$s\' LIMIT 1;', self::get_table_name(), $table_name_submit, esc_sql($form_id), esc_sql($field_id), esc_sql($value));
+			$submit_meta_id = $wpdb->get_var($sql);
+
+			return !is_null($submit_meta_id);
 		}
 	}

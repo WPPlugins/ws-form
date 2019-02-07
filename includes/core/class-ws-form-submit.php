@@ -26,7 +26,8 @@
 		public $error_code;
 
 		public $error_validation;
-		public $error_messages_validation;
+		public $error_validation_messages;
+		public $error_validation_fields;
 
 		public $table_name;
 		public $table_name_meta;
@@ -62,7 +63,8 @@
 			$this->error_code = 200;
 
 			$this->error_validation = false;
-			$this->error_messages_validation = array();
+			$this->error_validation_messages = array();
+			$this->error_validation_fields = array();
 		}
 
 		// Create
@@ -948,7 +950,7 @@
 				$where = '';
 			}
 
-			$where .= "NOT (status='trash')";
+			$where .= sprintf("(NOT status='trash') AND form_id=%u", $this->form_id);
 
 			$order_by = 'date_added';
 

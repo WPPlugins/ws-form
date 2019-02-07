@@ -992,6 +992,7 @@ input[type=checkbox].wsf-field + .wsf-label:before {
 	margin-bottom: -<?php echo $spacing_extra_small . $unit_of_measurement; ?>;
 	margin-left: -<?php echo ($checkbox_size + $spacing_extra_small) . $unit_of_measurement; ?>;
 	margin-right: <?php echo $spacing_extra_small . $unit_of_measurement; ?>;
+	position: absolute;
 <?php if ($form_transition) { ?>
 	transition: background-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, border-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, box-shadow <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>;
 <?php } ?>
@@ -1048,6 +1049,10 @@ input[type=checkbox].wsf-field:checked + .wsf-label:before {
 	background-color: <?php echo $form_checked_color; ?>;
 	border-color: <?php echo $form_checked_color; ?>;
 	box-shadow: inset 0 0 0 2px <?php echo $color_default_inverted; ?>;
+}
+
+input[type=checkbox].wsf-field:checked:disabled + .wsf-label:before {
+	opacity: .5;
 }
 
 input[type=checkbox].wsf-field.wsf-switch {
@@ -1123,6 +1128,11 @@ input[type=checkbox].wsf-field.wsf-switch:checked + .wsf-label:after {
 	left: <?php echo $checkbox_size . $unit_of_measurement; ?>;
 }
 
+input[type=checkbox].wsf-field.wsf-switch:checked:disabled + .wsf-label:before,
+input[type=checkbox].wsf-field.wsf-switch:checked:disabled + .wsf-label:after {
+	opacity: .5;
+}
+
 input[type=radio].wsf-field {
 	height: <?php echo $radio_size . $unit_of_measurement; ?>;
 	margin: 0;
@@ -1150,6 +1160,7 @@ input[type=radio].wsf-field + .wsf-label:before {
 	margin-bottom: -<?php echo $spacing_extra_small . $unit_of_measurement; ?>;
 	margin-left: -<?php echo ($radio_size + $spacing_extra_small) . $unit_of_measurement; ?>;
 	margin-right: <?php echo $spacing_extra_small . $unit_of_measurement; ?>;
+	position: absolute;
 <?php if ($form_transition) { ?>
 	transition: background-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, border-color <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>, box-shadow <?php echo $form_transition_speed . 'ms ' . $form_transition_timing_function; ?>;
 <?php } ?>
@@ -1208,6 +1219,10 @@ input[type=radio].wsf-field:checked + .wsf-label:before {
 	box-shadow: inset 0 0 0 2px <?php echo $color_default_inverted; ?>;
 }
 
+input[type=radio].wsf-field:checked:disabled + .wsf-label:before {
+	opacity: .5;
+}
+
 input[type=checkbox].wsf-field.wsf-button + .wsf-label,
 input[type=radio].wsf-field.wsf-button + .wsf-label {
   	appearance: none;
@@ -1240,14 +1255,20 @@ input[type=radio].wsf-field.wsf-button + .wsf-label {
 
 input[type=checkbox].wsf-field.wsf-button + .wsf-label:before,
 input[type=radio].wsf-field.wsf-button + .wsf-label:before {
-  display: none;
+	display: none;
+}
+
+input[type=checkbox].wsf-field.wsf-button:disabled + .wsf-label,
+input[type=radio].wsf-field.wsf-button:disabled + .wsf-label {
+	cursor: not-allowed;
+	opacity: .5;
 }
 
 input[type=checkbox].wsf-field.wsf-button:checked + .wsf-label,
 input[type=radio].wsf-field.wsf-button:checked + .wsf-label {
-  background-color: <?php echo $color_primary; ?>;
-  border-color: <?php echo $color_primary; ?>;
-  color: <?php echo $color_default_inverted; ?>;
+	background-color: <?php echo $color_primary; ?>;
+	border-color: <?php echo $color_primary; ?>;
+	color: <?php echo $color_default_inverted; ?>;
 }
 
 
@@ -1809,7 +1830,7 @@ button.wsf-button:disabled {
 }
 
 .wsf-form-post-lock button.wsf-button {
-	cursor: default;
+	cursor: progress;
 	opacity: .5
 }
 

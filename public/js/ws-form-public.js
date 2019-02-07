@@ -1797,6 +1797,37 @@
 				this.action_message(message, type, method, duration, form_hide, clear, scroll_top, form_show, message_hide);
 
 				break;
+			// Field invalid feedback
+			case 'field_invalid_feedback' :
+
+				var field_id = this.js_action_get_parameter(js_action, 'field_id');
+				var invalid_feedback = this.js_action_get_parameter(js_action, 'invalid_feedback');
+
+				// Field object
+				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id);
+
+				// Custom invalid feedback text
+				var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + field_id);
+
+				// Set invalid feedback
+				this.set_invalid_feedback(field_obj, invalid_feedback_obj, invalid_feedback, field_id);
+
+				var ws_this = this;
+
+				// Reset if field modified
+				field_obj.one('change input keyup', function() {
+
+					var field_id = $(this).closest('[data-id]').attr('[data-id]');
+
+					// Custom invalid feedback text
+					var invalid_feedback_obj = $('#' + ws_this.form_id_prefix + 'invalid-feedback-' + field_id);
+
+					// Reset invalid feedback
+					ws_this.set_invalid_feedback($(this), invalid_feedback_obj, '', field_id);
+				})
+
+				break;
+
 			// Unknown
 			default :
 
