@@ -38,10 +38,16 @@
 
 		public function pre_get_posts($query) {
 
-			$query->set('posts_per_page', 1);
+			if(
+				isset($query->query) &&
+				!isset($query->query['posts_per_page'])
+			) {
+
+				$query->set('posts_per_page', 1);
+			}
 		}
 
-		function the_title($title) {
+		public function the_title($title) {
 
 			// Check user is logged in
 			if(!is_user_logged_in()) { return false; }
@@ -51,12 +57,12 @@
 			return $this->ws_form_form->label . ' ' . __('Preview', 'ws-form');
 		}
 
-		function the_content() {
+		public function the_content() {
 
 			return do_shortcode('[' . WS_FORM_SHORTCODE . ' id=' . $this->form_id . ' published="false" preview="true"]');
 		}
 
-		function template_include() {
+		public function template_include() {
 
 			$templates_path = get_template_directory();
 
@@ -95,7 +101,7 @@
 			return WS_FORM_PLUGIN_DIR_PATH . 'public/preview-fallback.php';
 		}
 
-		function post_thumbnail_html() {
+		public function post_thumbnail_html() {
 
 			return '';
 		}

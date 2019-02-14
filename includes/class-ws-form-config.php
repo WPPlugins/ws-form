@@ -2796,7 +2796,15 @@
 					'word_plural'						=>	__('words', 'ws-form'),
 
 					// Select all
-					'select_all_label'					=>	__('Select All', 'ws-form')
+					'select_all_label'					=>	__('Select All', 'ws-form'),
+
+					// Password strength meter
+					'password_strength_unknown'			=> __( 'Password strength unknown', 'ws-form'),
+					'password_strength_short'			=> __( 'Very weak', 'ws-form'),
+					'password_strength_bad'				=> __( 'Weak', 'ws-form'),
+					'password_strength_good'			=> __( 'Medium', 'ws-form'),
+					'password_strength_strong'			=> __( 'Strong', 'ws-form'),
+					'password_strength_mismatch'		=> __( 'Mismatch', 'ws-form' ),
 				)
 			);
 
@@ -7436,6 +7444,21 @@
 
 				$current_user_id = 0;
 			}
+
+			// Password
+			$parse_variables['password'] = array(
+
+				'label'		=> __('Password', 'ws-form'),
+
+				'variables' => array(
+
+					'password_hint'	=>	array(
+
+						'label'	=> __('Hint'),
+						'value'	=> wp_get_password_hint()
+					)
+				)
+			);
 
 			$parse_variables['user'] = array(
 
