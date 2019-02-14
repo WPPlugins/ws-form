@@ -675,7 +675,7 @@
 
 					'email_submission'	=>	array(
 
-						'heading'		=>	__('#email_submission', 'ws-form'),
+						'heading'		=>	'#email_submission',
 
 						'fields'	=>	array(
 

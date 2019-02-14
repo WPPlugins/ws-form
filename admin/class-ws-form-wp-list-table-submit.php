@@ -66,7 +66,7 @@
   		  	$columns = [
 
 				'cb'			=> '<input type="checkbox" />',
-				'starred'		=> '<div class="wsf-starred wsf-starred-header">' . WS_Form_Config::get_icon_16_svg('rating') . '</div>',
+				'media'			=> '<div class="wsf-starred wsf-starred-header">' . WS_Form_Config::get_icon_16_svg('rating') . '</div>',
 				'id'			=> __('ID', 'ws-form'),
 				'status'		=> __('Status', 'ws-form'),
 			];
@@ -89,7 +89,7 @@
 
 			$sortable_columns = array(
 
-				'starred'		=> array('starred', true),
+				'media'		=> array('starred', true),			// Used 'media' as opposed to 'starred' because WordPress considers that a special keyword and excludes it from the screen options column 
 				'id'			=> array('id', true),
 				'status'		=> array('status', true),
 				'date_added'	=> array('date_added', true),
@@ -106,7 +106,7 @@
 		}
 
 		// Column - Rating
-		public function _column_starred($item) {
+		public function _column_media($item) {
 
 			$starred_title = ($item['starred']) ? __('Starred', 'ws-form') : __('Not Starred', 'ws-form');
 			$starred_class = ($item['starred']) ? ' wsf-starred-on' : '';
@@ -322,7 +322,7 @@
 					// User capability check
 					if(WS_Form_Common::can_user('edit_submission')) {
 
-						$actions['viewed'] = 	sprintf('<a href="#%1$u" data-action-ajax="wsf-submit-viewed" data-id="%1$u">%2$s</a>', $id, ($item['viewed']) ? __('Mark As Unread', 'ws-form') : __('Mark As Read', 'ws-form'));
+						$actions['viewed'] = 	sprintf('<a href="#%1$u" data-action-ajax="wsf-submit-viewed" data-id="%1$u">%2$s</a>', $id, ($item['viewed']) ? __('Mark as Unread', 'ws-form') : __('Mark as Read', 'ws-form'));
 					}
 
 					// User capability check
@@ -389,19 +389,19 @@
 
 			$views = array();
 			$current = ( !empty($_REQUEST['ws-form-status']) ? $_REQUEST['ws-form-status'] : 'all');
+			$all_url = remove_query_arg(array('ws-form-status', 'paged'));
 
 			// All link
 			$count_all = $ws_form_submit->db_get_count_by_status($this->form_id);
 			if($count_all) {
 				$class = ($current === 'all' ? ' class="current"' :'');
-				$all_url = remove_query_arg('ws-form-status');
 				$views['all'] = "<a href=\"{$all_url}\" {$class} >" . __('All', 'ws-form') . " <span class=\"count\">$count_all</span></a>";
 			}
 
 			// Draft link
 			$count_draft = $ws_form_submit->db_get_count_by_status($this->form_id, 'draft');
 			if($count_draft) {
-				$draft_url = add_query_arg('ws-form-status','draft');
+				$draft_url = add_query_arg('ws-form-status', 'draft', $all_url);
 				$class = ($current === 'draft' ? ' class="current"' :'');
 				$views['draft'] = "<a href=\"{$draft_url}\" {$class} >" . __('In Progress', 'ws-form') . " <span class=\"count\">$count_draft</span></a>";
 			}
@@ -409,7 +409,7 @@
 			// Published link
 			$count_publish = $ws_form_submit->db_get_count_by_status($this->form_id, 'publish');
 			if($count_publish) {
-				$publish_url = add_query_arg('ws-form-status','publish');
+				$publish_url = add_query_arg('ws-form-status', 'publish', $all_url);
 				$class = ($current === 'publish' ? ' class="current"' :'');
 				$views['publish'] = "<a href=\"{$publish_url}\" {$class} >" . __('Submitted', 'ws-form') . " <span class=\"count\">$count_publish</span></a>";
 			}
@@ -417,7 +417,7 @@
 			// Spam link
 			$count_spam = $ws_form_submit->db_get_count_by_status($this->form_id, 'spam');
 			if($count_spam) {
-				$spam_url = add_query_arg('ws-form-status','spam');
+				$spam_url = add_query_arg('ws-form-status', 'spam', $all_url);
 				$class = ($current === 'spam' ? ' class="current"' :'');
 				$views['spam'] = "<a href=\"{$spam_url}\" {$class} >" . __('Spam', 'ws-form') . " <span class=\"count\">$count_spam</span></a>";
 			}
@@ -425,7 +425,7 @@
 			// Trash link
 			$count_trash = $ws_form_submit->db_get_count_by_status($this->form_id, 'trash');
 			if($count_trash) {
-				$trash_url = add_query_arg('ws-form-status','trash');
+				$trash_url = add_query_arg('ws-form-status', 'trash', $all_url);
 				$class = ($current === 'trash' ? ' class="current"' :'');
 				$views['trash'] = "<a href=\"{$trash_url}\" {$class} >" . __('Trash', 'ws-form') . " <span class=\"count\">$count_trash</span></a>";
 			}
@@ -581,7 +581,7 @@
 					// User capability check
 					if(WS_Form_Common::can_user('edit_submission')) {
 
-						$actions['wsf-bulk-not-spam'] = __('Mark As Not Spam', 'ws-form');
+						$actions['wsf-bulk-not-spam'] = __('Mark as Not Spam', 'ws-form');
 					}
 
 					// User capability check
@@ -597,17 +597,17 @@
 					// User capability check
 					if(WS_Form_Common::can_user('edit_submission')) {
 
-						$actions['wsf-bulk-read'] = __('Mark As Read', 'ws-form');
-						$actions['wsf-bulk-not-read'] = __('Mark As Unread', 'ws-form');
-						$actions['wsf-bulk-starred'] = __('Mark As Starred', 'ws-form');
-						$actions['wsf-bulk-not-starred'] = __('Mark As Not Starred', 'ws-form');
-						$actions['wsf-bulk-spam'] = __('Mark As Spam', 'ws-form');
+						$actions['wsf-bulk-read'] = __('Mark as Read', 'ws-form');
+						$actions['wsf-bulk-not-read'] = __('Mark as Unread', 'ws-form');
+						$actions['wsf-bulk-starred'] = __('Mark as Starred', 'ws-form');
+						$actions['wsf-bulk-not-starred'] = __('Mark as Not Starred', 'ws-form');
+						$actions['wsf-bulk-spam'] = __('Mark as Spam', 'ws-form');
 					}
 
 					// User capability check
 					if(WS_Form_Common::can_user('delete_submission')) {
 
-						$actions['wsf-bulk-delete'] = __('Delete', 'ws-form');
+						$actions['wsf-bulk-delete'] = __('Move to Trash', 'ws-form');
 					}
 
 					// User capability check
@@ -652,15 +652,16 @@
 <?php
 				foreach($forms as $form) {
 
-?><option value="<?php echo $form['id']; ?>"<?php if($form['id'] == $this->form_id) { ?> selected="selected"<?php } ?>><?php echo htmlentities($form['label']); ?><?php
+?><option value="<?php echo $form['id']; ?>"<?php if($form['id'] == $this->form_id) { ?> selected="selected"<?php } ?>><?php echo htmlentities($form['label']); ?> (<?php
+
+					echo __('ID', 'ws-form') . ': ' . $form['id'];
 
 					$count_submit = $form['count_submit'];
 					if($count_submit > 0) {
 
-						echo ' (' . $count_submit . ' record' . (($count_submit != 1) ? 's' : '') . ')';
+						 echo ' - ' . sprintf(_n('%u record', '%u records', $count_submit, 'ws-form'), $count_submit);
 					}
-
-?></option>
+?>)</option>
 <?php
 				}
 ?>

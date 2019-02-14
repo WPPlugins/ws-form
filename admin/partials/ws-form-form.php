@@ -76,6 +76,8 @@
 			$.WS_Form.settings_form.language = [];
 			$.WS_Form.settings_form.language['draft'] = '<?php _e('Draft', 'ws-form'); ?>';
 			$.WS_Form.settings_form.language['publish'] = '<?php _e('Published', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['form_location_not_found'] = '<?php _e('Form not found in content', 'ws-form'); ?>';
+			$.WS_Form.settings_form.language['form_location_found'] = '<?php _e('Form found in %s', 'ws-form'); ?>';
 
 			// Initialize WS Form
 			var wsf_obj = new $.WS_Form();

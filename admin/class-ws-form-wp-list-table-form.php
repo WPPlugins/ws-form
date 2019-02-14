@@ -2,6 +2,8 @@
 
 	class WS_Form_WP_List_Table_Form extends WP_List_Table_WS_Form {
 
+		private $form_to_page_array;
+
 		// Construct
 	    public function __construct() {
 
@@ -28,12 +30,12 @@
 
 			if($current == 'all') {
 
-				$columns['status'] = __('Status', 'ws-form');
+				$columns['media'] = __('Status', 'ws-form');
 			}
 
 			$columns = array_merge($columns, array(
 
-				'label'				=> __('Name', 'ws-form'),
+				'title'				=> __('Name', 'ws-form'),
 				'id'				=> __('ID', 'ws-form'),
 				'count_submit'		=> __('Submissions', 'ws-form'),
 				'shortcode'			=> __('Shortcode', 'ws-form')
@@ -47,8 +49,8 @@
 
 			$sortable_columns = array(
 
-				'status'			=> array('status', true),
-				'label'				=> array('label', true),
+				'media'				=> array('status', true),		// Used 'media' as opposed to 'status' because WordPress considers that a special keyword and excludes it from the screen options column checkboxes
+				'title'				=> array('label', true),		// Used 'title' as opposed to 'label' because WordPress considers that a special keyword and excludes it from the screen options column checkboxes
 				'id'				=> array('id', true),
 				'count_submit'		=> array('count_submit', true),
 				'shortcode'			=> array('id', true)
@@ -87,8 +89,8 @@
 			return sprintf('<input type="checkbox" name="bulk-ids[]" value="%u" />', $item['id']);
 		}
 
-		// Column - Label
-		function column_label($item) {
+		// Column - Title
+		function column_title($item) {
 
 			// URLs
 			$id = absint($item['id']);
@@ -142,13 +144,18 @@
 
 						$actions['export'] = sprintf('<a href="#" data-action="wsf-export" data-id="%u">%s</a>', $id, __('Export', 'ws-form'));
 					}
+
+					if(WS_Form_Common::can_user('read_form')) {
+
+						$actions['locate'] = sprintf('<a href="#" data-action-ajax="wsf-form-locate" data-id="%u">%s</a>', $id, __('Locate', 'ws-form'));
+					}
 			}
 
 			return $title . $this->row_actions($actions);
 		}
 
 		// Column - Status
-		function _column_status($item) {
+		function _column_media($item) {
 
 			// Title
 			$ws_form_form = New WS_Form_Form();
@@ -250,19 +257,19 @@
 
 			$views = array();
 			$current = ( !empty($_REQUEST['ws-form-status']) ? $_REQUEST['ws-form-status'] : 'all');
+			$all_url = remove_query_arg(array('ws-form-status', 'paged'));
 
 			// All link
 			$count_all = $ws_form_form->db_get_count_by_status();
 			if($count_all) {
 				$class = ($current === 'all' ? ' class="current"' :'');
-				$all_url = remove_query_arg('ws-form-status');
 				$views['all'] = "<a href=\"{$all_url}\" {$class} >" . __('All', 'ws-form') . " <span class=\"count\">$count_all</span></a>";
 			}
 
 			// Draft link
 			$count_draft = $ws_form_form->db_get_count_by_status('draft');
 			if($count_draft) {
-				$draft_url = add_query_arg('ws-form-status','draft');
+				$draft_url = add_query_arg('ws-form-status', 'draft', $all_url);
 				$class = ($current === 'draft' ? ' class="current"' :'');
 				$views['draft'] = "<a href=\"{$draft_url}\" {$class} >" . __('Draft', 'ws-form') . " <span class=\"count\">$count_draft</span></a>";
 			}
@@ -270,7 +277,7 @@
 			// Published link
 			$count_publish = $ws_form_form->db_get_count_by_status('publish');
 			if($count_publish) {
-				$publish_url = add_query_arg('ws-form-status','publish');
+				$publish_url = add_query_arg('ws-form-status', 'publish', $all_url);
 				$class = ($current === 'publish' ? ' class="current"' :'');
 				$views['publish'] = "<a href=\"{$publish_url}\" {$class} >" . __('Published', 'ws-form') . " <span class=\"count\">$count_publish</span></a>";
 			}
@@ -278,7 +285,7 @@
 			// Trashed link
 			$count_trash = $ws_form_form->db_get_count_by_status('trash');
 			if($count_trash) {
-				$trash_url = add_query_arg('ws-form-status','trash');
+				$trash_url = add_query_arg('ws-form-status', 'trash', $all_url);
 				$class = ($current === 'trash' ? ' class="current"' :'');
 				$views['trash'] = "<a href=\"{$trash_url}\" {$class} >" . __('Trash', 'ws-form') . " <span class=\"count\">$count_trash</span></a>";
 			}

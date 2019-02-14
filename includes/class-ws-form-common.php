@@ -1855,7 +1855,7 @@
 							switch($value) {
 
 								case 'basic' : $value = 'Basic'; break;
-								case 'pro' : $value = 'Pro'; break;
+								case 'pro' : $value = 'PRO'; break;
 							}
 							break;
 

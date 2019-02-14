@@ -135,6 +135,8 @@ body.admin_page_ws-form-welcome .error {
   border-spacing: 0; }
   .wsf-table-migrate h2 {
     margin: 0; }
+  .wsf-table-migrate th {
+    width: auto; }
   .wsf-table-migrate th, .wsf-table-migrate td {
     padding: 3px;
     vertical-align: top; }
@@ -491,7 +493,7 @@ body.toplevel_page_ws-form a:focus {
   -webkit-box-shadow: none;
           box-shadow: none; }
 
-body.toplevel_page_ws-form #status {
+body.toplevel_page_ws-form #media {
   width: 75px; }
 
 body.toplevel_page_ws-form th.manage-column {
@@ -3872,7 +3874,7 @@ body.ws-form_page_ws-form-submit .wsf-submit-not-viewed td:not(.column-id) {
 body.ws-form_page_ws-form-submit th.manage-column {
   vertical-align: top; }
 
-body.ws-form_page_ws-form-submit #starred {
+body.ws-form_page_ws-form-submit #media {
   width: 49px; }
 
 body.ws-form_page_ws-form-submit .wsf-starred {

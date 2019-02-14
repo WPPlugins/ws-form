@@ -109,12 +109,7 @@
 				$submit->actions = serialize($actions);
 
 				// Halt action processing? (e.g. if blatant spam detected)
-				if($return_value === 'halt') {
-
-					self::error(__('Action processing halted', 'ws-form'), false, false);
-					$action_errors = array_merge($action_errors, self::$return_array['errors']);
-					break;
-				}
+				if($return_value === 'halt') { break; }
 			}
 
 			// Build full return array

@@ -1624,13 +1624,13 @@
 							'default'		=>	'ease-in-out',
 							'choices'		=>	array(
 
-								'ease'			=>	__('ease', 'ws-form'),
-								'ease-in'		=>	__('ease-in', 'ws-form'),
-								'ease-in-out'	=>	__('ease-in-out', 'ws-form'),
-								'ease-out'		=>	__('ease-out', 'ws-form'),
-								'linear'		=>	__('linear', 'ws-form'),
-								'step-end'		=>	__('step-end', 'ws-form'),
-								'step-start'	=>	__('step-start', 'ws-form')
+								'ease'			=>	__('Ease', 'ws-form'),
+								'ease-in'		=>	__('Ease In', 'ws-form'),
+								'ease-in-out'	=>	__('Ease In Out', 'ws-form'),
+								'ease-out'		=>	__('Ease Out', 'ws-form'),
+								'linear'		=>	__('Linear', 'ws-form'),
+								'step-end'		=>	__('Step End', 'ws-form'),
+								'step-start'	=>	__('Step Start', 'ws-form')
 							),
 							'description'	=>	__('Speed curve of the transition effect.')
 						)
@@ -2201,7 +2201,7 @@
 
 								'knowledgebase'	=>	array(
 
-									'label'		=> __('Knowledgebase', 'ws-form'),
+									'label'		=> __('Knowledge Base', 'ws-form'),
 									'meta_keys'	=>	array('knowledgebase')
 								),
 
@@ -2507,6 +2507,7 @@
 					'action'			=>	__('Action', 'ws-form'),
 					'actions'			=>	__('Actions', 'ws-form'),
 					'submission'		=>	__('Submission', 'ws-form'),
+					'id'				=>	__('ID', 'ws-form'),
 
 					// Buttons
 					'add_group'			=>	__('Add Tab', 'ws-form'),
@@ -2677,7 +2678,7 @@
 					'submit_tracking_geo_location_timeout'				=>	__('The request to get user geo location timed out.', 'ws-form'),
 					'submit_tracking_geo_location_default'				=>	__('An unknown error occurred whilst retrieving geo location.', 'ws-form'),
 					'submit_actions'							=>	__('Actions', 'ws-form'),
-					'submit_actions_column_index'				=>	__('#', 'ws-form'),
+					'submit_actions_column_index'				=>	'#',
 					'submit_actions_column_action'				=>	__('Action', 'ws-form'),
 					'submit_actions_column_meta_label'			=>	__('Setting', 'ws-form'),
 					'submit_actions_column_meta_value'			=>	__('Value', 'ws-form'),
@@ -2699,7 +2700,7 @@
 					'sidebar_expand'	=>	__('Expand', 'ws-form'),
 					'sidebar_contract'	=>	__('Contract', 'ws-form'),
 
-					// Knowledgebase
+					// Knowledge Base
 					'knowledgebase_search_label'		=>	__('Enter keyword(s) to search', 'ws-form'),
 					'knowledgebase_search_button'		=>	__('Search', 'ws-form'),
 					'knowledgebase_search_placeholder'	=>	__('Keyword(s)', 'ws-form'),
@@ -2710,12 +2711,15 @@
 					'support_contact_error'				=>	__('An error occurred when submitting your support inquiry. Please email support@wsform.com (%s)', 'ws-form'),
 
 					// Starred
-					'starred_on'						=>	__('Starred'),
-					'starred_off'						=>	__('Not Starred'),
+					'starred_on'						=>	__('Starred', 'ws-form'),
+					'starred_off'						=>	__('Not Starred', 'ws-form'),
 
 					// Viewed
-					'viewed_on'							=>	__('Mark As Unread'),
-					'viewed_off'						=>	__('Mark As Read')
+					'viewed_on'							=>	__('Mark as Unread', 'ws-form'),
+					'viewed_off'						=>	__('Mark as Read', 'ws-form'),
+
+					// Form location
+					'form_location_not_found'			=>	__('Form not found in content', 'ws-form')
 				)
 			);
 
@@ -2790,6 +2794,9 @@
 					'character_plural'					=>	__('characters', 'ws-form'),
 					'word_singular'						=>	__('word', 'ws-form'),
 					'word_plural'						=>	__('words', 'ws-form'),
+
+					// Select all
+					'select_all_label'					=>	__('Select All', 'ws-form')
 				)
 			);
 
@@ -3288,13 +3295,13 @@
 
 				'contact_push_form'	=> array(
 
-					'label'						=>	__('Attach form (Recommended).', 'ws-form'),
+					'label'						=>	__('Attach form (Recommended)', 'ws-form'),
 					'type'						=>	'checkbox'
 				),
 
 				'contact_push_system'	=> array(
 
-					'label'						=>	__('Attach <a href="' . WS_Form_Common::get_admin_url('ws-form-settings', false, 'tab=system') . '" target="_blank">system info</a> (Recommended).', 'ws-form'),
+					'label'						=>	sprintf('<a href="%s" target="_blank">%s</a> (%s).', WS_Form_Common::get_admin_url('ws-form-settings', false, 'tab=system'), __('Attach system info', 'ws-form'), __('Recommended', 'ws-form')),
 					'type'						=>	'checkbox'
 				),
 
@@ -4553,7 +4560,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), '1.23')
 									),
 									array(
 
@@ -4562,7 +4569,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), '2.34')
 									),
 									array(
 
@@ -4571,7 +4578,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), '3.45')
 									)
 								)
 							)
@@ -4648,7 +4655,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), '1.23')
 									),
 									array(
 
@@ -4657,7 +4664,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), '2.34')
 									),
 									array(
 
@@ -4666,7 +4673,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), '3.45')
 									)
 								)
 							)
@@ -4743,7 +4750,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 1', 'ws-form'), __('1.23', 'ws-form'))
+										'data'		=> array(__('Product 1', 'ws-form'), '1.23')
 									),
 									array(
 
@@ -4752,7 +4759,7 @@
 										'required'	=> '',
 										'disabled'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 2', 'ws-form'), __('2.34', 'ws-form'))
+										'data'		=> array(__('Product 2', 'ws-form'), '2.34')
 									),
 									array(
 
@@ -4761,7 +4768,7 @@
 										'disabled'	=> '',
 										'required'	=> '',
 										'hidden'	=> '',
-										'data'		=> array(__('Product 3', 'ws-form'), __('3.45', 'ws-form'))
+										'data'		=> array(__('Product 3', 'ws-form'), '3.45')
 									)
 								)
 							)
@@ -4953,7 +4960,13 @@
 			return $meta_keys;
 		}
 
-		// SVG
+		// SVG - Logo
+		public static function get_logo_svg() {
+
+			return '<svg id="wsf_logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 428"><style>.st0{fill:#002d5d}.st1{fill:#a7a8aa}</style><path class="st0" d="M215.2 422.9l-44.3-198.4c-.4-1.4-.7-3-1-4.6-.3-1.6-3.4-18.9-9.3-51.8h-.6l-4.1 22.9-6.8 33.5-45.8 198.4H69.7L0 130.1h28.1L68 300.7l18.6 89.1h1.8c3.5-25.7 9.3-55.6 17.1-89.6l39.9-170H175l40.2 170.6c3.1 12.8 8.8 42.5 16.8 89.1h1.8c.6-5.9 3.5-20.9 8.7-44.8 5.2-23.9 21.9-95.5 50.1-214.8h27.8l-72.1 292.8h-33.1zM495 349.5c0 24.7-7.1 44-21.3 57.9-14.2 13.9-34.7 20.9-61.5 20.9-14.6 0-27.4-1.7-38.4-5.1-11-3.4-19.6-7.2-25.7-11.3l12.3-21.3c8.3 5.1 5.9 3.6 16.6 7.4 12 4.2 24.3 6.1 36.9 6.1 16.5 0 29.6-4.9 39-14.8 9.5-9.9 14.2-23.1 14.2-39.7 0-13-3.4-23.9-10.2-32.8-6.8-8.9-19.8-19-38.9-30.4-21.9-12.6-36.8-22.7-44.8-30.2-8-7.6-14.2-16-18.6-25.4-4.4-9.4-6.6-20.5-6.6-33.5 0-21.1 7.8-38.5 23.3-52.2 15.6-13.8 35.4-20.6 59.4-20.6 25.8 0 45.2 6.7 62.6 17.8L481 163.6c-16.2-9.9-33.3-14.8-51.4-14.8-16.6 0-29.8 4.5-39.6 13.4-9.9 8.9-14.8 20.6-14.8 35.2 0 13 3.3 23.8 10 32.5s20.9 19.3 42.6 31.7c21.3 12.8 35.9 23 43.7 30.6 7.9 7.6 13.7 16.1 17.6 25.4 4 9.2 5.9 19.9 5.9 31.9z"/><path class="st1" d="M643.8 152.8h-50.2V423h-27.8V152.8H525l.2-22.3h40.3l.3-25.5c0-37.2 3.6-60.9 13.4-77.2C589.5 10.7 606.6 0 630.5 0h28.9v23.6c-6.4 0-18.9.2-27.3.4-13.9.2-20.1 4.5-25.1 9.7-4.9 5.2-7.5 11.5-9.9 23.2-2.4 11.7-3.5 27.9-3.5 48.6v24.6h50.2v22.7zM857.1 275.8c0 49.3-8.5 87-25.6 113.2-17 26.2-41.4 39.3-73.1 39.3-31.3 0-55.3-13.1-72-39.3-16.7-26.2-25-63.9-25-113.2 0-100.9 32.7-151.4 98.1-151.4 30.7 0 54.7 13.2 71.8 39.7 17.2 26.4 25.8 63.7 25.8 111.7zm-166.4 0c0 42.3 5.5 74.2 16.6 95.8 11 21.6 28.3 32.4 51.7 32.4 45.9 0 68.9-42.7 68.9-128.2 0-84.7-23-127.1-68.9-127.1-24 0-41.4 10.6-52.2 31.8-10.7 21.3-16.1 53.1-16.1 95.3zM901.8 196.5c0-35.5 42.9-71.7 88.5-72 30.9-.3 42 8.6 53.2 13.7l-13.9 21.6c-9.7-5.1-18.8-9.2-39.9-9.9-13.3-.4-24.1 1.4-35.9 9.3-9.7 6.4-20.4 12.9-23.6 40.8-2.2 19-.8 45.9-.8 67.8V423h-28.1M1047.6 191.4c5.6-48.2 49.8-67.2 80.6-67.2 17.7 0 39.6 6.4 50.2 14.5 9.5 7.2 14.7 13.4 20.3 32.2 7.7-18 13.9-23.4 25.1-31.3 11.2-7.9 25.8-14.9 43.7-14.9 24.2 0 48.4 7.5 62.9 28.5 11.6 16.7 16.8 41 16.8 78.4V423h-27.8V223.5c.7-56.9-14.3-75.2-52-75.2-18.7 0-32.2 4.7-42.2 21.9-9.8 17-14.3 47.9-14.3 81.3v171.4h-27.8V223.5c0-24.8-3.8-43.3-11.5-55.5s-26.7-18.6-42.8-18.6c-21.3 0-35.6 10.4-45.3 28-9.7 17.6-8.6 45.1-8.6 84.6v160.9h-28.1M1467.2 109h-2.1l.4-28.5-6.1-.1v-2l14.3.2v2l-6.1-.1-.4 28.5zM1487.1 109.3l-7.8-27.8h-.2c.1 2.9.1 4.8.1 5.5l-.3 22.2h-2l.4-30.4h3l6.6 23.4c.6 2.1 1 3.8 1.1 5.3h.2c.2-1 .6-2.8 1.4-5.2l7.2-23.2h3.1l-.4 30.4h-2.1l.3-22c0-.9.1-2.7.3-5.7h-.2l-8.5 27.5h-2.2z"/><circle class="st1" cx="1412.6" cy="149.4" r="25.3"/><circle class="st1" cx="1412.6" cy="273" r="25.3"/><circle class="st1" cx="1412.6" cy="395" r="25.3"/></svg>';
+		}
+
+		// SVG - Icon 16 x 16 pixel
 		public static function get_icon_16_svg($id = '') {
 
 			$return_value = false;

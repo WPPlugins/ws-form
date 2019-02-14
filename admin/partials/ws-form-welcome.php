@@ -9,7 +9,7 @@
 <div class="wsf-welcome-slide" data-id="1">
 
 <div class="wsf-welcome-copy">
-<div class="wsf-welcome-title"><?php _e(sprintf('This is %s', WS_FORM_NAME_PRESENTABLE), 'ws-form'); ?></div>
+<div class="wsf-welcome-title"><?php echo sprintf(__('This is %s', 'ws-form'), WS_FORM_NAME_PRESENTABLE); ?></div>
 <div class="wsf-welcome-intro"><?php _e('Build Better WordPress Forms.', 'ws-form'); ?></div>
 </div>
 

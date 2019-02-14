@@ -15,6 +15,8 @@
 		public $actions;
 		public $preview;
 		public $spam_level;
+		public $starred;
+		public $viewed;
 
 		public $meta;
 		public $meta_protected;
@@ -32,7 +34,7 @@
 		public $table_name;
 		public $table_name_meta;
 
-		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level';
+		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed';
 		const DB_UPDATE = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed';
 		const DB_SELECT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,id';
 
@@ -55,6 +57,8 @@
 			$this->date_updated = WS_Form_Common::get_mysql_date();
 			$this->date_expire = null;
 			$this->spam_level = null;
+			$this->starred = false;
+			$this->viewed = false;
 
 			$this->event = false;
 
@@ -78,7 +82,7 @@
 			global $wpdb;
 
 			// get_user_id(false) = Does not exit on zero
-			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', %u, %u, '%s', '%s', %u, %s);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), $this->duration, $this->count_submit, esc_sql($this->status), esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level));
+			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', %u, %u, '%s', '%s', %u, %s, %u, %u);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), $this->duration, $this->count_submit, esc_sql($this->status), esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level), ($this->starred ? 1 : 0), ($this->viewed ? 1 : 0));
 			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adding submit', 'ws-form')); }
 
 			// Get inserted ID

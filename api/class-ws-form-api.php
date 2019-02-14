@@ -145,6 +145,7 @@
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/publish/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put_publish')));
 			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/draft/', array('methods' => 'PUT', 'callback' => array($plugin_api_form, 'api_put_draft')));
+			register_rest_route(WS_FORM_RESTFUL_NAMESPACE, '/form/(?P<form_id>[\d]+)/locations/', array('methods' => 'GET', 'callback' => array($plugin_api_form, 'api_get_locations')));
 
 			/* API - Group */
 			$plugin_api_group = new WS_Form_API_Group();

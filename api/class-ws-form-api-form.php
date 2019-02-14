@@ -324,6 +324,21 @@
 			parent::api_json_response([], $ws_form_form->id, $history, false);
 		}
 
+		// API - GET - Locations
+		public function api_get_locations($parameters) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
+
+			// Get locations
+			$ws_form_form = new WS_Form_Form();
+			$ws_form_form->id = self::api_get_id($parameters);
+			$return_array = $ws_form_form->db_get_locations();
+
+			echo json_encode($return_array);
+			exit;
+		}
+
 		// Get form ID
 		public function api_get_id($parameters) {
 

@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form
 Requires at least: 4.4
 Tested up to: 5.0.3
-Stable tag: 1.3.1
+Stable tag: 1.3.3
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -79,6 +79,7 @@ WS Form comes loaded with all the field types you need to build a form. Upgrade 
 * [Progress Bar](https://wsform.com/knowledgebase/progress/?utm_source=wp_plugins&utm_medium=readme)
 * [Range Slider](https://wsform.com/knowledgebase/range/?utm_source=wp_plugins&utm_medium=readme)
 * [Color Picker](https://wsform.com/knowledgebase/color/?utm_source=wp_plugins&utm_medium=readme)
+* [Rating](https://wsform.com/knowledgebase/rating/?utm_source=wp_plugins&utm_medium=readme)
 * [HTML](https://wsform.com/knowledgebase/html/?utm_source=wp_plugins&utm_medium=readme)
 * [Save](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
 * [Previous Tab](https://wsform.com/knowledgebase/tab_previous/?utm_source=wp_plugins&utm_medium=readme) / [Next Tab](https://wsform.com/knowledgebase/tab_next/?utm_source=wp_plugins&utm_medium=readme)
@@ -109,6 +110,15 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 == Changelog ==
 
+= 1.3.3 =
+* Added: Dashboard for submission statistics widget
+* Changed: Added ID's to submissions list
+* Bug Fix: Screen options
+* Bug Fix: Form & submission status links 
+
+= 1.3.2 =
+* Added: Locate where forms are embedded in pages and widgets
+
 = 1.3.1 =
 
 * Added: WPForms migration tool (PRO)
@@ -131,9 +141,9 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Spam filter level selector
 * Added: Ability to set value of text editor fields using conditional logic (PRO)
 * Added: Select All on checkbox fields
-* Change: Improved visual editor and HTML editor rendering
-* Change: Improved database indexing
-* Change: ID's and/or submission counts added for form lists
+* Changed: Improved visual editor and HTML editor rendering
+* Changed: Improved database indexing
+* Changed: ID's and/or submission counts added for form lists
 * Bug Fix: Default color value
 * Bug Fix: Sentence population
 * Bug Fix: Improved form reload handling
@@ -167,13 +177,13 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 * Added: Form import / export on form list page
 * Added: E-Commerce price range field type (PRO)
 * Added: E-Commerce form examples (PRO)
-* Change: Improved email field validation for progress bars (PRO)
+* Changed: Improved email field validation for progress bars (PRO)
 * Bug fix: Form trash
 
 = 1.2.14 =
 
 * Added: Custom field attributes
-* Change: Password field added to core (PRO)
+* Changed: Password field added to core (PRO)
 * Bug fix: Improved field dependency adjustments on delete
 * Bug fix: Margin on text editor fields
 
@@ -199,7 +209,7 @@ For help installing WS Form, please see our [Installation](https://wsform.com/kn
 
 = 1.2.9 =
 
-* Change: Improved detection of page templates for previewing
+* Changed: Improved detection of page templates for previewing
 
 = 1.2.8 =
 

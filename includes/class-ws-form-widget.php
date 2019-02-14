@@ -9,7 +9,7 @@
 
 			parent::__construct(
 
-				'ws_form_widget',
+				WS_FORM_WIDGET,
 				WS_FORM_NAME_PRESENTABLE,
 
 				array(

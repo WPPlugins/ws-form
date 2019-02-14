@@ -605,7 +605,7 @@
 
 				var select_all = $(this).is(':checked');
 				var select_all_name = $(this).attr('data-select-all');
-				$('[name="' + select_all_name + '"]').prop('checked', select_all);
+				$('[name="' + select_all_name + '"]:enabled').prop('checked', select_all);
 			})
 		});
 	}

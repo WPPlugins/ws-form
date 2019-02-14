@@ -1005,4 +1005,171 @@
 			
 			exit;
 		}
+
+		// Find pages a form is embedded on
+		public function db_get_locations($post_types = array('page')) {
+
+			// User capability check
+			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
+
+			// Return array
+			$form_to_post_array = array();
+
+			// Post types
+			$args = array(
+
+				'post_type' 		=> $post_types,
+				'posts_per_page' 	=> -1
+			);
+
+			// Apply filter
+			$args = apply_filters('wsf_get_locations_args', $args);
+
+			// Get posts
+			$posts = get_posts($args);
+
+			// Run through each post
+			foreach($posts as $post) {
+
+				// Look for forms in the post content
+				$form_id_array = self::find_shortcode_in_string($post->post_content);
+
+				if(count($form_id_array) > 0) {
+
+					foreach($form_id_array as $form_id) {
+
+						if(
+							($this->id > 0) &&
+							($this->id !== $form_id)
+						) {
+
+							continue;
+						}
+
+						// Get post type
+						$post_type = get_post_type_object($post->post_type);
+
+						// If found, register in the return array
+						if(!isset($form_to_post_array[$form_id])) { $form_to_post_array[$form_id] = array(); }
+						if(!isset($form_to_post_array[$form_id][$post->post_type . '-' . $post->ID])) {
+
+							$form_to_post_array[$form_id][$post->post_type . '-' . $post->ID] = array(
+
+								'id'		=> $post->ID,
+								'type'		=> $post->post_type,
+								'type_name'	=> $post_type->labels->singular_name,
+								'title'		=> $post->post_title
+							);
+						}
+					}
+				}
+			}
+
+			// Get registered sidebars
+			global $wp_registered_sidebars;
+
+			// Get current widgets
+			$sidebars_widgets = get_option('sidebars_widgets');
+			$wsform_widgets = get_option('widget_' . WS_FORM_WIDGET);
+
+			if($sidebars_widgets !== false) {
+
+				// Run through each widget
+				foreach($sidebars_widgets as $sidebars_widget_id => $sidebars_widget) {
+
+					if(!is_array($sidebars_widget)) { continue; }
+
+					// Check if the sidebar exists
+					if(!isset($wp_registered_sidebars[$sidebars_widget_id])) { continue; }
+					if(!isset($wp_registered_sidebars[$sidebars_widget_id]['name'])) { continue; }
+
+					foreach($sidebars_widget as $setting) {
+
+						// Is this a WS Form widget?
+						if(strpos($setting, WS_FORM_WIDGET) !== 0) { continue; }
+
+						// Get widget instance
+						$setting_array = explode('-', $setting);
+						if(!isset($setting_array[1])) { continue; }
+						$widget_instance = intval($setting_array[1]);
+
+						// Check if that widget instance is valid
+						if(!isset($wsform_widgets[$widget_instance])) { continue; }
+						if(!isset($wsform_widgets[$widget_instance]['form_id'])) { continue; }
+
+						// Get form ID used by widget ID
+						$form_id = intval($wsform_widgets[$widget_instance]['form_id']);
+						if($form_id === 0) { continue; }
+
+						if(
+							($this->id > 0) &&
+							($this->id !== $form_id)
+						) {
+
+							continue;
+						}
+
+						// If found, register in the return array
+						if(!isset($form_to_post_array[$form_id])) { $form_to_post_array[$form_id] = array(); }
+						if(!isset($form_to_post_array[$form_id]['widget-' . $sidebars_widget_id])) {
+
+							$form_to_post_array[$form_id]['widget-' . $sidebars_widget_id] = array(
+
+								'id'		=> $sidebars_widget_id,
+								'type'		=> 'widget',
+								'title'		=> $wp_registered_sidebars[$sidebars_widget_id]['name']
+							);
+						}
+					}
+				}
+			}
+
+			return $form_to_post_array;
+		}
+
+		// Find WS Form shortcodes or Gutenberg blocks in a string
+		public function find_shortcode_in_string($input) {
+
+			$form_id_array = array();
+
+			// Gutenberg block search
+			$parse_blocks = parse_blocks($input);
+			foreach($parse_blocks as $parse_block) {
+
+				if(!isset($parse_block['blockName'])) { continue; }
+				if(!isset($parse_block['attrs'])) { continue; }
+				if(!isset($parse_block['attrs']['form_id'])) { continue; }
+
+				$block_name = $parse_block['blockName'];
+
+				if(strpos($block_name, 'wsf-block/') === 0) {
+
+					$form_id_array[] = intval($parse_block['attrs']['form_id']);
+				}
+			}
+
+			// Shortcode search
+			$has_shortcode = has_shortcode($input, WS_FORM_SHORTCODE);
+
+			$pattern = get_shortcode_regex();
+			if(
+				preg_match_all('/'. $pattern .'/s', $input, $matches) &&
+				array_key_exists(2, $matches) &&
+				in_array(WS_FORM_SHORTCODE, $matches[2])
+			) {
+
+				foreach( $matches[0] as $key => $value) {
+
+					$get = str_replace(" ", "&" , $matches[3][$key] );
+			        parse_str($get, $output);
+
+			        if(isset($output['id'])) {
+
+			        	$form_id_array[] = (int) filter_var($output['id'], FILTER_SANITIZE_NUMBER_INT);
+					}
+				}
+			}
+
+			return $form_id_array;
+		}
 	}

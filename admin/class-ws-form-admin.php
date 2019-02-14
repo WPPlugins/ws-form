@@ -61,6 +61,7 @@
 
 					wp_enqueue_style($this->plugin_name . '-css-jquery', plugin_dir_url(__FILE__) . 'jquery/jquery-ui.css', array(), $this->version, 'all');
 					break;
+
 			}
 
 			// CSS - WordPress (Used throughout WordPress to style admin icon and other integral functions like the 'Add Form' feature)
@@ -92,6 +93,12 @@
 					wp_enqueue_script('jquery-ui-slider');
 					wp_enqueue_script('jquery-touch-punch');
 
+					// Enqueue WP editors
+					global $wp_version;
+
+					if(version_compare($wp_version, '4.4', '>=')) { wp_enqueue_editor(); wp_enqueue_media(); }
+					if(version_compare($wp_version, '4.9', '>=')) { wp_enqueue_code_editor(array('type' => 'text/html')); }
+
 					break;
 
 				// WS Form - Edit Form
@@ -115,13 +122,13 @@
 					add_action('media_buttons', array($this, 'media_button'));
 					add_action('admin_footer', array($this, 'media_buttons_html'));
 					break;
+
+				// Dashboard
+				case 'index.php' :
+
+					// Chart
+					wp_enqueue_script($this->plugin_name . '-chart', plugin_dir_url(__FILE__) . 'js/external/chart/Chart.min.js', array('jquery'), '2.7.3', true);
 			}
-
-			// Enqueue WP editors
-			global $wp_version;
-
-			if(version_compare($wp_version, '4.4', '>=')) { wp_enqueue_editor(); wp_enqueue_media(); }
-			if(version_compare($wp_version, '4.9', '>=')) { wp_enqueue_code_editor(array('type' => 'text/html')); }
 
 			self::load_ws_form();
 		}
@@ -570,6 +577,7 @@
 				'intro_no_forms_link'		=> WS_Form_Common::get_admin_url('ws-form-add'),
 				'intro_no_forms_link_text'	=> __('Click here to create a form', 'ws-form'),
 				'select'					=> __('Select form...', 'ws-form'),
+				'id'						=> __('ID', 'ws-form'),
 				'forms'						=> $forms
 			));
 		}
@@ -1262,7 +1270,7 @@
 			return $links;
 		}
 
-		function dashboard_glance_items( $items = array() ) {
+		public function dashboard_glance_items( $items = array() ) {
 
 			// Get form count
 			$ws_form_form = new WS_Form_Form;
