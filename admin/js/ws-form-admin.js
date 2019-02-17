@@ -2617,7 +2617,7 @@
 					}
 
 					// Field attributes - Required
-					if(meta_key_required) { field_attributes += ' required="required"'; }
+					if(meta_key_required) { field_attributes += ' required'; }
 
 					// Field attributes - Additional
 					if(typeof meta_key_config.attributes !== 'undefined') {

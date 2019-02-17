@@ -275,8 +275,15 @@
 								if($file_size === false) { $file_size = 0; }
 
 								// Get file type
-								$file_type = mime_content_type($upload_dir . '/' . $file_path);
-								if($file_type === false) { $file_type = ''; }
+								if(function_exists('mime_content_type')) {
+
+									$file_type = mime_content_type($upload_dir . '/' . $file_path);
+									if($file_type === false) { $file_type = ''; }
+
+								} else {
+
+									$file_type = '';
+								}
 
 								// Check file object
 								$file_object = array();
@@ -323,8 +330,15 @@
 					$file_upload_dir = $upload_dir['dir'];
 
 					// Get file type
-					$file_type = mime_content_type($file_name);
-					if($file_type === false) { $file_type = ''; }
+					if(function_exists('mime_content_type')) {
+
+						$file_type = mime_content_type($file_name);
+						if($file_type === false) { $file_type = ''; }
+
+					} else {
+
+						$file_type = '';
+					}
 
 					// Get file size
 					$file_size = filesize($file_name);
@@ -426,11 +440,14 @@
 			fclose($file_pointer); 
 
 			// Check file format (Security check to make sure something nasty wasn't uploaded)
-			$file_type_check = mime_content_type($move_uploaded_file_destination);
-			if(!in_array($file_type_check, array('image/jpeg', 'image/svg+xml', 'text/plain', 'image/png'))) {		// text/plain = SVG
+			if(function_exists('mime_content_type')) {
 
-				unlink($move_uploaded_file_destination);
-				parent::db_throw_error(__('Invalid signature file format', 'ws-form'));
+				$file_type_check = mime_content_type($move_uploaded_file_destination);
+				if(!in_array($file_type_check, array('image/jpeg', 'image/svg+xml', 'text/plain', 'image/png'))) {		// text/plain = SVG
+
+					unlink($move_uploaded_file_destination);
+					parent::db_throw_error(__('Invalid signature file format', 'ws-form'));
+				}
 			}
 
 			// Check file object

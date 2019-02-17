@@ -3,7 +3,7 @@ Contributors: westguard
 Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form
 Requires at least: 4.4
 Tested up to: 5.0.3
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -109,6 +109,11 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.3.5 =
+* Bug Fix: Honeypot field Abide validation in Foundation
+* Bug Fix: Removed dependency on mime_content_type()
+* Bug Fix: Hidden required field fixes
 
 = 1.3.4 =
 * Bug Fix: # encoding in URL data

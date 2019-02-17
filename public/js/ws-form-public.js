@@ -500,7 +500,12 @@
 			var honeypot_hash = (this.form.published_checksum != '') ? this.form.published_checksum : ('honeypot_unpublished_' + this.form_id);
 
 			// Build honeypot input
-			var honeypot_input = '<input type="text" name="field_' + honeypot_hash + '" value="" autocomplete="off" />';
+			var framework_type = $.WS_Form.settings_plugin.framework;
+			var framework = $.WS_Form.frameworks.types[framework_type];
+			var fields = this.framework['fields']['public'];
+			var honeypot_attributes = (typeof(fields.honeypot_attributes) !== 'undefined') ? ' ' + fields.honeypot_attributes.join(' ') : '';
+
+			var honeypot_input = '<input type="text" name="field_' + honeypot_hash + '" value="" autocomplete="off"' + honeypot_attributes + ' />';
 
 			// Add to form
 			$(this.form_obj).append(honeypot_input);
@@ -591,6 +596,14 @@
 				required_wrapper.html('');
 			}
 		});
+
+		// Process hidden sections
+		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [required]').removeAttr('required').attr('data-required-bypass', '');
+		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
+
+		// Process hidden fields
+		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [required]').removeAttr('required').attr('data-required-bypass', '');
+		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
 	}
 
 	// Select all

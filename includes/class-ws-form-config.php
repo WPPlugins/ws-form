@@ -2796,15 +2796,7 @@
 					'word_plural'						=>	__('words', 'ws-form'),
 
 					// Select all
-					'select_all_label'					=>	__('Select All', 'ws-form'),
-
-					// Password strength meter
-					'password_strength_unknown'			=> __( 'Password strength unknown', 'ws-form'),
-					'password_strength_short'			=> __( 'Very weak', 'ws-form'),
-					'password_strength_bad'				=> __( 'Weak', 'ws-form'),
-					'password_strength_good'			=> __( 'Medium', 'ws-form'),
-					'password_strength_strong'			=> __( 'Strong', 'ws-form'),
-					'password_strength_mismatch'		=> __( 'Mismatch', 'ws-form' ),
+					'select_all_label'					=>	__('Select All', 'ws-form')
 				)
 			);
 
@@ -6346,6 +6338,9 @@
 
 							'public' => array(
 
+								// Honeypot attributes
+								'honeypot_attributes' => array('data-abide-ignore'),
+
 								// Label position - Left
 								'left' => array(
 
@@ -6502,10 +6497,10 @@
 
 								'types'	=>	array(
 
-									'success'		=>	array('mask_wrapper_class' => 'alert-success'),
-									'information'	=>	array('mask_wrapper_class' => 'alert-primary'),
-									'warning'		=>	array('mask_wrapper_class' => 'alert-warning'),
-									'danger'		=>	array('mask_wrapper_class' => 'alert-alert')
+									'success'		=>	array('mask_wrapper_class' => 'success'),
+									'information'	=>	array('mask_wrapper_class' => 'primary'),
+									'warning'		=>	array('mask_wrapper_class' => 'warning'),
+									'danger'		=>	array('mask_wrapper_class' => 'alert')
 								)
 							)
 						),
@@ -6535,6 +6530,9 @@
 						'fields' => array(
 
 							'public' => array(
+
+								// Honeypot attributes
+								'honeypot_attributes' => array('data-abide-ignore'),
 
 								// Label position - Left
 								'left' => array(
@@ -6693,10 +6691,10 @@
 
 								'types'	=>	array(
 
-									'success'		=>	array('mask_wrapper_class' => 'alert-success'),
-									'information'	=>	array('mask_wrapper_class' => 'alert-primary'),
-									'warning'		=>	array('mask_wrapper_class' => 'alert-warning'),
-									'danger'		=>	array('mask_wrapper_class' => 'alert-alert')
+									'success'		=>	array('mask_wrapper_class' => 'success'),
+									'information'	=>	array('mask_wrapper_class' => 'primary'),
+									'warning'		=>	array('mask_wrapper_class' => 'warning'),
+									'danger'		=>	array('mask_wrapper_class' => 'alert')
 								)
 							)
 						),
@@ -6727,6 +6725,9 @@
 						'fields' => array(
 
 							'public' => array(
+
+								// Honeypot attributes
+								'honeypot_attributes' => array('data-abide-ignore'),
 
 								// Label position - Left
 								'left' => array(
@@ -7444,21 +7445,6 @@
 
 				$current_user_id = 0;
 			}
-
-			// Password
-			$parse_variables['password'] = array(
-
-				'label'		=> __('Password', 'ws-form'),
-
-				'variables' => array(
-
-					'password_hint'	=>	array(
-
-						'label'	=> __('Hint'),
-						'value'	=> wp_get_password_hint()
-					)
-				)
-			);
 
 			$parse_variables['user'] = array(
 

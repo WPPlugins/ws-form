@@ -695,7 +695,7 @@
 		}
 
 		// Hidden
-		var hidden = (!this.is_admin && this.get_object_meta_value(section, 'hidden', '') == 'on') ? ' data-hidden' : '';
+		var hidden = (!this.is_admin && this.get_object_meta_value(section, 'hidden_section', '') == 'on') ? ' style="display:none;"' : '';
 
 		// HTML
 		if(section.child_count == 0) {
@@ -736,10 +736,8 @@
 		// Disabled
 		if(!this.is_admin) {
 
-			var hidden = this.get_object_meta_value(section, 'hidden_section', '');
-			var disabled = this.get_object_meta_value(section, 'disabled_section', '');
-			if(hidden == 'on') { attributes.push('hidden'); }
-			if(disabled == 'on') { attributes.push('disabled'); }
+			var disabled_section = this.get_object_meta_value(section, 'disabled_section', '');
+			if(disabled_section == 'on') { attributes.push('disabled'); }
 		}
 
 		// Legend
@@ -792,8 +790,8 @@
 		// Hidden
 		if(!this.is_admin) {
 
-			var hidden = this.get_object_meta_value(field, 'hidden', '');
-			if(hidden == 'on') { attributes.push('style="display:none;"'); }
+			var hidden = (this.get_object_meta_value(field, 'hidden', '') == 'on');
+			if(hidden) { attributes.push('style="display:none;"'); }
 		}
 
 		// Get column class array

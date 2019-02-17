@@ -55,9 +55,6 @@ final class WS_Form {
 	// Load the required dependencies for this plugin.
 	private function load_dependencies() {
 
-		// WP_List_Table
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/wp/class-wp-list-table-ws-form.php';
-
 		// Configuration (Options, field types, field variables)
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-config.php';
 
@@ -71,8 +68,12 @@ final class WS_Form {
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-customize.php';
 
 		// The classes responsible for populating WP List Tables
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-form.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-submit.php';
+		if(is_admin()) {
+
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/wp/class-wp-list-table-ws-form.php';
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-form.php';
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-submit.php';
+		}
 
 		// The class responsible for defining all actions that occur in the admin area.
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-admin.php';
