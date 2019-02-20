@@ -9,7 +9,7 @@
 	 * Plugin Name:       WS Form
 	 * Plugin URI:        https://wsform.com/
 	 * Description:       Build Better WordPress Forms
-	 * Version:           1.3.5
+	 * Version:           1.3.6
 	 * Author:            Westguard Solutions
 	 * Author URI:        https://wsform.com/
 	 * License:           GPL-2.0+
@@ -38,7 +38,7 @@
 		define('WS_FORM_PLUGIN_BASENAME_COUNTERPART', 'ws-form-pro/ws-form.php');
 		define('WS_FORM_UPLOAD_DIR', 'ws-form');
 		define('WS_FORM_IDENTIFIER', 'ws_form');
-		define('WS_FORM_VERSION', '1.3.5');
+		define('WS_FORM_VERSION', '1.3.6');
 		define('WS_FORM_DB_TABLE_PREFIX', 'wsf_');
 		define('WS_FORM_SHORTCODE', 'ws_form');
 		define('WS_FORM_SHORTCODE_CHART', 'ws_form_chart');
@@ -79,7 +79,7 @@
 		define('WS_FORM_SETTINGS_IMAGE_PREVIEW_SIZE', 'full');
 
 		define('WS_FORM_MIN_VERSION_WORDPRESS', '4.4');
-		define('WS_FORM_MIN_VERSION_PHP', '5.2.4');
+		define('WS_FORM_MIN_VERSION_PHP', '5.6');
 		define('WS_FORM_MIN_VERSION_MYSQL', '5.1');
 		define('WS_FORM_MIN_INPUT_VARS', 100);
 

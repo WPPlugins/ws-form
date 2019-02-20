@@ -9612,8 +9612,12 @@
 		// Is there meta data?
 		var has_meta = (typeof(submit['meta']) !== 'undefined');
 
+		// Encrypted?
+		var encrypted_html = (submit.encrypted) ? '<div class="wsf-encrypted" title="' + this.language('submit_encrypted') + '">' + this.svg('readonly') + '</div>' : '';
+		console.log(submit);
+
 		// Title
-		var sidebar_html_title = '<div class="wsf-sidebar-header"><h2>' + this.svg('table') + this.language('submission') + '<div id="wsf-loader"><svg viewBox="25 25 50 50"><circle cx="50" cy="50" r="20" fill="none" stroke-width="5" stroke-miterlimit="10"/></svg></div><span></span></h2></div>';
+		var sidebar_html_title = '<div class="wsf-sidebar-header"><h2>' + this.svg('table') + this.language('submission') + encrypted_html + '<span></span></h2></div>';
 
 		// Info
 		var sidebar_html_info = '<table id="wsf-sidebar-info">';

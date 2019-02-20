@@ -1755,18 +1755,6 @@
 									'button'			=>	'wsf-framework-detect',
 									'public'			=>	true,
 									'data_change'		=>	'reload' 				// Reload settings on change
-								),
-
-								'framework_column_count'	=> array(
-
-									'label'		=>	__('Column Count', 'ws-form'),
-									'type'		=>	'select_number',
-									'default'	=>	12,
-									'minimum'	=>	1,
-									'maximum'	=>	24,
-									'public'	=>	true,
-									'absint'	=>	true,
-									'help'		=>	__('We recommend leaving this setting at 12.', 'ws-form')
 								)
 							)
 						),
@@ -1995,6 +1983,25 @@
 							)
 						),
 
+
+						'framework'	=>	array(
+
+							'heading'		=>	__('Framework', 'ws-form'),
+							'fields'	=>	array(
+
+								'framework_column_count'	=> array(
+
+									'label'		=>	__('Column Count', 'ws-form'),
+									'type'		=>	'select_number',
+									'default'	=>	12,
+									'minimum'	=>	1,
+									'maximum'	=>	24,
+									'public'	=>	true,
+									'absint'	=>	true,
+									'help'		=>	__('We recommend leaving this setting at 12.', 'ws-form')
+								)
+							)
+						),
 					)
 				),
 
@@ -2003,20 +2010,27 @@
 				'data'	=> array(
 
 					'label'		=>	__('Data', 'ws-form'),
-					'fields'	=>	array(
+					'groups'	=>	array(
 
-						'uninstall_options' => array(
+						'uninstall'	=>	array(
 
-							'label'		=>	__('Delete plugin settings on uninstall', 'ws-form'),
-							'type'		=>	'checkbox',
-							'default'	=>	false
-						),
+							'heading'	=>	__('Uninstall', 'ws-form'),
+							'fields'	=>	array(
 
-						'uninstall_database' => array(
+								'uninstall_options' => array(
 
-							'label'		=>	__('Delete database tables on uninstall', 'ws-form'),
-							'type'		=>	'checkbox',
-							'default'	=>	false
+									'label'		=>	__('Delete Plugin Settings on Uninstall', 'ws-form'),
+									'type'		=>	'checkbox',
+									'default'	=>	false
+								),
+
+								'uninstall_database' => array(
+
+									'label'		=>	__('Delete Database Tables on Uninstall', 'ws-form'),
+									'type'		=>	'checkbox',
+									'default'	=>	false
+								)
+							)
 						)
 					)
 				),
@@ -2691,6 +2705,7 @@
 					'submit_action_logs'						=>	__('Action Logs', 'ws-form'),
 					'submit_action_errors'						=>	__('Action Errors', 'ws-form'),
 					'submit_ecommerce'							=>	__('E-Commerce', 'ws-form'),
+					'submit_encrypted'							=>	__('Encrypted', 'ws-form'),
 
 					// Add form
 					'form_add_create'		=>	__('Create', 'ws-form'),

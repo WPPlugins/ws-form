@@ -220,6 +220,13 @@ body.admin_page_ws-form-welcome .error {
     height: auto;
     max-width: 300px; }
 
+.wsf-encryption-snippet {
+  font-family: Menlo, monospace;
+  margin-top: 6px;
+  width: 100%; }
+  .wsf-encryption-snippet[readonly] {
+    background-color: #FFFFFF; }
+
 [data-action="wsf-image-reset"] {
   position: absolute;
   right: 6px;
@@ -1093,6 +1100,13 @@ body.admin_page_ws-form-edit.mobile .wsf-offset {
     width: 18px; }
     .wsf-sidebar-header svg path {
       fill: #FFFFFF; }
+  .wsf-sidebar-header .wsf-encrypted {
+    float: right; }
+    .wsf-sidebar-header .wsf-encrypted svg {
+      margin-left: 6px;
+      margin-right: 0; }
+      .wsf-sidebar-header .wsf-encrypted svg path {
+        fill: #FFFFFF; }
 
 .wsf-sidebar-inner {
   overflow-x: hidden;

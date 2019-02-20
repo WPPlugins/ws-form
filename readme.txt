@@ -1,9 +1,9 @@
 === WS Form - Build Better WordPress Forms ===
 Contributors: westguard
-Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form
+Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form, data encryption
 Requires at least: 4.4
 Tested up to: 5.0.3
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 Requires PHP: 5.2.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -51,6 +51,7 @@ This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_
 * [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
 * [Save Progress](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
 * [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
+* [Data Encryption](https://wsform.com/knowledgebase/data-encryption/?utm_source=wp_plugins&utm_medium=readme)
 
 ... and more!
 
@@ -109,6 +110,9 @@ WS Form references the following third party components:
 For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
 
 == Changelog ==
+
+= 1.3.6 =
+* Added: HKDF-SHA256 AES-256-CTR encryption of submission data (PRO)
 
 = 1.3.5 =
 * Bug Fix: Honeypot field Abide validation in Foundation

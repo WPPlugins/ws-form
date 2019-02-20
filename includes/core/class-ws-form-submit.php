@@ -34,9 +34,9 @@
 		public $table_name;
 		public $table_name_meta;
 
-		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed';
-		const DB_UPDATE = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed';
-		const DB_SELECT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,id';
+		const DB_INSERT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,encrypted';
+		const DB_UPDATE = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,encrypted';
+		const DB_SELECT = 'form_id,date_added,date_updated,date_expire,user_id,hash,duration,count_submit,status,actions,preview,spam_level,starred,viewed,encrypted,id';
 
 		public function __construct() {
 
@@ -69,6 +69,8 @@
 			$this->error_validation = false;
 			$this->error_validation_messages = array();
 			$this->error_validation_fields = array();
+
+			$this->encrypted = false;
 		}
 
 		// Create
@@ -82,7 +84,7 @@
 			global $wpdb;
 
 			// get_user_id(false) = Does not exit on zero
-			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', %u, %u, '%s', '%s', %u, %s, %u, %u);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), $this->duration, $this->count_submit, esc_sql($this->status), esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level), ($this->starred ? 1 : 0), ($this->viewed ? 1 : 0));
+			$sql = sprintf("INSERT INTO %s (%s) VALUES (%u, '%s', '%s', %s, %u, '%s', %u, %u, '%s', '%s', %u, %s, %u, %u, %u);", $this->table_name, self::DB_INSERT, $this->form_id, $this->date_added, $this->date_updated, (is_null($this->date_expire) ? 'NULL' : "'" . $this->date_expire . "'"), WS_Form_Common::get_user_id(false), esc_sql($this->hash), $this->duration, $this->count_submit, esc_sql($this->status), esc_sql($this->actions), ($this->preview ? 1 : 0), (is_null($this->spam_level) ? 'NULL' : $this->spam_level), ($this->starred ? 1 : 0), ($this->viewed ? 1 : 0), ($this->encrypted ? 1 : 0));
 			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adding submit', 'ws-form')); }
 
 			// Get inserted ID
@@ -127,6 +129,9 @@
 
 			// Preview to boolean
 			if(isset($this->preview)) { $this->preview = $return_array['preview'] = (bool) $this->preview; }
+
+			// Encrypted to boolean
+			if(isset($this->encrypted)) { $this->encrypted = $return_array['encrypted'] = (bool) $this->encrypted; }
 
 			// Get user data
 			if($get_expanded) {
@@ -329,7 +334,7 @@
 
 				$ws_form_submit_meta = New WS_Form_Submit_Meta();
 				$ws_form_submit_meta->parent_id = $this->id;
-				$ws_form_submit_meta->db_update_from_object($this->meta);
+				$ws_form_submit_meta->db_update_from_object($this->meta, $this->encrypted);
 			}
 		}
 
@@ -341,6 +346,9 @@
 			// Check for submit ID in $submit
 			if(isset($submit['id'])) { $this->id = absint($submit['id']); } else { return false; }
 
+			// Encryption
+			$submit_encrypted = isset($submit['encrypted']) ? $submit['encrypted'] : false;
+
 			// Update / Insert
 			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $submit, 'submit', $this->id);
 
@@ -349,7 +357,7 @@
 
 				$ws_form_submit_meta = New WS_Form_Submit_Meta();
 				$ws_form_submit_meta->parent_id = $this->id;
-				$ws_form_submit_meta->db_update_from_array($submit['meta']);
+				$ws_form_submit_meta->db_update_from_array($submit['meta'], $submit_encrypted);
 			}
 		}
 
@@ -620,11 +628,12 @@
 
 			// Get submit record ID
 			$submit_id = $submit['id'];
+			$submit_encrypted = isset($submit['encrypted']) ? $submit['encrypted'] : false;
 
 			// Read meta
 			$ws_form_submit_meta = New WS_Form_Submit_Meta();
 			$ws_form_submit_meta->parent_id = $submit_id;
-			$meta_array = $ws_form_submit_meta->db_read_all($bypass_user_capability_check);
+			$meta_array = $ws_form_submit_meta->db_read_all($bypass_user_capability_check, $submit_encrypted);
 
 			// Process meta data
 			foreach($meta_array as $index => $meta) {

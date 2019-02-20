@@ -31,7 +31,7 @@
 		}
 
 		// Read all meta data
-		public function db_read_all($bypass_user_capability_check = false) {
+		public function db_read_all($bypass_user_capability_check = false, $encrypted = false) {
 
 			// User capability check
 			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_submission')) { return false; }
@@ -45,7 +45,20 @@
 			$sql = sprintf("SELECT %s FROM %s WHERE parent_id = %u;", self::DB_SELECT, self::get_table_name(), $this->parent_id);
 			$meta_array = $wpdb->get_results($sql, 'ARRAY_A');
 
-			if($meta_array) { $return_array = $meta_array; }
+			if($meta_array) {
+
+				$return_array = $meta_array;
+
+				// Decrypt
+				if($encrypted) {
+
+					foreach($return_array as $key => $value) {
+
+						if(!isset($value['meta_value'])) { continue; }
+						$return_array[$key]['meta_value'] = __('Encrypted. WS Form PRO required.', 'ws-form');
+					}
+				}
+			}
 
 			return $return_array;
 		}
@@ -160,15 +173,15 @@
 		}
 
 		// Add meta data from object (Meta data is stored as an object by default to allow for JSON transfer)
-		public function db_update_from_object($meta_data_object) {
+		public function db_update_from_object($meta_data_object, $submit_encrypted = false) {
 
 			// No capabilities required, this is a public method
 
-			self::db_update_from_array((array)$meta_data_object);
+			self::db_update_from_array((array)$meta_data_object, $submit_encrypted);
 		}
 
 		// Add meta data from array
-		public function db_update_from_array($meta_data_array) {
+		public function db_update_from_array($meta_data_array, $submit_encrypted = false) {
 
 			// No capabilities required, this is a public method
 

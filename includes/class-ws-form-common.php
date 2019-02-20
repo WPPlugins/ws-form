@@ -375,66 +375,6 @@
 			return true;
 		}
 
-		// Set encrypted cookie
-		public static function set_encrypted_cookie($cookieName, $value, $timeout = false, $delete = false) {
-
-			// Encrypt value
-			$valueEncrypted = self::encrypt($value);
-
-			// Set timeout
-			if(!$timeout) { $timeout = self::option_get('cookie_timeout', 3600); }
-
-			// Delete?
-			if($delete) {
-				$cookieExpiry = time() - 3600;
-			} else {
-				$cookieExpiry = time() + $timeout;
-			}
-
-			// Set cookie
-			setcookie(self::option_get('cookie_prefix') . '_' . $cookieName, $valueEncrypted, $cookieExpiry, '/');
-		} 
-
-		// Get encrypted cookie
-		public static function get_ecrypted_cookie($cookieName, $default = false) {
-
-			if(isset($_COOKIE[self::option_get('cookie_prefix') . $cookieName])) {
-
-				$valueEncrypted = $_COOKIE[self::option_get('cookie_prefix') . '_' . $cookieName];
-				if(!empty($valueEncrypted)) {
-
-					$value = trim(self::decrypt($valueEncrypted));
-					return $value;
-				}
-			}
-
-			return $default;
-		}
-
-	    // Encrypt a string
-	    private function encrypt($input) {
-
-	    	if($input == '') { return ''; }
-
-	        $data = mcrypt_encrypt(MCRYPT_RIJNDAEL_128, self::option_get('encrypt_key'), $input, MCRYPT_MODE_ECB, 'keee');
-
-	        $returnValue = base64_encode($data);
-
-	        return $returnValue;
-	    }
-
-	    // Decrypt a string
-	    private function decrypt($input) {
-
-	    	if($input == '') { return ''; }
-
-	        $data = base64_decode($input);
-
-	        $returnValue = mcrypt_decrypt(MCRYPT_RIJNDAEL_128, self::option_get('encrypt_key'), $data, MCRYPT_MODE_ECB, 'keee');
-
-	        return $returnValue;
-	    }
-
 		// Get API base path
 		public static function get_api_path($path = '', $query_string = false) {
 
@@ -1901,4 +1841,5 @@
 			// Return full email address
 			return (($name != '') ? ('"' . $name . '" ') : '') . '<' . $email . '>';
 		}
+
 	}

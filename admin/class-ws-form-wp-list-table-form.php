@@ -416,7 +416,7 @@
 		// Set primary column
 		public function list_table_primary_column($default, $screen) {
 
-		    if($screen === 'toplevel_page_ws-form') { $default = 'label'; }
+		    if($screen === 'toplevel_page_ws-form') { $default = 'title'; }
 
 		    return $default;
 		}

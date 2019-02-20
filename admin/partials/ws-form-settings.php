@@ -35,7 +35,14 @@
 </div>
 <hr class="wp-header-end">
 <!-- /Header -->
+<?php
+	
+	// SSL Warning
+	if(($tabCurrent == 'data') && !is_ssl()) {
 
+		WS_Form_Common::admin_message_render(__('Your website is not configured to use a secure certificate. We recommend enabling SSL to ensure your submission data is securely transmitted.', 'ws-form'), 'notice-warning', false, false);
+	}
+?>
 <h2 class="nav-tab-wrapper"> 
 <?php
 
