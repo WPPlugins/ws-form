@@ -3657,7 +3657,7 @@
 			var obj_sidebar_inner = obj.closest('.wsf-sidebar-inner');
 			$.WS_Form.this.sidebar_inits(inits, obj_sidebar_inner);
 
-		}, function() {}, true);
+		}, null, true);
 	}
 
 	// Sidebar - Option - Action - Init
@@ -7271,7 +7271,17 @@
 			$.WS_Form.this.options_action_cache_clear(api_call_path);
 
 			// Make API call
-			$.WS_Form.this.api_call(api_call_path, 'GET', {}, function() { api_reload_obj.removeClass('wsf-api-method-calling'); success_callback(api_reload_obj, reload_action_id, reload_method); }, function() { api_reload_obj.removeClass('wsf-api-method-calling'); error_callback($(this), reload_action_id, reload_method); }, true);	// Bypass loader
+			$.WS_Form.this.api_call(api_call_path, 'GET', {}, function() {
+
+				api_reload_obj.removeClass('wsf-api-method-calling');
+				success_callback(api_reload_obj, reload_action_id, reload_method);
+
+			}, function(data) {
+
+				if(data.error) { $.WS_Form.this.error('error_bad_request', data.error_message); }
+				api_reload_obj.removeClass('wsf-api-method-calling');
+
+			}, true);	// Bypass loader
 		});
 	}
 
@@ -9000,7 +9010,7 @@
 					break;
 			}
 
-		}, function() {}, false)
+		}, null, false)
 
 		// Get configuration
 		this.get_configuration(function() {
@@ -9028,7 +9038,12 @@
 		// Get wizards
 		$.WS_Form.this.api_call('wizard/action/' + action_id, 'GET', [], function(response) {
 
-			if(response.error) { return; }
+			if(response.error) {
+
+				// Loader off
+				$.WS_Form.this.loader_off();
+				return;
+			}
 
 			var wizards = response.data;
 
@@ -9082,7 +9097,7 @@
 				$('#ws-form-action-do').submit();
 			})
 
-			// Loader on
+			// Loader off
 			$.WS_Form.this.loader_off();
 		});
 	}

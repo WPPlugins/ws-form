@@ -725,7 +725,7 @@
 
 								'label'		=>	__('Embed Images', 'ws-form'),
 								'type'		=>	'checkbox',
-								'default'	=>	true,
+								'default'	=>	false,
 								'help'		=>	__('If checked, file and signature images will be embedded in the email template.')
 							)
 						)

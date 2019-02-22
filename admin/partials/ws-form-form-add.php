@@ -112,7 +112,7 @@
 				$pro_required = !WS_Form_Common::is_edition($wizard['pro_required'] ? 'pro' : 'basic');
 
 ?><li<?php if($pro_required) { ?> class="wsf-pro-required"<?php } ?>>
-<div class="wsf-template" data-action="<?php if($pro_required) { ?>wsf-upgrade<?php } else { ?>wsf-add-wizard<?php } ?>" data-id="<?php echo $wizard['id']; ?>">
+<div class="wsf-template"<?php if(!$pro_required) { ?> data-action="wsf-add-wizard" data-id="<?php echo $wizard['id']; ?>"<?php } ?>>
 <?php
 				if($pro_required) {
 ?><a href="<?php echo WS_Form_Common::get_plugin_website_url('', 'add_form'); ?>" target="_blank"><?php
@@ -131,7 +131,7 @@
 <?php
 				if($pro_required) {
 ?>
-<button class="wsf-button wsf-button-primary wsf-button-full" data-action="wsf-upgrade"><?php _e('PRO', 'ws-form'); ?></button>
+<a href="<?php echo WS_Form_Common::get_plugin_website_url('', 'add_form'); ?>" class="wsf-button wsf-button-primary wsf-button-full" target="_blank"><?php _e('PRO', 'ws-form'); ?></a>
 <?php
 				} else {
 ?>
