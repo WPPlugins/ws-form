@@ -536,10 +536,16 @@
 				$return_array['post_id'] = $post->ID;
 			}
 
-			// Nonce
+			// Nonce (Admin)
 			if(WS_Form_Common::can_user('manage_options_wsform')) {
 
-				$return_array['nonce'] = wp_create_nonce('wp_rest');
+				$return_array['nonce_admin'] = wp_create_nonce('wp_rest');
+			}
+
+			// Nonce (Public)
+			if(WS_Form_Common::option_get('ajax_nonce', false)) {
+
+				$return_array['nonce_public'] = wp_create_nonce('wsf-ajax');
 			}
 
 			return $return_array;

@@ -339,7 +339,7 @@
 <?php
 		foreach($forms as $form) {
 
-?><option value="<?php echo $form['id']; ?>"><?php echo $form['label']; ?></option>
+?><option value="<?php echo $form['id']; ?>"><?php echo $form['label']; ?> (ID: <?php echo $form['id']; ?>)</option>
 <?php
 		}
 ?>

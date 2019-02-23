@@ -1937,6 +1937,15 @@
 							'heading'	=>	__('API', 'ws-form'),
 							'fields'	=>	array(
 
+								'ajax_nonce' => array(
+
+									'label'		=>	__('Enable nonce', 'ws-form'),
+									'type'		=>	'checkbox',
+									'help'		=>	__('Adds additional security to form submissions. We recommend not using this feature if you are caching web pages.', 'ws-form'),
+									'default'	=>	false,
+									'public'	=>	true
+								),
+
 								'ajax_http_method_override' => array(
 
 									'label'		=>	__('Use X-HTTP-Method-Override for API Requests', 'ws-form'),

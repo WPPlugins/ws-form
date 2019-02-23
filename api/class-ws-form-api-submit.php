@@ -58,6 +58,17 @@
 		// API - POST
 		public function api_post($parameters) {
 
+			// Check public nonce
+			if(WS_Form_Common::option_get('ajax_nonce', false)) {
+
+				$nonce_admin = (isset($_SERVER) && isset($_SERVER['HTTP_X_WSF_NONCE'])) ? $_SERVER['HTTP_X_WSF_NONCE'] : false;
+
+				if(!($nonce_admin && wp_verify_nonce($nonce_admin, 'wsf-ajax'))) {
+
+					self::api_throw_error_submit(__('Invalid nonce', 'ws-form'));
+				}
+			}
+
 			// No capabilities required, this is a public method
 			$this->ws_form_submit->form_id = self::api_get_form_id($parameters);
 			$this->ws_form_submit->hash = self::api_get_hash($parameters);

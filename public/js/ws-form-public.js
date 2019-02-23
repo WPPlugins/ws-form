@@ -1594,11 +1594,17 @@
 
 	 		return !errors;
 
- 		}, function() {
+ 		}, function(response) {
 
  			// Error
 			ws_this.form_post_unlock();
 
+
+	 		// Show error message
+	 		if(typeof(response.error_message) !== 'undefined') {
+
+	 			ws_this.action_message(response.error_message, 'danger', 'after', 4000, false, false, false, false, true);
+	 		}
 
 			// Trigger post most complete event
 			ws_this.trigger(post_mode + '-error');
@@ -1680,8 +1686,11 @@
 			url: url,
 			beforeSend: function(xhr) {
 
-				// Nonce
-				if(typeof(ws_form_settings.nonce) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce); }
+				// Nonce - Admin
+				if(typeof(ws_form_settings.nonce_admin) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce_admin); }
+
+				// Nonce - Public
+				if(typeof(ws_form_settings.nonce_public) !== 'undefined') { xhr.setRequestHeader('X-WSF-Nonce', ws_form_settings.nonce_public); }
 
 				// HTTP method override
 				if(ajax_http_method_override) { xhr.setRequestHeader('X-HTTP-Method-Override', method); }
