@@ -1585,7 +1585,7 @@
 					if(!response.data.errors.hasOwnProperty(error_index)) { continue; }
 
 		 			var error_message = response.data.errors[error_index];
-		 			ws_this.action_message(error_message, 'danger', 'before', 4000, false, false, false, false, true);
+		 			ws_this.action_message(error_message, 'danger', 'after', 4000, false, false, false, false, true);
 		 		}
 		 	}
 
@@ -1680,12 +1680,11 @@
 			url: url,
 			beforeSend: function(xhr) {
 
-				xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce);
+				// Nonce
+				if(typeof(ws_form_settings.nonce) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce); }
 
-				if(ajax_http_method_override) {
-
-					xhr.setRequestHeader('X-HTTP-Method-Override', method);
-				}
+				// HTTP method override
+				if(ajax_http_method_override) { xhr.setRequestHeader('X-HTTP-Method-Override', method); }
 			},
 			data: params,
 			contentType: false,

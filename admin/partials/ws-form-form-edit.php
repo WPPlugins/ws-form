@@ -22,7 +22,7 @@
 <?php
 	}
 ?>
-<a class="wsf-button wsf-button-small" href="<?php echo get_site_url(null, '/?wsf_preview_form_id=' . $form_id); ?>" target="_blank"><?php WS_Form_Common::render_icon_16_svg('visible'); ?> <?php _e('Preview', 'ws-form'); ?></a>
+<a class="wsf-button wsf-button-small" href="<?php echo WS_Form_Common::get_preview_url($form_id); ?>" target="_blank"><?php WS_Form_Common::render_icon_16_svg('visible'); ?> <?php _e('Preview', 'ws-form'); ?></a>
 <?php
 
 	// Submissions

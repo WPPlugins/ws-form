@@ -37,6 +37,9 @@
 		public $enqueue_wp_editor = false;
 		public $enqueue_wp_html_editor = false;
 
+		// Config filtering
+		public $field_types = array();
+
 		// Initialize the class and set its properties.
 		public function __construct($plugin_name, $version) {
 
@@ -154,6 +157,10 @@
 
 				} catch(Exception $e) { return $e->getMessage(); }
 
+				// Filter
+				$form_array = apply_filters('wsf_pre_render_' . $form_id, $form_array, $preview);
+				$form_array = apply_filters('wsf_pre_render', $form_array, $preview);
+
 				// Check to see if a textarea field is using wp_editor
 				if($form_array !== false) {
 
@@ -161,6 +168,7 @@
 					foreach($fields as $field) {
 
 						if(!isset($field->type)) { continue; }
+						$this->field_types[] = $field->type;
 						if($field->type == 'textarea') {
 
 							$input_type_textarea = WS_Form_Common::get_object_meta_value($field, 'input_type_textarea', '');
@@ -169,10 +177,6 @@
 						}
 					}
 				}
-
-				// Filter
-				$form_array = apply_filters('wsf_pre_render_' . $form_id, $form_array, $preview);
-				$form_array = apply_filters('wsf_pre_render', $form_array, $preview);
 
 				// Get form HTML
 				$return_value = self::form_html($this->form_instance++, $form_id, $form_array, $published);
@@ -200,10 +204,12 @@
 
 			if(count($this->wsf_form_json) == 0) { return; };
 
+			if(count($this->field_types) > 0) { $this->field_types = array_unique($this->field_types); }
+
 			echo "\n<script>\n\n";
 
 			// Embed config data (Avoids an API call)
-			$json_config = json_encode(WS_Form_Config::get_config());
+			$json_config = json_encode(WS_Form_Config::get_config(false, $this->field_types));
 			echo sprintf("\tvar wsf_form_json_config = %s;\n", $json_config);
 
 			// Init form data
@@ -496,17 +502,8 @@
 			// Localization array
 			$return_array = array(
 
-				// Nonce
-				'nonce'					=>	wp_create_nonce('wp_rest'),
-
 				// URL
 				'url'					=>	WS_Form_Common::get_api_path(),
-
-				// Admin URL
-				'admin_url'				=>	admin_url(),
-
-				// Includes URL
-				'includes_url'			=>	includes_url(),
 
 				// Admin framework (Fallover)
 				'framework_admin'		=> 'ws-form',
@@ -533,11 +530,16 @@
 				// Locale
 				'locale'				=> get_locale()
 			);
-
 			// Pass through post ID
 			if(isset($post) && ($post->ID > 0)) {
 
 				$return_array['post_id'] = $post->ID;
+			}
+
+			// Nonce
+			if(WS_Form_Common::can_user('manage_options_wsform')) {
+
+				$return_array['nonce'] = wp_create_nonce('wp_rest');
 			}
 
 			return $return_array;

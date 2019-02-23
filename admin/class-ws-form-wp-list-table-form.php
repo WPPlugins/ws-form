@@ -138,7 +138,7 @@
 						$actions['trash'] = sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Trash', 'ws-form'));
 					}
 
-					$actions['preview'] = sprintf('<a href="%s" target="_blank">%s</a>', get_site_url(null, '/?wsf_preview_form_id=' . $id), __('Preview', 'ws-form'));
+					$actions['preview'] = sprintf('<a href="%s" target="_blank">%s</a>', WS_Form_Common::get_preview_url($id), __('Preview', 'ws-form'));
 
 					if(WS_Form_Common::can_user('export_form')) {
 

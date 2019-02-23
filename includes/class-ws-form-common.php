@@ -1842,4 +1842,10 @@
 			return (($name != '') ? ('"' . $name . '" ') : '') . '<' . $email . '>';
 		}
 
+
+		// Get preview URL
+		public static function get_preview_url($form_id) {
+
+			return get_site_url(null, '/?wsf_preview_form_id=' . $form_id . '&wsf_rand=' . wp_generate_password(12, false, false));
+		}
 	}

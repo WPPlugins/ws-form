@@ -7,7 +7,7 @@
 	class WS_Form_Config {
 
 		// Get full public or admin config
-		public static function get_config($parameters = false) {
+		public static function get_config($parameters = false, $field_types = false) {
 
 			// Determine if this is an admin or public API request
 			$is_admin = (WS_Form_Common::get_query_var('form_is_admin', 'false', $parameters) == 'true');
@@ -32,7 +32,7 @@
 			} else {
 
 				$config['meta_keys'] = self::get_meta_keys($form_id, true);
-				$config['field_types'] = self::get_field_types_public();
+				$config['field_types'] = self::get_field_types_public($field_types);
 				$config['settings_plugin'] = self::get_settings_plugin();
 				$config['settings_form'] = self::get_settings_form_public();
 				$config['frameworks'] = self::get_frameworks();
@@ -1346,37 +1346,50 @@
 		}
 
 		// Configuration - Get field types public
-		public static function get_field_types_public() {
+		public static function get_field_types_public($field_types_filter) {
 
-			$fields = self::get_field_types_flat(true);
+			$field_types = self::get_field_types_flat(true);
 
+			// Filter by fields found in forms
+			if($field_types_filter !== false) {
+
+				$field_types_old = $field_types;
+				$field_types = array();
+
+				foreach($field_types_filter as $field_type) {
+
+					if(isset($field_types_old[$field_type])) { $field_types[$field_type] = $field_types_old[$field_type]; }
+				}
+			}
+
+			// Strip attributes
 			$public_attributes_strip = array('label' => false, 'label_default' => false, 'submit_edit' => false, 'conditional' => array('logics_enabled', 'actions_enabled'), 'compatibility_id' => false, 'fieldsets' => false, 'pro_required' => false);
 
-			foreach($fields as $key => $field) {
+			foreach($field_types as $key => $field) {
 
 				foreach($public_attributes_strip as $attribute_strip => $attributes_strip_sub) {
 
-					if(isset($fields[$key][$attribute_strip])) {
+					if(isset($field_types[$key][$attribute_strip])) {
 
 						if(is_array($attributes_strip_sub)) {
 
 							foreach($attributes_strip_sub as $attribute_strip_sub) {
 
-								if(isset($fields[$key][$attribute_strip][$attribute_strip_sub])) {
+								if(isset($field_types[$key][$attribute_strip][$attribute_strip_sub])) {
 
-									unset($fields[$key][$attribute_strip][$attribute_strip_sub]);
+									unset($field_types[$key][$attribute_strip][$attribute_strip_sub]);
 								}
 							}
 
 						} else {
 
-							unset($fields[$key][$attribute_strip]);
+							unset($field_types[$key][$attribute_strip]);
 						}
 					}
 				}
 			}
 
-			return $fields;
+			return $field_types;
 		}
 
 		// Configuration - Field types (Single dimension array)
@@ -2811,7 +2824,7 @@
 					'word_plural'						=>	__('words', 'ws-form'),
 
 					// Select all
-					'select_all_label'					=>	__('Select All', 'ws-form')
+					'select_all_label'					=>	__('Select All', 'ws-form'),
 				)
 			);
 
@@ -7758,6 +7771,9 @@
 					'https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/3.3.4/jquery.inputmask.bundle.min.js'
 				),
 
+				// Password Strength Meter (WordPress admin file)
+				'zxcvbn'					=> WS_FORM_PLUGIN_INCLUDES .'js/zxcvbn.min.js',
+				'password_strength_meter'	=> WS_FORM_PLUGIN_DIR_URL . 'public/js/wp/password-strength-meter.min.js'
 			);
 
 			// Apply filter

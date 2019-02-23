@@ -155,7 +155,7 @@
 			// Work out which form to use for the preview
 			$ws_form_form = new WS_Form_Form();
 			$form_id = $ws_form_form->db_get_preview_form_id();
-			$form_preview_url = get_site_url(null, '/?wsf_preview_form_id=' . $form_id);
+			$form_preview_url = WS_Form_Common::get_preview_url($form_id);
 ?>
 <script type="text/javascript">
 
