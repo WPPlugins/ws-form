@@ -159,8 +159,10 @@ final class WS_Form {
 		$this->loader->add_action('admin_menu', $plugin_admin, 'admin_menu');
 		$this->loader->add_action('admin_notices', 'WS_Form_Common', 'admin_messages_render');
 		$this->loader->add_action('customize_register', $plugin_admin, 'customize_register');
+		$this->loader->add_action('switch_theme', $plugin_admin, 'switch_theme');
 		$this->loader->add_filter('plugin_action_links_' . WS_FORM_PLUGIN_BASENAME, $plugin_admin, 'plugin_action_links');
 		$this->loader->add_filter('dashboard_glance_items', $plugin_admin, 'dashboard_glance_items');
+
 	}
 
 	/**

@@ -1007,7 +1007,7 @@
 		}
 
 		// Find pages a form is embedded on
-		public function db_get_locations($post_types = array('page')) {
+		public function db_get_locations() {
 
 			// User capability check
 			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
@@ -1015,10 +1015,24 @@
 			// Return array
 			$form_to_post_array = array();
 
+			// Get post types
+			$post_types_exclude = array('attachment');
+			$post_types = get_post_types(array('show_in_menu' => true), 'objects', 'or');
+			$args_post_types = array();
+
+			foreach($post_types as $post_type) {
+
+				$post_type_name = $post_type->name;
+
+				if(in_array($post_type_name, $post_types_exclude)) { continue; }
+
+				$args_post_types[] = $post_type_name;
+			}
+
 			// Post types
 			$args = array(
 
-				'post_type' 		=> $post_types,
+				'post_type' 		=> $args_post_types,
 				'posts_per_page' 	=> -1
 			);
 
@@ -1058,7 +1072,7 @@
 								'id'		=> $post->ID,
 								'type'		=> $post->post_type,
 								'type_name'	=> $post_type->labels->singular_name,
-								'title'		=> $post->post_title
+								'title'		=> (empty($post->post_title) ? $post->ID : $post->post_title)
 							);
 						}
 					}
@@ -1133,18 +1147,21 @@
 			$form_id_array = array();
 
 			// Gutenberg block search
-			$parse_blocks = parse_blocks($input);
-			foreach($parse_blocks as $parse_block) {
+			if(function_exists('parse_blocks')) {
 
-				if(!isset($parse_block['blockName'])) { continue; }
-				if(!isset($parse_block['attrs'])) { continue; }
-				if(!isset($parse_block['attrs']['form_id'])) { continue; }
+				$parse_blocks = parse_blocks($input);
+				foreach($parse_blocks as $parse_block) {
 
-				$block_name = $parse_block['blockName'];
+					if(!isset($parse_block['blockName'])) { continue; }
+					if(!isset($parse_block['attrs'])) { continue; }
+					if(!isset($parse_block['attrs']['form_id'])) { continue; }
 
-				if(strpos($block_name, 'wsf-block/') === 0) {
+					$block_name = $parse_block['blockName'];
 
-					$form_id_array[] = intval($parse_block['attrs']['form_id']);
+					if(strpos($block_name, 'wsf-block/') === 0) {
+
+						$form_id_array[] = intval($parse_block['attrs']['form_id']);
+					}
 				}
 			}
 

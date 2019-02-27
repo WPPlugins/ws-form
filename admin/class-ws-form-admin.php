@@ -1270,6 +1270,7 @@
 			return $links;
 		}
 
+		// Dashboard glance items
 		public function dashboard_glance_items( $items = array() ) {
 
 			// Get form count
@@ -1291,6 +1292,12 @@
 			}
 
 			return $items;
+		}
+
+		// Theme switch, so reset preview template
+		public function switch_theme() {
+
+			WS_Form_Common::option_set('preview_template', '');			
 		}
 
 
