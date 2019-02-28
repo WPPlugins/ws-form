@@ -134,7 +134,6 @@
 			if($preview) {
 
 				// Reset form instance (This is required to ensure wp_head calls resulting in do_shortocde('ws-form') don't stack up on each other)
-				$this->footer_js = '';
 				$this->form_instance = 1;
 			}
 
