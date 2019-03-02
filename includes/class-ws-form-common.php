@@ -1078,6 +1078,25 @@
 											if(!isset($post_meta[$meta_key][0])) { break; }
 
 											$parsed_variable = $post_meta[$meta_key][0];
+											if(is_array($parsed_variable)) { $parsed_variable = serialize($parsed_variable); }
+											break;
+
+										case 'user_meta' :
+
+											$current_user = WS_Form_Action::get_user();
+											if(
+												($current_user === false) &&
+												(function_exists('wp_get_current_user'))
+											) {
+
+												$current_user = wp_get_current_user();
+												$current_user_id = $current_user->ID;
+
+												$meta_key = $variable_attribute_array[0];
+
+												$parsed_variable = get_user_meta($current_user_id, $meta_key, true);
+												if(is_array($parsed_variable)) { $parsed_variable = serialize($parsed_variable); }
+											}
 
 											break;
 

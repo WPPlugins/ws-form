@@ -61,9 +61,8 @@
 			// Check public nonce
 			if(WS_Form_Common::option_get('ajax_nonce', false)) {
 
-				$nonce_admin = (isset($_SERVER) && isset($_SERVER['HTTP_X_WSF_NONCE'])) ? $_SERVER['HTTP_X_WSF_NONCE'] : false;
-
-				if(!($nonce_admin && wp_verify_nonce($nonce_admin, 'wsf-ajax'))) {
+				$nonce = (isset($_SERVER) && isset($_SERVER['HTTP_X_WP_NONCE'])) ? $_SERVER['HTTP_X_WP_NONCE'] : false;
+				if(!($nonce && wp_verify_nonce($nonce, 'wp_rest'))) {
 
 					self::api_throw_error_submit(__('Invalid nonce', 'ws-form'));
 				}

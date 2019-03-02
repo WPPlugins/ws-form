@@ -9080,7 +9080,7 @@
 			$('#wsf_wizard_category_' + action_id).attr('data-populated', 'true');
 
 			// Click event - Add from action
-			$('li [data-action="wsf-add-wizard-action"]', wizard_templates_obj).click(function() {
+			$('li [data-action="wsf-add-wizard-action"] svg', wizard_templates_obj).click(function() {
 
 				// Loader on
 				$.WS_Form.this.loader_on();

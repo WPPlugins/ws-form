@@ -535,16 +535,10 @@
 				$return_array['post_id'] = $post->ID;
 			}
 
-			// Nonce (Admin)
-			if(WS_Form_Common::can_user('manage_options_wsform')) {
+			// Nonce
+			if(WS_Form_Common::can_user('manage_options_wsform') || WS_Form_Common::option_get('ajax_nonce', false)) {
 
-				$return_array['nonce_admin'] = wp_create_nonce('wp_rest');
-			}
-
-			// Nonce (Public)
-			if(WS_Form_Common::option_get('ajax_nonce', false)) {
-
-				$return_array['nonce_public'] = wp_create_nonce('wsf-ajax');
+				$return_array['nonce'] = wp_create_nonce('wp_rest');
 			}
 
 			return $return_array;

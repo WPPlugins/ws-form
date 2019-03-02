@@ -1941,7 +1941,7 @@
 
 									'label'		=>	__('Enable nonce', 'ws-form'),
 									'type'		=>	'checkbox',
-									'help'		=>	__('Adds additional security to form submissions. We recommend not using this feature if you are caching web pages.', 'ws-form'),
+									'help'		=>	__('Check this setting to enable user specific server side functions, e.g. #user_email. In order for nonce to work efficiently, any WordPress pages containing forms should not be cached or have short cache periods.', 'ws-form'),
 									'default'	=>	false,
 									'public'	=>	true
 								),
@@ -7401,21 +7401,20 @@
 
 						'attributes' => array(
 
-							array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a'),
+							array('id' => 'format', 'required' => false, 'default' => 'F j, Y, g:i a')
 						),
 
 						'kb_slug' => 'date-formats'
 					),
-
 					'post_meta'			=>	array(
 
 						'label' => __('Meta Value', 'ws-form'),
 
 						'attributes' => array(
 
-							array('id' => 'key', 'required' => true),
+							array('id' => 'key', 'required' => true)
 						)
-					),
+					)
 				)
 			);
 
@@ -7513,10 +7512,19 @@
 						'label'			=> __('Lost Password URL', 'ws-form'),
 						'attributes'	=> array(
 
-							array('id' => 'path', 'required' => false, 'default' => ''),
+							array('id' => 'path', 'required' => false, 'default' => '')
 						),
 						'limit' => __('if a user is currently signed in', 'ws-form')
 					),
+					'user_meta'			=>	array(
+
+						'label' => __('Meta Value', 'ws-form'),
+
+						'attributes' => array(
+
+							array('id' => 'key', 'required' => true)
+						)
+					)
 				)
 			);
 

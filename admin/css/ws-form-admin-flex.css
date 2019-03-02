@@ -524,6 +524,11 @@ body.admin_page_ws-form-welcome .error {
        -moz-user-select: none;
         -ms-user-select: none;
             user-select: none; }
+  .wsf-template select.wsf-field.wsf-field {
+    border: none;
+    border-radius: 0;
+    bottom: 0;
+    position: absolute; }
 
 .wsf_wizard_title {
   fill: #000000;

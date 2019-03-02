@@ -1686,11 +1686,8 @@
 			url: url,
 			beforeSend: function(xhr) {
 
-				// Nonce - Admin
-				if(typeof(ws_form_settings.nonce_admin) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce_admin); }
-
-				// Nonce - Public
-				if(typeof(ws_form_settings.nonce_public) !== 'undefined') { xhr.setRequestHeader('X-WSF-Nonce', ws_form_settings.nonce_public); }
+				// Nonce
+				if(typeof(ws_form_settings.nonce) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce); }
 
 				// HTTP method override
 				if(ajax_http_method_override) { xhr.setRequestHeader('X-HTTP-Method-Override', method); }
