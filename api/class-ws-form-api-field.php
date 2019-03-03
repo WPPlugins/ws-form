@@ -2,8 +2,6 @@
 
 	class WS_Form_API_Field extends WS_Form_API {
 
-		const FILE_ACCEPTED_MIME_TYPES = 'text/csv';
-
 		public function __construct() {
 
 			// Call parent on WS_Form_API
@@ -197,9 +195,9 @@
 			// Error
 			if($file_error != 0) { parent::api_throw_error(__('File upload error', 'ws-form') . ': ' . $file_error); }
 
-			// Unsupported file types
-			$accepted_mime_type_array = explode(',', self::FILE_ACCEPTED_MIME_TYPES);
-			if(!in_array($file_type, $accepted_mime_type_array)) { parent::api_throw_error(__('Unsupported file type', 'ws-form') . ': ' . $file_type); }
+			// Check file extension
+			$ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+			if($ext !== 'csv') { parent::api_throw_error(__('Unsupported file extension', 'ws-form') . ': ' . $ext); }
 
 			// Check file format
 			$file_string = file_get_contents($file_tmp_name);

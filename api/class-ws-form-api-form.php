@@ -2,8 +2,6 @@
 
 	class WS_Form_API_Form extends WS_Form_API {
 
- 		const FILE_ACCEPTED_MIME_TYPES = 'application/json';
-
 		public function __construct() {
 
 			// Call parent on WS_Form_Form
@@ -135,9 +133,9 @@
 			if($file_error != 0) { self::api_throw_error(__('File upload error', 'ws-form') . ': ' . $file_error); }
 			if($file_size == 0) { self::api_throw_error(__('File empty', 'ws-form')); }
 
-			// Unsupported file types
-			$accepted_mime_type_array = explode(',', self::FILE_ACCEPTED_MIME_TYPES);
-			if(!in_array($file_type, $accepted_mime_type_array)) { self::api_throw_error(__('Unsupported file type', 'ws-form') . ': ' . $file_type); }
+			// Check file extension
+			$ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+			if($ext !== 'json') { parent::api_throw_error(__('Unsupported file extension', 'ws-form') . ': ' . $ext); }
 
 			// Check file format
 			$form_json = file_get_contents($file_tmp_name);
