@@ -147,7 +147,11 @@
       display: inline-block;
       cursor: pointer;
       height: 28px;
-      overflow-y: visible; }
+      overflow-y: visible;
+      -webkit-user-select: none;
+         -moz-user-select: none;
+          -ms-user-select: none;
+              user-select: none; }
       #wsf-debug #wsf-debug-nav li a {
         color: #5A5A71;
         cursor: pointer;
@@ -191,10 +195,14 @@
     line-height: 26px;
     padding-top: 2px; }
     #wsf-debug .wsf-debug-nav-sub li {
+      cursor: pointer;
       display: inline-block;
-      overflow-y: visible;
       height: 28px;
-      cursor: pointer; }
+      overflow-y: visible;
+      -webkit-user-select: none;
+         -moz-user-select: none;
+          -ms-user-select: none;
+              user-select: none; }
       #wsf-debug .wsf-debug-nav-sub li a {
         color: #5A5A71;
         cursor: pointer;
@@ -220,7 +228,11 @@
     #wsf-debug .wsf-debug-instance-toolbar li {
       cursor: pointer;
       display: inline-block;
-      padding: 4px 10px; }
+      padding: 4px 10px;
+      -webkit-user-select: none;
+         -moz-user-select: none;
+          -ms-user-select: none;
+              user-select: none; }
       #wsf-debug .wsf-debug-instance-toolbar li svg {
         cursor: pointer;
         height: 16px;

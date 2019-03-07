@@ -3900,7 +3900,7 @@
 				'required'				=> array(
 
 					'label'						=>	__('Required', 'ws-form'),
-					'mask'						=>	'required data-required',
+					'mask'						=>	'required data-required aria-required="true"',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'',
@@ -3928,7 +3928,7 @@
 				'required_on'			=> array(
 
 					'label'						=>	__('Required', 'ws-form'),
-					'mask'						=>	'required data-required',
+					'mask'						=>	'required data-required aria-required="true"',
 					'mask_disregard_on_empty'	=>	true,
 					'type'						=>	'checkbox',
 					'default'					=>	'on',
@@ -3953,34 +3953,6 @@
 						)
 					)
 				),
-
-				'required'				=> array(
-
-					'label'						=>	__('Required', 'ws-form'),
-					'mask'						=>	'required data-required',
-					'mask_disregard_on_empty'	=>	true,
-					'type'						=>	'checkbox',
-					'default'					=>	'',
-					'compatibility_id'			=>	'form-validation',
-					'data_change'				=>	array('event' => 'change', 'action' => 'update'),
-					'condition'					=>	array(
-
-						array(
-
-							'logic'				=>	'!=',
-							'meta_key'			=>	'disabled',
-							'meta_value'		=>	'on'
-						),
-
-						array(
-
-							'logic'				=>	'!=',
-							'meta_key'			=>	'readonly',
-							'meta_value'		=>	'on',
-							'logic_previous'	=>	'&&'
-						)
-					)
-				),
 				
 				'required_attribute_no'	=> array(
 
@@ -3996,7 +3968,7 @@
 
 				'required_row'				=> array(
 
-					'mask'						=>	'required data-required',
+					'mask'						=>	'required data-required aria-required="true"',
 					'mask_disregard_on_empty'	=>	true
 				),
 

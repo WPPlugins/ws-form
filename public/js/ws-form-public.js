@@ -417,6 +417,9 @@
 
 		// Activate tab
 		this.group_index_set(group_index_new);
+
+		// Scroll to top of form
+		$('body, html').scrollTop(this.form_obj.offset().top);
 	}
 
 	// Tab - Set
@@ -598,11 +601,11 @@
 		});
 
 		// Process hidden sections
-		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [required]').removeAttr('required').attr('data-required-bypass', '');
+		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [name^="field_"]').attr('formnovalidate', '');
 		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
 
 		// Process hidden fields
-		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [required]').removeAttr('required').attr('data-required-bypass', '');
+		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [name^="field_"]').attr('formnovalidate', '');
 		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
 	}
 
@@ -1523,7 +1526,7 @@
 		}
 
 		// Work out which required fields to skip
-		var form_field_bypass = $('[data-required-bypass]').map(function() {
+		var form_field_bypass = $('[formnovalidate]').map(function() {
 
 			// Signature canvases use data-name instead of name
 			var name = ($(this).attr('data-name')) ? $(this).attr('data-name') : $(this).attr('name');
@@ -1905,7 +1908,7 @@
 		// Scroll top
 		if(scroll_top) {
 
-			window.scrollTo(0,0);
+			$('body, html').scrollTop(this.form_obj.offset().top);
 		}
 
 		var mask_wrapper_values = {
@@ -2062,11 +2065,23 @@
 		// Custom invalid feedback text
 		var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + object_id);
 
-		// Check if count_invalid
-		if(count_invalid) {
+		// Check if required
+		if(
+			(typeof(obj.attr('required')) !== 'undefined') ||
+			(val.length > 0)
+		) {
 
-			// Set invalid feedback
-			this.set_invalid_feedback(obj, invalid_feedback_obj, count_invalid_message_array.join(' / '), object_id);
+			// Check if count_invalid
+			if(count_invalid) {
+
+				// Set invalid feedback
+				this.set_invalid_feedback(obj, invalid_feedback_obj, count_invalid_message_array.join(' / '), object_id);
+
+			} else {
+
+				// Reset invalid feedback
+				this.set_invalid_feedback(obj, invalid_feedback_obj, '', object_id);
+			}
 
 		} else {
 
