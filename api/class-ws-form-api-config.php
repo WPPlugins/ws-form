@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_API_Config extends WS_Form_API {
 
 		public function __construct() {
@@ -10,8 +15,7 @@
 
 		// API - GET
 		public function api_get() {
-			
-			// Run actions
+
 			try {
 
 				// Send JSON response

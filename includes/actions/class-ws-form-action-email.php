@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_Action_Email extends WS_Form_Action {
 
 		public $id = 'email';
@@ -9,7 +14,7 @@
 		public $events;
 		public $multiple = true;
 		public $configured = true;
-		public $priority = 50;
+		public $priority = 175;
 		public $can_repost = true;
 		public $form_add = true;
 
@@ -17,6 +22,7 @@
 		public $from_email;
 		public $from_name;
 		public $tos;
+		public $tos_rr;
 		public $ccs;
 		public $bccs;
 		public $reply_to_email;
@@ -26,12 +32,27 @@
 		public $message_textarea;
 		public $message_text_editor;
 		public $message_html_editor;
+		public $clear_hidden_meta_values;
 		public $content_type;
 		public $charset;
-		public $attachments;
+		public $attachments_media;
 		public $headers;
 
+		public $wp_mail_error_message = '';
+
 		public function __construct() {
+
+			// Events
+			$this->events = array('submit');
+
+			// Register config filters
+			add_filter('wsf_config_meta_keys', array($this, 'config_meta_keys'), 10, 2);
+
+			// Register init action
+			add_action('init', array($this, 'init'));
+		}
+
+		public function init() {
 
 			// Set label
 			$this->label = __('Email', 'ws-form');
@@ -39,167 +60,192 @@
 			// Set label for actions pull down
 			$this->label_action = __('Send Email', 'ws-form');
 
-			// Events
-			$this->events = array('submit');
-
-			// Register config filters
-			add_filter('wsf_config_options', array($this, 'config_options'), 10, 1);
-			add_filter('wsf_config_meta_keys', array($this, 'config_meta_keys'), 10, 2);
-
 			// Register action
 			parent::register($this);
 		}
 
-		public function post($form, &$submit, $config) {
+		public function post($form, $submit, $config) {
 
 			// Load config
 			self::load_config($config);
 
+			// Clear hidden meta values?
+			$submit_parse = clone $submit;
+			if($this->clear_hidden_meta_values) { $submit_parse->clear_hidden_meta_values(); }
+
 			// Ensure minimal config is set
-			if($this->from_email == '') { self::error(__('No sender email address specified', 'ws-form')); }
-			if(count($this->tos) == 0) { self::error(__('No recipients specified', 'ws-form')); }
-			if($this->message_textarea == '' && $this->message_text_editor == '' && $this->message_html_editor == '') { self::error(__('No message specified', 'ws-form')); }
+			if(($this->message_textarea == '') && ($this->message_text_editor == '') && ($this->message_html_editor == '')) { self::error(__('No message specified', 'ws-form')); }
 
 			// Get content type
 			if(($this->content_type === false) || ($this->content_type == '')) { $this->content_type = 'text/plain'; }
-			$email_content_type = WS_Form_Common::parse_variables_process(trim($this->content_type), $form, $submit, $this->content_type);
+			$email_content_type = WS_Form_Common::parse_variables_process(trim($this->content_type), $form, $submit_parse, $this->content_type);
 
 			// Get character set
 			if(($this->charset === false) || ($this->charset == '')) { $this->charset = '#blog_charset'; }
-			$email_charset = WS_Form_Common::parse_variables_process(trim($this->charset), $form, $submit, 'text/plain');
+			$email_charset = WS_Form_Common::parse_variables_process(trim($this->charset), $form, $submit_parse, 'text/plain');
 
-			// Build to address
-			$email_to = array();
-			foreach($this->tos as $to) {
+			// Round robin
+			if($this->tos_rr) {
 
-				// Explode in case the email addresses are comma separated
-				$to_array = explode(',', $to['action_' . $this->id . '_email']);
-				foreach($to_array as $to_email) {
+				$this->tos = self::round_robin_tos($this->tos, $form->id, $config['row_index']);
 
-					$to_email = trim($to_email);
-					$to_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($to_email, $form, $submit, 'text/plain'), ($to['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($to['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-					if($to_full !== false) { $email_to[] = $to_full; }
+				// Save round robin recipient to action config
+				if(
+					isset($this->tos[0]) &&
+					isset($this->tos[0]['action_' . $this->id . '_email'])
+				) {
+
+					/* translators: %s: Email addresses */
+					self::success(sprintf(__('Round robin recipient: %s', 'ws-form'), $this->tos[0]['action_' . $this->id . '_email']));
 				}
 			}
-			if(count($email_to) == 0) { self::error(__("Invalid 'to' email address(es)", 'ws-form')); }
+
+			// Build to address
+			$email_to = self::process_email_rows($form, $submit_parse, $this->tos);
 
 			// Build subject
-			$email_subject = WS_Form_Common::parse_variables_process(trim($this->subject), $form, $submit, 'text/plain');
+			$email_subject = WS_Form_Common::parse_variables_process(trim($this->subject), $form, $submit_parse, 'text/plain');
 
 			// Build headers
 			$email_headers = array();
 
 			// Build headers - From
-			$email_from = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($this->from_email, $form, $submit, 'text/plain'), ($this->from_name != '') ? WS_Form_Common::parse_variables_process($this->from_name, $form, $submit, 'text/plain') : '');
-			if($email_from === false) { self::error(__('Invalid from email address or display name too long', 'ws-form')); }
-			$email_headers[] = 'From: ' . $email_from;
+			if(!empty($this->from_email)) {
+
+				$email_from = self::email_validate($form, $submit_parse, $this->from_email, $this->from_name);
+
+				// Validate email address
+				if($email_from !== false) {
+
+					$email_headers[] = 'From: ' . $email_from;
+
+				} else {
+
+					return 'halt';
+				}
+			}
 
 			// Build headers - Reply-To
-			$reply_to_email_from = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($this->reply_to_email, $form, $submit, 'text/plain'));
-			if($reply_to_email_from !== false) {
+			$email_reply_to = self::email_validate($form, $submit_parse, $this->reply_to_email, '', true);
 
-				$email_headers[] = 'Reply-To: ' . $reply_to_email_from;
+			if($email_reply_to !== false) {
+
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+				$email_reply_to = apply_filters('wsf_action_email_reply_to', $email_reply_to, $form, $submit_parse, $config);
+
+				$email_headers[] = 'Reply-To: ' . $email_reply_to;
 			}
 
 			// Build header - CC's
-			if(!empty($this->ccs)) {
+			$cc_emails = !empty($this->ccs) ? self::process_email_rows($form, $submit_parse, $this->ccs) : array();
 
-				foreach($this->ccs as $cc) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$cc_emails = apply_filters('wsf_action_email_cc', $cc_emails, $form, $submit_parse, $config);
 
-					// Explode in case the email addresses are comma separated
-					$cc_array = explode(',', $cc['action_' . $this->id . '_email']);
-					foreach($cc_array as $cc_email) {
+			if(is_array($cc_emails)) {
 
-						$cc_email = trim($cc_email);
+				foreach($cc_emails as $cc_email) {
 
-						$cc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($cc_email, $form, $submit, 'text/plain'), ($cc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($cc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-						if($cc_full !== false) { $email_headers[] = 'Cc: ' . $cc_full; }
+					if(is_string($cc_email)) {
+
+						$email_headers[] = 'Cc: ' . $cc_email;
 					}
 				}
 			}
 
 			// Build header - BCC's
-			if(!empty($this->bccs)) {
+			$bcc_emails = !empty($this->bccs) ? self::process_email_rows($form, $submit_parse, $this->bccs) : array();
 
-				foreach($this->bccs as $bcc) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$bcc_emails = apply_filters('wsf_action_email_bcc', $bcc_emails, $form, $submit_parse, $config);
 
-					// Explode in case the email addresses are comma separated
-					$bcc_array = explode(',', $bcc['action_' . $this->id . '_email']);
-					foreach($bcc_array as $bcc_email) {
+			// Check return from filter
+			if(is_array($bcc_emails)) {
 
-						$bcc_email = trim($bcc_email);
+				foreach($bcc_emails as $bcc_email) {
 
-						$bcc_full = WS_Form_Common::get_email_address(WS_Form_Common::parse_variables_process($bcc_email, $form, $submit, 'text/plain'), ($bcc['action_' . $this->id . '_name'] != '') ? WS_Form_Common::parse_variables_process($bcc['action_' . $this->id . '_name'], $form, $submit, 'text/plain') : '');
-						if($bcc_full !== false) { $email_headers[] = 'Bcc: ' . $bcc_full; }
+					if(is_string($bcc_email)) {
+
+						$email_headers[] = 'Bcc: ' . $bcc_email;
 					}
 				}
+			}
+
+			// Check that a recipient email address has been specified
+			if(
+				(count($email_to) == 0) &&
+				(count($cc_emails) == 0) &&
+				(count($bcc_emails) == 0)
+			) {
+
+				self::error(__("No 'To' email address specified", 'ws-form'));
+
+				return 'halt';
 			}
 
 			// Builder header - Content Type
 			$email_headers[] = 'Content-Type: ' . $email_content_type . ';' . (($email_charset !== false) ? ' charset=' . $email_charset : '');
 
-			// Build attachments
+			// Build attachments - Field
 			$email_attachments = array();
-			$temp_path = get_temp_dir() . 'ws-form-' . $submit->hash;
-			if(is_array($this->attachments) && isset($submit->meta)) {
 
-				foreach($this->attachments as $attachment) {
+			$temp_path = get_temp_dir() . 'ws-form-' . $submit_parse->hash;
+
+			// Build attachments - Media
+			if(is_array($this->attachments_media)) {
+
+				foreach($this->attachments_media as $attachment) {
 
 					// Get field_id
-					if(!isset($attachment['ws_form_field']) || empty($attachment['ws_form_field'])) { continue; }
-					$field_id = $attachment['ws_form_field'];
+					if(!isset($attachment['action_' . $this->id . '_attachment']) || empty($attachment['action_' . $this->id . '_attachment'])) { continue; }
+					$attachment = $attachment['action_' . $this->id . '_attachment'];
 
-					// Get field
-					if(!isset($submit->meta[WS_FORM_FIELD_PREFIX . $field_id])) { continue; }
-					$field = $submit->meta[WS_FORM_FIELD_PREFIX . $field_id];
+					// Decode
+					$attachment_object = json_decode($attachment);
+					if(
+						is_null($attachment_object) ||
+						!isset($attachment_object->id)
 
-					// Get value
-					if(!isset($field['value'])) { continue; }
-					$files = $field['value'];
+					) { continue; }
 
-					// Check files
-					if(!is_array($files)) { continue; }
+					// Get attachment ID
+					$attachment_id = absint($attachment_object->id);
+					if(!$attachment_id) { continue; }
 
-					// Create temporary directory for storing attachment files
-					if(!file_exists($temp_path)) { mkdir($temp_path); }
+					// Get file path
+					$file_path = get_attached_file($attachment_id); 
+					if($file_path === false) { continue; }
 
-					// Get base upload_dir
-					$upload_dir = wp_upload_dir()['basedir'];
+					// Check file exists
+					if(!WS_Form_File::file_exists($file_path)) { continue; }
 
-					// Process each file
-					foreach($files as $file) {
+					// Add file to email_attachments
+					$email_attachments[] = array(
 
-						// Source
-						if(!isset($file['path'])) { continue; }
-						$filename_source = $upload_dir . '/' . $file['path'];
-
-						// Destination
-						if(!isset($file['name'])) { continue; }
-						$filename_destination = $temp_path . '/' . $file['name'];
-
-						// Copy file
-						if(!copy($filename_source, $filename_destination)) { self::error(sprintf(__('Unable to process attachment: %s', 'ws-form'), $file->name)); continue; }
-
-						// Add file to email_attachments
-						$email_attachments[] = $filename_destination;
-					}
+						'path' 				=> $file_path,
+						'unlink_after_use' 	=> false 		// Do not delete media attachments
+					);
 				}
 			}
-
-			// Attachments filter
-			$email_attachments = apply_filters('wsf_action_email_email_attachments', $email_attachments, $form, $submit, $config, $temp_path);
 
 			// Build headers
 			if(is_array($this->headers)) {
 
 				foreach($this->headers as $header) {
 
+					// Get header key
 					$header_key = $header['action_' . $this->id . '_header_key'];
 					if($header_key == '') { continue; }
 
+					// Get header value
 					$header_value = $header['action_' . $this->id . '_header_value'];
 					if($header_value == '') { continue; }
 
+					// Parse values
+					$header_key = WS_Form_Common::parse_variables_process($header_key, $form, $submit_parse, 'text/plain');
+					$header_value = WS_Form_Common::parse_variables_process($header_value, $form, $submit_parse, 'text/plain');
+
+					// Add to email headers
 					$email_headers[] = sprintf('%s: %s', $header_key, $header_value);
 				}
 			}
@@ -207,16 +253,18 @@
 			// Email template
 			if($this->message_wrapper) {
 
-				$template_filename = 'templates/' . (($email_content_type == 'text/html') ? 'html/standard.html' : 'plain/standard.txt');
+				$template_filename = (($email_content_type == 'text/html') ? 'html/standard.html' : 'plain/standard.txt');
 
-				$email_template = file_get_contents(dirname(__FILE__) . '/' . $template_filename);
+				$email_template = WS_Form_File::file_get_contents(sprintf('%sincludes/templates/email/%s', WS_FORM_PLUGIN_DIR_PATH, $template_filename));
 
 			} else {
 
-				$email_template = '#message';
+				$email_template = '#email_message';
 			}
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_template = apply_filters('wsf_action_email_template', $email_template, $form, $submit_parse, $config);
 
-			// Add message
+			// Build message
 			$variables = array();
 			switch($email_content_type) {
 
@@ -231,7 +279,7 @@
 
 						case 'text_editor' :
 
-							$variables['email_message'] = $this->message_text_editor;
+							$variables['email_message'] = wpautop($this->message_text_editor);
 							break;
 
 						case 'html_editor' :
@@ -241,74 +289,459 @@
 					}
 			}
 
-			// Build message - Parse local variables
-			$variables['email_subject'] = $email_subject;
-			$variables['email_content_type'] = $email_content_type;
-			$variables['email_charset'] = $email_charset;
+			// Apply shortcodes at message level
+			$variables['email_message'] = WS_Form_Common::do_shortcode($variables['email_message']);
+
+			// Build message - Add template
 			$email_message = WS_Form_Common::mask_parse($email_template, $variables);
 
-			// Build message - Parse main variables
-			$email_message = WS_Form_Common::parse_variables_process($email_message, $form, $submit, $email_content_type);
+			// Build email HTML tag attributes
+			$email_attr_html_array = array();
+			if(is_rtl()) { $email_attr_html_array[] = ' dir="rtl"'; }
+			$email_attr_html = implode(' ', $email_attr_html_array);
+
+			// Build parse variables
+			$variables = array(
+
+				'email_subject' 			=> $email_subject,
+				'email_content_type' 		=> $email_content_type,
+				'email_charset' 			=> $email_charset,
+				'email_attr_html' 			=> $email_attr_html
+			);
+
+			// Build message - Parse email variables
+			$email_message = WS_Form_Common::mask_parse($email_message, $variables);
+
+			// Pre-parse filter
+			$email_message = str_replace('<p>#email_submission</p>', '#email_submission', $email_message);
+			$email_message = str_replace('<p>#email_ecommerce</p>', '#email_ecommerce', $email_message);
+
+			// Build message - Parse other variables
+			$email_message = WS_Form_Common::parse_variables_process($email_message, $form, $submit_parse, $email_content_type, false, false, 1, false, $config);
+
+			// Final clean up (This removes double p tags added by WPAutoP)
+			$email_message = str_replace('<p><p>', '<p>', $email_message);
+			$email_message = str_replace("<p>\n<p>", '<p>', $email_message);
+			$email_message = str_replace('</p></p>', '</p>', $email_message);
+			$email_message = str_replace("</p>\n</p>", '</p>', $email_message);
+
+			// Filters
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_to = apply_filters('wsf_action_email_to', $email_to, $form, $submit_parse, $config);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_subject = apply_filters('wsf_action_email_subject', $email_subject, $form, $submit_parse, $config);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_message = apply_filters('wsf_action_email_message', $email_message, $form, $submit_parse, $config);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_headers = apply_filters('wsf_action_email_headers', $email_headers, $form, $submit_parse, $config);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_attachments = apply_filters('wsf_action_email_attachments', $email_attachments, $form, $submit_parse, $config, $temp_path);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$email_attachments = apply_filters('wsf_action_email_email_attachments', $email_attachments, $form, $submit_parse, $config, $temp_path);	// Used by PDF add-on (Legacy)
 
 			// If there are any errors, bail
 			if(parent::error_count() == 0) {
 
+				$email_attachment_paths = array();
+				foreach($email_attachments as $email_attachment) {
+
+					$email_attachment_paths[] = $email_attachment['path'];
+				}
+
+				// Error handler - WordPress core
+				add_action('wp_mail_failed', array($this, 'wp_mail_error_handler'), 10, 1);
+
+				// Error handler - Postmark (Required because the Postmark plugin doesn't use wp_mail_failed action)
+				add_action('postmark_error', array($this, 'wp_mail_error_handler_postmark'), 10, 2);
+
 				// Run wp_mail
-				$email_return = wp_mail($email_to, $email_subject, $email_message, $email_headers, $email_attachments);
+				$wp_mail_return = wp_mail($email_to, $email_subject, $email_message, $email_headers, $email_attachment_paths);
 
 			} else {
 
-				$email_return = false;
+				$wp_mail_return = false;
 			}
 
 			// Tidy up attachments
 			if(count($email_attachments) > 0) {
 
-				foreach($email_attachments as $filename_destination) {
+				foreach($email_attachments as $email_attachment) {
+
+					if(!$email_attachment['unlink_after_use']) { continue; }
+
+					$path = $email_attachment['path'];
 
 					// Delete each file
-					unlink($filename_destination);
+					if(WS_Form_File::file_exists($path)) {
+
+						wp_delete_file($path);
+					}
 				}
 
 				// Remove temporary path
-				rmdir($temp_path);
+				if(WS_Form_File::file_exists($temp_path)) {
+
+					WS_Form_File::rmdir($temp_path);
+				}
 			}
 
 			// Check response
-			if($email_return) {
+			if($wp_mail_return) {
 
 				self::success(__('Email successfully sent', 'ws-form'));
 
 			} else {
 
-				self::error(__('Error sending email', 'ws-form'));
+				if(!empty($this->wp_mail_error_message)) {
+
+					switch($this->wp_mail_error_message) {
+
+						// Determine learn more URL
+						case 'Could not instantiate mail function.' :
+
+							$url_learn_more = WS_Form_Common::get_plugin_website_url('/knowledgebase/error-could-not-instantiate-mail-function/');
+
+							break;
+
+						default :
+
+							$url_learn_more = WS_Form_Common::get_plugin_website_url('/knowledgebase/error-error-sending-email/');
+					}
+
+					self::error(sprintf(
+
+						'%s: %s <a href="%s" target="_blank">%s</a>',
+						esc_html(__('Error sending email', 'ws-form')),
+						$this->wp_mail_error_message,
+						$url_learn_more,
+						esc_html(__('Learn more', 'ws-form'))
+					), false, true, true);
+
+					$this->wp_mail_error_message = '';
+
+				} else {
+
+					self::error(sprintf(
+
+						'%s <a href="%s" target="_blank">%s</a>',
+						esc_html(__('Error sending email', 'ws-form')),
+						WS_Form_Common::get_plugin_website_url('/knowledgebase/error-sending-email-error/'),
+						esc_html(__('Learn more', 'ws-form'))
+					), false, true, true);
+				}
 			}
+		}
+
+		public function wp_mail_error_handler($error) {
+
+			if(
+				is_object($error) &&
+				property_exists($error, 'errors') &&
+				is_array($error->errors) &&
+				(count($error->errors) > 0)
+			) {
+
+				$error_messages = array();
+
+				foreach($error->errors as $error_array) {
+
+					if(
+						is_array($error_array) &&
+						isset($error_array[0])
+					) {
+
+						foreach($error_array as $error_message) {
+
+							$error_messages[] = $error_message;
+						}
+					}
+				}
+
+				$this->wp_mail_error_message = implode(' ', $error_messages);
+			}
+		}
+
+		public function wp_mail_error_handler_postmark($response, $headers) {
+
+			if(
+				is_array($response) &&
+				isset($response['body'])
+			) {
+				$body_decoded = json_decode($response['body']);
+
+				if(
+					is_object($body_decoded) &&
+					property_exists($body_decoded, 'ErrorCode') &&
+					property_exists($body_decoded, 'Message')
+				) {
+					$this->wp_mail_error_message = sprintf(
+
+						/* translators: %1$s: Error code, %2$s: Error message */
+						__('Postmark error %1$s: %2$s', 'ws-form'),
+						$body_decoded->ErrorCode,
+						$body_decoded->Message
+					);
+				}
+			}
+		}
+
+		public function email_validate($form, $submit_parse, $email, $name = '') {
+
+			// Check if email is blank
+			if(empty($email)) { return false; }
+
+			// Parse email address
+			$email = WS_Form_Common::parse_variables_process($email, $form, $submit_parse, 'text/plain');
+
+			// Parse name
+			if($name !== '') {
+
+				$name = WS_Form_Common::parse_variables_process($name, $form, $submit_parse, 'text/plain');
+			}
+
+			// Split in array
+			$email_array = explode(',', $email);
+
+			$email_array_sanitized = array();
+
+			foreach($email_array as $email) {
+
+				// Sanitize email address
+				$email = sanitize_email($email);
+
+				// Skip blank email addresses
+				if(empty($email)) { continue; }
+
+				// Validate email
+				if(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+					self::error(sprintf(
+
+						/* translators: %s: Email address */
+						__('Invalid email address: %s', 'ws-form'),
+						$email
+					));
+					return false;
+				}
+
+				// Run wsf_action_email_email_validate filter hook
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+				$email_validate = apply_filters('wsf_action_email_email_validate', true, $email, $form->id, false);
+
+				// If string returned, use string as error message
+				if(is_string($email_validate)) {
+
+					self::error($email_validate);
+					return false;
+				}
+
+				// If false returned, show an error message
+				if($email_validate === false) {
+
+					self::error(sprintf(
+
+						/* translators: %s: Email address */
+						__('Invalid email address: %s', 'ws-form'),
+						$email
+					));
+					return false;
+				}
+
+				// Get full email address
+				$email_full = WS_Form_Common::get_email_address($email, $name);
+
+				// Check full email address
+				if($email_full === false) {
+
+					self::error(sprintf(
+
+						/* translators: %s: Email address */
+						__('Invalid email address or display name too long: %s', 'ws-form'),
+						$email
+					));
+					return false;
+				}
+
+				$email_array_sanitized[] = $email_full;
+			}
+
+			// Rebuild email address
+			$email = implode(',', $email_array_sanitized);
+
+			return empty($email) ? false : $email;
+		}
+
+		public function process_email_rows($form, $submit_parse, $rows) {
+
+			$email_addresses = array();
+
+			foreach($rows as $row) {
+
+				// Get email address
+				$email = $row['action_' . $this->id . '_email'];
+
+				// Parse email address
+				$email = WS_Form_Common::parse_variables_process($email, $form, $submit_parse, 'text/plain');
+
+				// Get name
+				$name = isset($row['action_' . $this->id . '_name']) ? $row['action_' . $this->id . '_name'] : '';
+
+				// Replace new lines to commas (We get new lines between values from #field if there are multiple values)
+				$email = str_replace("\n", ',', $email);
+
+				// Explode in case the email addresses are comma separated
+				$email_array = explode(',', $email);
+
+				// Process each email
+				foreach($email_array as $email) {
+
+					// Trim email address
+					$email = trim($email);
+
+					// Sanitize email address
+					$email = self::email_validate($form, $submit_parse, $email, $name);
+
+					if($email !== false) {
+
+						$email_addresses[] = $email;
+					}
+				}
+			}
+
+			return $email_addresses;
+		}
+
+		public function round_robin_tos($tos, $form_id, $action_row_index) {
+
+			// Return array
+			$tos_return = array();
+
+			// Work out hash
+			$tos_hash = md5(wp_json_encode($tos));
+
+			// Set any blank percentages automatically
+			$rr_percentage_total = 0;
+			$rr_percentage_blank_count = 0;
+			foreach($tos as $to) {
+
+				if(trim($to['action_' . $this->id . '_email']) == '') { continue; }
+
+				$rr_percentage = $to['action_' . $this->id . '_rr_percentage'];
+				if($rr_percentage == '') {
+
+					$rr_percentage_blank_count++;
+
+				} else {
+
+					$rr_percentage = floatval($rr_percentage);
+					$rr_percentage_total += $rr_percentage;
+				}
+			}
+
+			if($rr_percentage_blank_count > 0) {
+
+				$rr_percentage_difference_for_zeroes = (100 - $rr_percentage_total) / $rr_percentage_blank_count;
+
+				foreach($tos as $to_index => $to) {
+
+					if(trim($to['action_' . $this->id . '_email']) == '') { continue; }
+
+					$rr_percentage = $to['action_' . $this->id . '_rr_percentage'];
+					if($rr_percentage == '') {
+
+						$tos[$to_index]['action_' . $this->id . '_rr_percentage'] = $rr_percentage_difference_for_zeroes;
+					}
+				}
+			}
+
+			// Read round robin data
+			$email_rr = WS_Form_Common::option_get(sprintf('email_rr_%u_%u', $form_id, $action_row_index));
+
+			// Get stats
+			if(
+				($email_rr === false) ||
+				!is_array($email_rr) ||
+				!isset($email_rr['hash']) ||
+				($email_rr['hash'] !== $tos_hash)
+			) {
+
+				// Reset array
+				$email_rr = array(
+
+					'to' => array(),
+					'send_count' => 0,
+					'hash' => $tos_hash
+				);
+			}
+
+			// Get total send count to date
+			$send_count = $email_rr['send_count'];
+
+			// Find best send candidate
+			$percentage_difference_max = false;
+			$email_send_count_recipient = 0;
+			foreach($tos as $to_index => $to) {
+
+				$email = $to['action_' . $this->id . '_email'];
+
+				$rr_percentage = isset($to['action_' . $this->id . '_rr_percentage']) ? floatval($to['action_' . $this->id . '_rr_percentage']) : 100;
+
+				// Get number of times recipient has received email
+				$email_send_count = isset($email_rr['to'][$email]) ? $email_rr['to'][$email] : 0;
+
+				$email_percentage = ($send_count > 0) ? (($email_send_count / $send_count) * 100) : 0;
+
+				// Calculate percentage difference
+				$percentage_difference = $rr_percentage - $email_percentage;
+
+				if(($percentage_difference_max === false) || ($percentage_difference > $percentage_difference_max)) {
+
+					$percentage_difference_max = $percentage_difference;
+					$email_send_count_recipient = $email_send_count;
+					$tos_return = array($to);
+				}
+			}
+
+			// Log best candidates
+			foreach($tos_return as $to) {
+
+				$email = $to['action_' . $this->id . '_email'];
+				$email_rr['to'][$email] = $email_send_count_recipient + 1;
+			}
+
+			// Write back round robin data
+			$email_rr['send_count']++;
+			WS_Form_Common::option_set(sprintf('email_rr_%u_%u', $form_id, $action_row_index), $email_rr);
+
+			return $tos_return;
 		}
 
 		public function load_config($config) {
 
 			// Get configuration
-			$this->from_email = 			parent::get_config($config, 'action_' . $this->id . '_from_email');
-			$this->from_name = 				parent::get_config($config, 'action_' . $this->id . '_from_name');
-			$this->tos = 					parent::get_config($config, 'action_' . $this->id . '_to');
+			$this->from_email = 				parent::get_config($config, 'action_' . $this->id . '_from_email');
+			$this->from_name = 					parent::get_config($config, 'action_' . $this->id . '_from_name');
+			$this->tos = 						parent::get_config($config, 'action_' . $this->id . '_to');
 			if(!is_array($this->tos)) { $this->tos = array(); }
-			$this->ccs = 					parent::get_config($config, 'action_' . $this->id . '_cc');
+			$this->tos_rr = 					parent::get_config($config, 'action_' . $this->id . '_to_rr');
+			$this->ccs = 						parent::get_config($config, 'action_' . $this->id . '_cc');
 			if(!is_array($this->ccs)) { $this->ccs = array(); }
-			$this->bccs = 					parent::get_config($config, 'action_' . $this->id . '_bcc');
+			$this->bccs = 						parent::get_config($config, 'action_' . $this->id . '_bcc');
 			if(!is_array($this->bccs)) { $this->bccs = array(); }
-			$this->reply_to_email = 		parent::get_config($config, 'action_' . $this->id . '_reply_to_email');
-			$this->subject = 				parent::get_config($config, 'action_' . $this->id . '_subject');
-			$this->message_editor = 		parent::get_config($config, 'action_' . $this->id . '_message_editor');
-			$this->message_wrapper = 		parent::get_config($config, 'action_' . $this->id . '_message_wrapper');
-			$this->message_textarea = 		parent::get_config($config, 'action_' . $this->id . '_message_textarea');
-			$this->message_text_editor = 	parent::get_config($config, 'action_' . $this->id . '_message_text_editor');
-			$this->message_html_editor = 	parent::get_config($config, 'action_' . $this->id . '_message_html_editor');
-			$this->content_type =			parent::get_config($config, 'action_' . $this->id . '_content_type');
-			$this->attachments = 			parent::get_config($config, 'action_' . $this->id . '_attachments');
-			if(!is_array($this->attachments)) { $this->attachments = array(); }
-			$this->headers = 				parent::get_config($config, 'action_' . $this->id . '_headers');
+			$this->reply_to_email = 			parent::get_config($config, 'action_' . $this->id . '_reply_to_email');
+			$this->subject = 					parent::get_config($config, 'action_' . $this->id . '_subject');
+			$this->attachments_media = 			parent::get_config($config, 'action_' . $this->id . '_attachments_media');
+			if(!is_array($this->attachments_media)) { $this->attachments_media = array(); }
+			$this->message_editor = 			parent::get_config($config, 'action_' . $this->id . '_message_editor');
+			$this->message_wrapper = 			parent::get_config($config, 'action_' . $this->id . '_message_wrapper');
+			$this->message_textarea = 			parent::get_config($config, 'action_' . $this->id . '_message_textarea');
+			$this->message_text_editor = 		parent::get_config($config, 'action_' . $this->id . '_message_text_editor');
+			$this->message_html_editor = 		parent::get_config($config, 'action_' . $this->id . '_message_html_editor');
+			$this->clear_hidden_meta_values = 	parent::get_config($config, 'action_' . $this->id . '_clear_hidden_meta_values', 'on');
+			$this->content_type =				parent::get_config($config, 'action_' . $this->id . '_content_type');
+			$this->headers = 					parent::get_config($config, 'action_' . $this->id . '_headers');
 			if(!is_array($this->headers)) { $this->headers = array(); }
-			$this->charset = 				parent::get_config($config, 'action_' . $this->id . '_charset');
+			$this->charset = 					parent::get_config($config, 'action_' . $this->id . '_charset');
 		}
 
 		// Get settings
@@ -318,20 +751,22 @@
 
 				'meta_keys'		=> array(
 
-					'action_' . $this->id . '_content_type',
 					'action_' . $this->id . '_from_email',
 					'action_' . $this->id . '_from_name',
 					'action_' . $this->id . '_to',
+					'action_' . $this->id . '_to_rr',
 					'action_' . $this->id . '_cc',
 					'action_' . $this->id . '_bcc',
 					'action_' . $this->id . '_reply_to_email',
 					'action_' . $this->id . '_subject',
-					'action_' . $this->id . '_message_editor',
-					'action_' . $this->id . '_message_wrapper',
 					'action_' . $this->id . '_message_textarea',
 					'action_' . $this->id . '_message_text_editor',
 					'action_' . $this->id . '_message_html_editor',
-					'action_' . $this->id . '_attachments',
+					'action_' . $this->id . '_message_editor',
+					'action_' . $this->id . '_attachments_media',
+					'action_' . $this->id . '_message_wrapper',
+					'action_' . $this->id . '_clear_hidden_meta_values',
+					'action_' . $this->id . '_content_type',
 					'action_' . $this->id . '_headers',
 					'action_' . $this->id . '_charset',
 				)
@@ -354,7 +789,8 @@
 			$settings->can_repost = $this->can_repost;
 
 			// Apply filter
-			$settings = apply_filters('wsf_action_' . $this->id . '_settings', $settings);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$settings = apply_filters('wsf_action_email_settings', $settings);
 
 			return $settings;
 		}
@@ -383,20 +819,20 @@
 				'action_' . $this->id . '_from_email'	=> array(
 
 					'label'						=>	__('From Email Address', 'ws-form'),
-					'type'						=>	'email',
+					'type'						=>	'text',
 					'help'						=>	__('Email address email sent from.', 'ws-form'),
 					'default'					=>	'#blog_admin_email',
-					'select_list'				=>	true
+					'variable_helper'			=>	true
 				),
 
 				// From - Display Name
 				'action_' . $this->id . '_from_name'	=> array(
 
-					'label'						=>	__('From Display Name (Optional)', 'ws-form'),
+					'label'						=>	__('From Display Name', 'ws-form'),
 					'type'						=>	'text',
 					'help'						=>	__('Display name email sent from.', 'ws-form'),
 					'default'					=>	'#blog_name',
-					'select_list'				=>	true
+					'variable_helper'			=>	true
 				),
 
 				// To
@@ -407,17 +843,30 @@
 					'meta_keys'					=>	array(
 
 						'action_' . $this->id . '_email',
-						'action_' . $this->id . '_name'
+						'action_' . $this->id . '_name',
+						'action_' . $this->id . '_rr_percentage',
 					),
 					'help'						=>	__('Email address(es) to send email to.', 'ws-form'),
 					'default'					=>	array(
 
-						array(
+						(object) array(
 
 							'action_' . $this->id . '_email' 	=> '#blog_admin_email',
 							'action_' . $this->id . '_name' 	=> '#blog_name'
 						)
-					)
+					),
+					'variable_helper'			=>	true
+				),
+
+				// To - Round Robin
+				'action_' . $this->id . '_to_rr'	=> array(
+
+					'label'						=>	__('Round Robin', 'ws-form'),
+					'type'						=>	'checkbox',
+					'help'						=>	__("Send to a single 'To' recipient using round robin rules.", 'ws-form'),
+					'default'					=>	'',
+					'column_toggle_meta_key'	=>	'action_' . $this->id . '_to',
+					'column_toggle_column_id'	=>	'rr',
 				),
 
 				// CC
@@ -430,7 +879,8 @@
 						'action_' . $this->id . '_email',
 						'action_' . $this->id . '_name'
 					),
-					'help'						=>	__('Email address(es) to carbon copy email to.', 'ws-form')
+					'help'						=>	__('Email address(es) to carbon copy email to.', 'ws-form'),
+					'variable_helper'			=>	true
 				),
 
 				// BCC
@@ -443,17 +893,18 @@
 						'action_' . $this->id . '_email',
 						'action_' . $this->id . '_name'
 					),
-					'help'						=>	__('Email address(es) to blind carbon copy email to.', 'ws-form')
+					'help'						=>	__('Email address(es) to blind carbon copy email to.', 'ws-form'),
+					'variable_helper'			=>	true
 				),
 
 				// Reply-To - Email
 				'action_' . $this->id . '_reply_to_email'	=> array(
 
-					'label'						=>	__('Reply To Email Address', 'ws-form'),
-					'type'						=>	'email',
+					'label'						=>	__('Reply To', 'ws-form'),
+					'type'						=>	'text',
 					'help'						=>	__('Email address replies will be sent to.', 'ws-form'),
 					'default'					=>	'',
-					'select_list'				=>	true
+					'variable_helper'			=>	true
 				),
 
 				// Subject
@@ -463,7 +914,8 @@
 					'type'						=>	'text',
 					'help'						=>	__('Email subject.', 'ws-form'),
 					'default'					=>	'#form_label',
-					'select_list'				=>	true
+					'variable_helper'			=>	true,
+					'translate'					=>	true
 				),
 
 				// Message - Format
@@ -482,7 +934,9 @@
 						array(
 
 							'logic'			=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'		=>	'action_' . $this->id . '_content_type',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'	=>	'text/html'
 						)
 					)
@@ -491,7 +945,7 @@
 				// Message - Wrapper
 				'action_' . $this->id . '_message_wrapper'	=> array(
 
-					'label'						=>	__('Wrap message in header and footer?', 'ws-form'),
+					'label'						=>	__('Wrap Message in Header and Footer?', 'ws-form'),
 					'type'						=>	'checkbox',
 					'help'						=>	__('Enabling this will wrap your message in a standard header and footer for convenience.', 'ws-form'),
 					'default'					=>	'on'
@@ -509,11 +963,13 @@
 						array(
 
 							'logic'			=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'		=>	'action_' . $this->id . '_content_type',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'	=>	'text/plain'
 						),
 					),
-					'select_list'				=>	true
+					'variable_helper'			=>	true,
 				),
 
 				// Message - WordPress Editor
@@ -523,24 +979,30 @@
 					'type'						=>	'text_editor',
 					'help'						=>	__('Email message.', 'ws-form'),
 					'default'					=>	"<h3>#email_subject</h3>\n\n#email_submission",
+					'css'						=>	'css-email',
 					'condition'					=>	array(
 
 						array(
 
 							'logic'				=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'			=>	'action_' . $this->id . '_content_type',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'		=>	'text/html'
 						),
 
 						array(
 
 							'logic'				=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'			=>	'action_' . $this->id . '_message_editor',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'		=>	'text_editor',
 							'logic_previous'	=>	'&&'
 						)
 					),
-					'select_list'				=>	true
+					'variable_helper'			=>	true,
+					'translate'					=>	true
 				),
 
 				// Message - HTML Editor
@@ -549,25 +1011,39 @@
 					'label'						=>	__('Message', 'ws-form'),
 					'type'						=>	'html_editor',
 					'help'						=>	__('Email message.', 'ws-form'),
-					'default'					=>	"<h3>#email_subject</h3>\n\n#email_submission",
+					'default'					=>	"<h1>#email_subject</h1>\n\n#email_submission",
 					'condition'					=>	array(
 
 						array(
 
 							'logic'				=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'			=>	'action_' . $this->id . '_content_type',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'		=>	'text/html'
 						),
 
 						array(
 
 							'logic'				=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'			=>	'action_' . $this->id . '_message_editor',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'		=>	'html_editor',
 							'logic_previous'	=>	'&&'
 						)
 					),
-					'select_list'				=>	true
+					'variable_helper'			=>	true,
+					'translate'					=>	true
+				),
+
+				// Clear hidden meta values
+				'action_' . $this->id . '_clear_hidden_meta_values'	=> array(
+
+					'label'						=>	__('Clear Hidden Fields', 'ws-form'),
+					'type'						=>	'checkbox',
+					'help'						=>	__('Enabling this will clear fields that were hidden when the form was submitted.', 'ws-form'),
+					'default'					=>	'on'
 				),
 
 				// Character set
@@ -577,26 +1053,33 @@
 					'type'						=>	'text',
 					'help'						=>	__('Email character set', 'ws-form'),
 					'default'					=>	'#blog_charset',
-					'select_list'				=>	true
+					'variable_helper'				=>	true
 				),
 
-				// Attachments
-				'action_' . $this->id . '_attachments'	=> array(
+				// Attachments - Media
+				'action_' . $this->id . '_attachments_media'	=> array(
 
-					'label'						=>	__('Attachments', 'ws-form'),
+					'label'						=>	__('Media Library Attachments', 'ws-form'),
 					'type'						=>	'repeater',
 					'meta_keys'					=>	array(
 
-						'ws_form_field_file',
+						'action_' . $this->id . '_attachment'
 					),
-					'help'						=>	__('Email attachments.', 'ws-form')
+					'help'						=>	__('Add media library files as email attachments.', 'ws-form')
+				),
+
+				// Attachment URL
+				'action_' . $this->id . '_attachment'	=> array(
+
+					'label'						=>	__('Media Attachment', 'ws-form'),
+					'type'						=>	'media'
 				),
 
 				// Email address
 				'action_' . $this->id . '_email'	=> array(
 
 					'label'						=>	__('Email Address', 'ws-form'),
-					'type'						=>	'email'
+					'type'						=>	'text'
 				),
 
 				// Name
@@ -604,6 +1087,15 @@
 
 					'label'						=>	__('Display Name', 'ws-form'),
 					'type'						=>	'text'
+				),
+
+				// Percentage
+				'action_' . $this->id . '_rr_percentage'	=> array(
+
+					'label'						=>	__('Round Robin %', 'ws-form'),
+					'type'						=>	'number',
+					'placeholder'				=>	__('Auto', 'ws-form'),
+					'column_id'					=>	'rr'
 				),
 
 				// Headers
@@ -638,102 +1130,6 @@
 			$meta_keys = array_merge($meta_keys, $config_meta_keys);
 
 			return $meta_keys;
-		}
-
-		// Plug-in options for this action
-		public function config_options($options) {
-
-			$options['action_' . $this->id] = array(
-
-				'label'		=>	$this->label,
-
-				'groups'	=>	array(
-
-					'logo'	=>	array(
-
-						'heading'		=>	__('Logo', 'ws-form'),
-
-						'fields'	=>	array(
-
-							'action_' . $this->id . '_logo'	=>	array(
-
-								'label'		=>	__('Image', 'ws-form'),
-								'type'		=>	'image',
-								'button'	=>	'wsf-image',
-								'help'		=>	__('Use #email_logo in your email template to add this logo.', 'ws-form')
-							),
-
-							'action_' . $this->id . '_logo_size'	=>	array(
-
-								'label'		=>	__('Size', 'ws-form'),
-								'type'		=>	'image_size',
-								'default'	=>	'full',
-								'help'		=>	__('Recommended max dimensions: 400 x 200 pixels.')
-							)
-						)
-					),
-
-					'email_submission'	=>	array(
-
-						'heading'		=>	'#email_submission',
-
-						'fields'	=>	array(
-
-							'action_' . $this->id . '_group_labels'	=> array(
-
-								'label'		=>	__('Render Tab Labels', 'ws-form'),
-								'type'		=>	'select',
-								'default'	=>	'auto',
-								'options'	=>	array(
-
-									'auto'				=>	array('text' => __('Auto (Hidden if no sections in tab)', 'ws-form')),
-									'true'				=>	array('text' => __('Yes', 'ws-form')),
-									'false'				=>	array('text' => __('No', 'ws-form'))
-								)
-							),
-
-							'action_' . $this->id . '_section_labels'	=> array(
-
-								'label'		=>	__('Render Section Labels', 'ws-form'),
-								'type'		=>	'select',
-								'default'	=>	'auto',
-								'options'	=>	array(
-
-									'auto'				=>	array('text' => __('Auto (Hidden if no fields in section)', 'ws-form')),
-									'true'				=>	array('text' => __('Yes', 'ws-form')),
-									'false'				=>	array('text' => __('No', 'ws-form'))
-								)
-							),
-
-							'action_' . $this->id . '_static_fields'	=>	array(
-
-								'label'		=>	__('Render Static Fields', 'ws-form'),
-								'type'		=>	'checkbox',
-								'default'	=>	false,
-								'help'		=>	__('Render static fields such as text and HTML.')
-							),
-
-							'action_' . $this->id . '_exclude_empty'	=>	array(
-
-								'label'		=>	__('Exclude Empty Fields', 'ws-form'),
-								'type'		=>	'checkbox',
-								'default'	=>	true,
-								'help'		=>	__('Exclude empty fields in email templates.')
-							),
-
-							'action_' . $this->id . '_embed_images'	=>	array(
-
-								'label'		=>	__('Embed Images', 'ws-form'),
-								'type'		=>	'checkbox',
-								'default'	=>	false,
-								'help'		=>	__('If checked, file and signature images will be embedded in the email template.')
-							)
-						)
-					)
-				)
-			);
-
-			return $options;
 		}
 	}
 

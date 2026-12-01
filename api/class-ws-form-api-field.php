@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_API_Field extends WS_Form_API {
 
 		public function __construct() {
@@ -11,51 +16,81 @@
 		// API - GET
 		public function api_get($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 
+			try {
+
+				$field = $ws_form_field->db_read();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
+
 			// Send JSON response
-			parent::api_json_response($ws_form_field->db_read());
+			parent::api_json_response($field);
 		}
 
 		// API - POST
 		public function api_post($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
-			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 			$ws_form_field->section_id = self::api_get_section_id($parameters);
 
 			// Get field type ID
-			$ws_form_field->type = WS_Form_Common::get_query_var('type', '', $parameters);
+			$ws_form_field->type = WS_Form_Common::get_query_var_nonce('type', '', $parameters);
 
 			// Get next sibling ID
-			$next_sibling_id = absint(WS_Form_Common::get_query_var('next_sibling_id', 0, $parameters));
+			$next_sibling_id = absint(WS_Form_Common::get_query_var_nonce('next_sibling_id', 0, $parameters));
 
-			// Create field
-			$ws_form_field->db_create($next_sibling_id);
+			try {
 
-			// Build api_json_response
-			$api_json_response = $ws_form_field->db_read();
+				// Create field
+				$ws_form_field->db_create($next_sibling_id);
 
-			// Describe transaction for history
-			$history = array(
+				// Width factor
+				$width_factor = WS_Form_Common::get_query_var_nonce('width_factor', false, $parameters);
+				if($width_factor !== false) {
 
-				'object'		=>	'field',
-				'method'		=>	'post',
-				'label'			=>	$ws_form_field->label,
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
+					// Get framework info and calculate breakpoint meta key and value for 50% width
+					$framework_id = WS_Form_Common::option_get('framework');
+					$framework_column_count = WS_Form_Common::option_get('framework_column_count');
+					$frameworks = WS_Form_Config::get_frameworks();
+					$framework_breakpoints = $frameworks['types'][$framework_id]['breakpoints'];
+					reset($framework_breakpoints);
+					$breakpoint_first = key($framework_breakpoints);
+					$breakpoint_meta_key = 'breakpoint_size_' . $breakpoint_first;
+					$breakpoint_meta_value = round($framework_column_count * $width_factor);
 
-			// Update checksum
-			$ws_form_field->db_checksum();
+					// Build meta data
+					$field_meta = new WS_Form_Meta();
+					$field_meta->object = 'field';
+					$field_meta->parent_id = $ws_form_field->id;
+					$field_meta->db_update_from_array(array($breakpoint_meta_key => $breakpoint_meta_value));
+				}
+
+				// Build api_json_response
+				$api_json_response = $ws_form_field->db_read();
+
+				// Describe transaction for history
+				$history = array(
+
+					'object'		=>	'field',
+					'method'		=>	'post',
+					'label'			=>	$ws_form_field->label,
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 
 			// Send JSON response
 			parent::api_json_response($api_json_response, $ws_form_field->form_id, $history);
@@ -64,18 +99,15 @@
 		// API - POST - Download - CSV
 		public function api_post_download_csv($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('export_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 
 			// Get meta key
-			$meta_key = WS_Form_Common::get_query_var('meta_key', false, $parameters);
+			$meta_key = WS_Form_Common::get_query_var_nonce('meta_key', false, $parameters);
 			if($meta_key === false) { parent::api_throw_error(__('Meta key not specified', 'ws-form')); }
 
-			$meta_value_url = WS_Form_Common::get_query_var('meta_value', false, $parameters);
+			$meta_value_url = WS_Form_Common::get_query_var_nonce('meta_value', false, $parameters);
 			if($meta_value_url !== false) {
 
 				// Get meta value (Scratch)
@@ -85,71 +117,73 @@
 			} else {
 
 				// Get meta value (Database)
-				$ws_form_meta = New WS_Form_Meta();
+				$ws_form_meta = new WS_Form_Meta();
 				$ws_form_meta->object = 'field';
 				$ws_form_meta->parent_id = $ws_form_field->id;
-				$meta_value = $ws_form_meta->db_get_object_meta($meta_key);
+
+				try {
+
+					$meta_value = $ws_form_meta->db_get_object_meta($meta_key);
+
+				} catch (Exception $e) {
+
+					parent::api_throw_error($e->getMessage());
+				}
+
 				if($meta_value == '') { parent::api_throw_error(__('Meta value empty', 'ws-form')); }
 			}
-
-			// Get file index
-			$group_index = WS_Form_Common::get_query_var('group_index', false, $parameters);
-			if($group_index === false) { parent::api_throw_error(__('Group index not specified', 'ws-form')); }
-			$group_index = intval($group_index);
-			if($group_index < 0) { parent::api_throw_error(__('Group index invalid', 'ws-form')); }
 
 			// Get columns
 			if(!isset($meta_value->columns)) { parent::api_throw_error(__('Columns not found', 'ws-form')); }
 			$columns = $meta_value->columns;
 
-			// Get group
-			if(!isset($meta_value->groups[$group_index])) { parent::api_throw_error(__('Group index invalid', 'ws-form')); }
-			$group = $meta_value->groups[$group_index];
-
-			// Get group label
-			if(!isset($group->label)) { parent::api_throw_error(__('Group label not found', 'ws-form')); }
-			$group_label = $group->label;
-
-			// Get group rows
-			if(!isset($group->rows)) { parent::api_throw_error(__('Group rows not found', 'ws-form')); }
-			$rows = $group->rows;
+			// Groups (export includes every group; group_index in POST is ignored for backward compatibility)
+			if(!isset($meta_value->groups) || !is_array($meta_value->groups)) { parent::api_throw_error(__('Groups not found', 'ws-form')); }
 
 			// Build filename
-			$filename = strtolower($group_label) . '.csv';
+			$filename = 'ws-form-data-grid-export.csv';
 
 			// HTTP headers
-			WS_Form_Common::file_download_headers($filename, 'application/octet-stream');
+			WS_Form_Common::file_download_headers($filename, 'text/csv');
 
 			// Open stream
-			$out = fopen('php://output', 'w');
+			$out = fopen('php://output', 'w'); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Required for streaming output to browser
 
 			// Build header
-			$row_array = array('wsf_id', 'wsf_default', 'wsf_required', 'wsf_disabled', 'wsf_hidden');
+			$row_array = array('wsf_id', 'wsf_default', 'wsf_required', 'wsf_disabled', 'wsf_hidden', 'wsf_group');
 			foreach($columns as $column) {
 
 				if(!isset($column->label)) { parent::api_throw_error(__('Column label not found', 'ws-form')); }
 				$row_array[] = $column->label;
 			}
-			fputcsv($out, $row_array);
+			WS_Form_File::esc_fputcsv($out, $row_array);
 
-			// Build rows
-			foreach($rows as $row) {
+			// Build rows (all groups; wsf_group column carries each row's group label)
+			foreach($meta_value->groups as $group) {
 
-				if(!isset($row->data)) { parent::api_throw_error(__('Row data not found', 'ws-form')); }
+				if(!is_object($group)) { continue; }
 
-				$default = isset($row->default) ? $row->default : '';
-				$required = isset($row->required) ? $row->required : '';
-				$disabled = isset($row->disabled) ? $row->disabled : '';
-				$hidden = isset($row->hidden) ? $row->hidden : '';
+				$group_label = isset($group->label) ? $group->label : '';
+				if(!isset($group->rows) || !is_array($group->rows)) { continue; }
 
-				$data = array($row->id, $default, $required, $disabled, $hidden);
-				$data = array_merge($data, (array)$row->data);
+				foreach($group->rows as $row) {
 
-				fputcsv($out, $data);
+					if(!isset($row->data)) { parent::api_throw_error(__('Row data not found', 'ws-form')); }
+
+					$default = isset($row->default) ? $row->default : '';
+					$required = isset($row->required) ? $row->required : '';
+					$disabled = isset($row->disabled) ? $row->disabled : '';
+					$hidden = isset($row->hidden) ? $row->hidden : '';
+
+					$data = array($row->id, $default, $required, $disabled, $hidden, $group_label);
+					$data = array_merge($data, (array)$row->data);
+
+					WS_Form_File::esc_fputcsv($out, $data);
+				}
 			}
 
 			// Close stream
-			fclose($out);
+			fclose($out); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Required for streaming output to browser
 
 			// Exit (Ensures WordPress intentional 'null' is not sent)
 			exit;
@@ -158,270 +192,58 @@
 		// API - POST - Upload - CSV
 		public function api_post_upload_csv($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 
-			define('UTF32_BIG_ENDIAN_BOM'   , chr(0x00) . chr(0x00) . chr(0xFE) . chr(0xFF));
-			define('UTF32_LITTLE_ENDIAN_BOM', chr(0xFF) . chr(0xFE) . chr(0x00) . chr(0x00));
-			define('UTF16_BIG_ENDIAN_BOM'   , chr(0xFE) . chr(0xFF));
-			define('UTF16_LITTLE_ENDIAN_BOM', chr(0xFF) . chr(0xFE));
-			define('UTF8_BOM'               , chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-			// Auto detect line endings
-			ini_set("auto_detect_line_endings", true);
-
 			// Get meta key
-			$meta_key = WS_Form_Common::get_query_var('meta_key', false, $parameters);
+			$meta_key = WS_Form_Common::get_query_var_nonce('meta_key', false, $parameters);
 			if($meta_key === false) { parent::api_throw_error(__('Meta key not specified', 'ws-form')); }
 
-			// Get files
-			if(!isset($_FILES)) { parent::api_throw_error(__('No files found', 'ws-form')); }
-			if(!isset($_FILES['file'])) { parent::api_throw_error(__('No files found', 'ws-form')); }
-
-			// Run through files
-			$file = $_FILES['file'];
-
-			// Read file data
-			$file_name = $file['name'];
-			$file_type = $file['type'];
-			$file_tmp_name = $file['tmp_name'];
-			$file_error = $file['error'];
-			$file_size = $file['size'];
-
-			// Error
-			if($file_error != 0) { parent::api_throw_error(__('File upload error', 'ws-form') . ': ' . $file_error); }
-
-			// Check file extension
-			$ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
-			if($ext !== 'csv') { parent::api_throw_error(__('Unsupported file extension', 'ws-form') . ': ' . $ext); }
-
-			// Check file format
-			$file_string = file_get_contents($file_tmp_name);
-
-			// Determine character encoding
-			$first2 = substr($file_string, 0, 2);
-			$first3 = substr($file_string, 0, 3);
-			$first4 = substr($file_string, 0, 3);
-
-			$char_encoding = false;
-			if ($first3 == UTF8_BOM) $char_encoding =  'UTF-8';
-			elseif ($first4 == UTF32_BIG_ENDIAN_BOM) $char_encoding =  'UTF-32BE';
-			elseif ($first4 == UTF32_LITTLE_ENDIAN_BOM) $char_encoding =  'UTF-32LE';
-			elseif ($first2 == UTF16_BIG_ENDIAN_BOM) $char_encoding =  'UTF-16BE';
-			elseif ($first2 == UTF16_LITTLE_ENDIAN_BOM) $char_encoding =  'UTF-16LE';
-
-			// Convert string
-			if($char_encoding) {
-
-				$file_string = mb_convert_encoding($file_string, 'UTF-8', $char_encoding);
-			}
-
-			// Save file
-			file_put_contents($file_tmp_name, $file_string);
-
-			// Read file
-			$file_array = file($file_tmp_name);
-			if($file_array === false) { parent::api_throw_error(__('Error reading file', 'ws-form')); }
-
-			// Map file to array
-			$array = array_map('str_getcsv', $file_array);
-
-			// Read header
-			$columns = array_shift($array);
-			if(is_null($columns)) { parent::api_throw_error(__('Unable to read header row of file', 'ws-form')); }
-			if(count($columns) == 0) { parent::api_throw_error(__('No columns to process', 'ws-form')); }
-
 			// Read current meta value
-			$ws_form_meta = New WS_Form_Meta();
+			$ws_form_meta = new WS_Form_Meta();
 			$ws_form_meta->object = 'field';
 			$ws_form_meta->parent_id = $ws_form_field->id;
-			$meta_value = $ws_form_meta->db_get_object_meta($meta_key, false, false);
-			if(!$meta_value) { parent::api_throw_error(__('Unable to read meta data', 'ws-form') + ': ' + $meta_key); }
 
-			// Set group_index to 0 (Select first tab)
-			$meta_value['group_index'] = 0;
+			try {
 
-			// Build columns
-			$columns_new = array();
-			$column_key_id = -1;
-			$column_key_wsf_id = -1;
-			$column_key_wsf_default = -1;
-			$column_key_wsf_required = -1;
-			$column_key_wsf_disabled = -1;
-			$column_key_wsf_hidden = -1;
+				$meta_value = $ws_form_meta->db_get_object_meta($meta_key, false, false);
 
-			$column_index = 0;
-			foreach($columns as $key => $column) {
+				if(!$meta_value) { parent::api_throw_error(__('Unable to read meta data', 'ws-form') + ': ' + $meta_key); }
 
-				switch(strtolower($column)) {
+				// Get files
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- NONCE already checked, only checking if it exists
+				$files = $_FILES;
 
-					case 'wsf_id' :
+				// Check if file element exists
+				if(!isset($files['file'])) { parent::api_throw_error(__('No files found', 'ws-form')); }
 
-						$column_key_wsf_id = $key;
-						break;
+				// Run through files
+				$file = $files['file'];
 
-					case 'wsf_default' :
+				// Get CSV meta_value
+				$meta_value = WS_Form_Common::csv_file_to_data_grid_meta_value($file, $meta_key, $meta_value);
 
-						$column_key_wsf_default = $key;
-						break;
+				// Get section ID
+				$ws_form_field->section_id = $ws_form_field->db_get_section_id();
 
-					case 'wsf_required' :
+				// Describe transaction for history
+				$history = array(
 
-						$column_key_wsf_required = $key;
-						break;
-
-					case 'wsf_disabled' :
-
-						$column_key_wsf_disabled = $key;
-						break;
-
-					case 'wsf_hidden' :
-
-						$column_key_wsf_hidden = $key;
-						break;
-
-					case 'id' :
-						$column_key_id = $key;
-
-					default:
-
-						$columns_new[] = array(
-
-							'id' => $column_index,
-							'label' => $column
-						);
-						$column_index++;
-				}
-			}
-			$meta_value['columns'] = $columns_new;
-
-			// Get default group configuration
-			$meta_keys = WS_Form_Config::get_meta_keys(0, false);
-			if(!isset($meta_keys[$meta_key])) { parent::api_throw_error(__('Unknown meta key', 'ws-form') + ': ' + $meta_key); }
-			if(!isset($meta_keys[$meta_key]['default'])) { parent::api_throw_error(__('Default not found', 'ws-form') + ': ' + $meta_key); }
-			if(!isset($meta_keys[$meta_key]['default']['groups'])) { parent::api_throw_error(__('Groups not found', 'ws-form') + ': ' + $meta_key); }
-			if(!isset($meta_keys[$meta_key]['default']['groups'][0])) { parent::api_throw_error(__('Group[0] not found', 'ws-form') + ': ' + $meta_key); }
-
-			$group = $meta_keys[$meta_key]['default']['groups'][0];
-
-			// Re-process array to match required format for data grid
-			$id_array = [];
-			foreach($array as $key => $row) {
-
-				// UTF-8 encode the row
-				$row_id = -1;
-				$column_index = 0;
-				$data = [];
-				$default = '';
-				$required = '';
-				$disabled = '';
-				$hidden = '';
-
-				foreach($row as $column_key => $field) {
-
-					$field_lower = strtolower($field);
-
-					switch($column_key) {
-
-						case $column_key_wsf_id:
-
-							$row_id = absint($field_lower);
-							if($row_id > 0) { $id = $row_id; }
-							break;
-
-						case $column_key_wsf_default:
-
-							$default = ($field_lower != '') ? 'on' : '';
-							break;
-
-						case $column_key_wsf_required :
-
-							$required = ($field_lower != '') ? 'on' : '';
-							break;
-
-						case $column_key_wsf_disabled :
-
-							$disabled = ($field_lower != '') ? 'on' : '';
-							break;
-
-						case $column_key_wsf_hidden :
-
-							$hidden = ($field_lower != '') ? 'on' : '';
-							break;
-
-						case $column_key_id :
-
-							$row_id = absint($field_lower);
-							if($row_id > 0) { $id = $row_id; }
-
-						default :
-
-							$data[$column_index] = utf8_encode($field);
-							$column_index++;
-					}
-				}
-
-				// ID row not found
-				if($row_id == -1) {
-
-					$max_id = 0;
-					foreach($id_array as $id) {
-
-						if($id > $max_id) { $max_id = $id; }
-					}
-					$id = $max_id + 1;
-				}
-
-				// Add ID to ID array
-				$id_array[] = $id;
-
-				// Build row
-				$array[$key] = array(
-
-					'id'		=> $id,
-					'default'	=> $default,
-					'disabled'	=> $disabled,
-					'required'	=> $required,
-					'hidden'	=> $hidden,
-					'data'		=> $data
+					'object'		=>	'field',
+					'method'		=>	WS_Form_Common::get_query_var_nonce('history_method', 'post'),
+					'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
 				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
 			}
-
-			// Build label
-			$label = strtolower($file_name);
-			$label = str_replace('_', ' ', $label);
-			$label = str_replace('-', ' ', $label);
-			$label = str_replace('.csv', '', $label);
-			$label = ucwords($label);
-
-			// Build group
-			$group['label'] = $label;
-			$group['page'] = 0;
-			$group['rows'] = $array;
-
-			// Add to meta value
-			$meta_value['groups'] = array($group);
-			$meta_value['group_index'] = 0;
-
-			// Get section ID
-			$ws_form_field->section_id = $ws_form_field->db_get_section_id();
-
-			// Describe transaction for history
-			$history = array(
-
-				'object'		=>	'field',
-				'method'		=>	WS_Form_Common::get_query_var('history_method', 'post'),
-				'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
-
-			// Update checksum
-			$ws_form_field->db_checksum();
 
 			// Send JSON response
 			parent::api_json_response($meta_value, $ws_form_field->form_id, $history);
@@ -430,45 +252,82 @@
 		// API - PUT
 		public function api_put($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 
 			// Get field data
-			$field = WS_Form_Common::get_query_var('field', false, $parameters);
-			if(!$field) { return false; }
+			$field_object = WS_Form_Common::get_query_var_nonce('field', false, $parameters);
+			if(!$field_object) { return false; }
 
-			// Put field
-			$ws_form_field->db_update_from_object($field);
+			try {
 
-			// Get section ID
-			$ws_form_field->section_id = $ws_form_field->db_get_section_id();
+				// Put field
+				$ws_form_field->db_update_from_object($field_object);
 
-			// Describe transaction for history
-			$history = array(
+				// Get section ID
+				$ws_form_field->section_id = $ws_form_field->db_get_section_id();
 
-				'object'		=>	'field',
-				'method'		=>	WS_Form_Common::get_query_var('history_method', 'put'),
-				'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
+				// Describe transaction for history
+				$history = array(
 
-			// Update checksum
-			$ws_form_field->db_checksum();
+					'object'		=>	'field',
+					'method'		=>	WS_Form_Common::get_query_var_nonce('history_method', 'put'),
+					'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 
 			// Send JSON response
-			parent::api_json_response([], $ws_form_field->form_id, isset($field['history_suppress']) ? false : $history);
+			parent::api_json_response([], $ws_form_field->form_id, isset($field_object->history_suppress) ? false : $history);
+		}
+
+		// API - PUT - TYPE
+		public function api_put_type($parameters) {
+
+			$ws_form_field = new WS_Form_Field();
+			$ws_form_field->id = self::api_get_id($parameters);
+			$ws_form_field->form_id = self::api_get_form_id($parameters);
+
+			$type_to = sanitize_key(WS_Form_Common::get_query_var_nonce('type', '', $parameters));
+
+			try {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-field-type-transform.php';
+
+				WS_Form_Field_Type_Transform::change($ws_form_field->id, $ws_form_field->form_id, $type_to);
+
+				$ws_form_field->section_id = $ws_form_field->db_get_section_id();
+
+				$history = array(
+
+					'object'		=>	'field',
+					'method'		=>	'put_type',
+					'label'			=>	$ws_form_field->db_get_label(),
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
+
+			parent::api_json_response(array(), $ws_form_field->form_id, $history);
 		}
 
 		// API - PUT - SORT INDEX
 		public function api_put_sort_index($parameters) {
-
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
 
 			$api_json_response = [];
 
@@ -478,23 +337,32 @@
 			$ws_form_field->section_id = self::api_get_section_id($parameters);
 
 			// Get next sibling ID
-			$next_sibling_id = absint(WS_Form_Common::get_query_var('next_sibling_id', 0, $parameters));
+			$next_sibling_id = absint(WS_Form_Common::get_query_var_nonce('next_sibling_id', 0, $parameters));
 
-			// Process sort index
-			$ws_form_field->db_object_sort_index($ws_form_field->table_name, 'section_id', $ws_form_field->section_id, $next_sibling_id);
+			try {
 
-			// Describe transaction for history
-			$history = array(
+				$ws_form_field->db_guard_form_unlocked();
 
-				'object'		=>	'field',
-				'method'		=>	'put_sort_index',
-				'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
+				// Process sort index
+				$ws_form_field->db_object_sort_index($ws_form_field->table_name, 'section_id', $ws_form_field->section_id, $next_sibling_id, $ws_form_field->id);
 
-			// Update checksum
-			$ws_form_field->db_checksum();
+				// Describe transaction for history
+				$history = array(
+
+					'object'		=>	'field',
+					'method'		=>	'put_sort_index',
+					'label'			=>	$ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id),
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 
 			// Send JSON response
 			parent::api_json_response($api_json_response, $ws_form_field->form_id, $history);
@@ -503,51 +371,60 @@
 		// API - PUT - CLONE
 		public function api_put_clone($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
-
 			$api_json_response = [];
 
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 
-			// Read
-			$ws_form_field->db_read();
+			try {
 
-			// Get section ID
-			$ws_form_field->section_id = $ws_form_field->db_get_section_id();
+				// Read
+				$ws_form_field->db_read();
 
-			// Get next sibling ID
-			$next_sibling_id = absint(WS_Form_Common::get_query_var('next_sibling_id', 0, $parameters));
+				// Get section ID
+				$ws_form_field->section_id = $ws_form_field->db_get_section_id();
 
-			// Get sort_index
-			$ws_form_field->sort_index = $ws_form_field->db_object_sort_index_get($ws_form_field->table_name, 'section_id', $ws_form_field->section_id, $next_sibling_id);
+				// Get next sibling ID
+				$next_sibling_id = absint(WS_Form_Common::get_query_var_nonce('next_sibling_id', 0, $parameters));
 
-			// Rename
-			$ws_form_field->label = sprintf(__('%s (Copy)', 'ws-form'), $ws_form_field->label);
+				// Get sort_index
+				$ws_form_field->sort_index = $ws_form_field->db_object_sort_index_get($ws_form_field->table_name, 'section_id', $ws_form_field->section_id, $next_sibling_id);
 
-			// Clone
-			$ws_form_field->id = $ws_form_field->db_clone();
+				// Rename
+				$ws_form_field->label = sprintf(
 
-			// Remember label before change
-			$label = $ws_form_field->label;
+					'%s (%s)', 
+					$ws_form_field->label,
+					__('Copy', 'ws-form')
+				);
 
-			// Build api_json_response
-			$api_json_response = $ws_form_field->db_read();
+				// Clone
+				$ws_form_field->id = $ws_form_field->db_clone();
 
-			// Describe transaction for history
-			$history = array(
+				// Remember label before change
+				$label = $ws_form_field->label;
 
-				'object'		=>	'field',
-				'method'		=>	'put_clone',
-				'label'			=>	$label,
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
+				// Build api_json_response
+				$api_json_response = $ws_form_field->db_read();
 
-			// Update checksum
-			$ws_form_field->db_checksum();
+				// Describe transaction for history
+				$history = array(
+
+					'object'		=>	'field',
+					'method'		=>	'put_clone',
+					'label'			=>	$label,
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 
 			// Send JSON response
 			parent::api_json_response($api_json_response, $ws_form_field->form_id, $history);
@@ -556,63 +433,537 @@
 		// API - DELETE
 		public function api_delete($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
-
 			$ws_form_field = new WS_Form_Field();
 			$ws_form_field->id = self::api_get_id($parameters);
 			$ws_form_field->form_id = self::api_get_form_id($parameters);
 
-			// Get section ID
-			$ws_form_field->section_id = $ws_form_field->db_get_section_id();
+			try {
 
-			// Get label (We do this because once its deleted, we can't reference it)
-			$label = $ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id);
+				// Get section ID
+				$ws_form_field->section_id = $ws_form_field->db_get_section_id();
 
-			// Delete field
-			$ws_form_field->db_delete();
+				// Get label (We do this because once its deleted, we can't reference it)
+				$label = $ws_form_field->db_get_label($ws_form_field->table_name, $ws_form_field->id);
 
-			// Clean up sort index for section
-			$ws_form_field->db_object_sort_index_clean($ws_form_field->table_name, 'section_id', $ws_form_field->section_id);
+				// Delete field
+				$ws_form_field->db_delete();
 
-			// Describe transaction for history
-			$history = array(
+				// Clean up sort index for section
+				$ws_form_field->db_object_sort_index_clean($ws_form_field->table_name, 'section_id', $ws_form_field->section_id);
 
-				'object'		=>	'field',
-				'method'		=>	'delete',
-				'label'			=>	$label,
-				'section_id'	=>	$ws_form_field->section_id,
-				'id'			=>	$ws_form_field->id
-			);
+				// Describe transaction for history
+				$history = array(
 
-			// Update checksum
-			$ws_form_field->db_checksum();
+					'object'		=>	'field',
+					'method'		=>	'delete',
+					'label'			=>	$label,
+					'section_id'	=>	$ws_form_field->section_id,
+					'id'			=>	$ws_form_field->id
+				);
+
+				// Update checksum
+				$ws_form_field->db_checksum();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
 
 			// Send JSON response
 			parent::api_json_response([], $ws_form_field->form_id, $history);
 		}
 
+		// API - Get field
+		public function api_field_get($form_id, $field_id) {
+
+			// Create field object
+			$ws_form_field = new WS_Form_Field();
+			$ws_form_field->form_id = $form_id;
+			$ws_form_field->id = $field_id;
+
+			$preview = (WS_Form_Common::get_query_var_nonce('preview') == 'true') || (WS_Form_Common::get_query_var_nonce('wsf_preview') == 'true');
+
+			if($preview) {
+
+				// Draft
+				try {
+
+					$field = $ws_form_field->db_read(true, false);
+
+				} catch (Exception $e) {
+
+					parent::api_throw_error($e->getMessage());
+				}
+
+			} else {
+
+				// Published
+				try {
+
+					$field = $ws_form_field->db_read_published(true);
+
+				} catch (Exception $e) {
+
+					parent::api_throw_error($e->getMessage());
+				}
+			}
+
+			// Process data source
+			$ws_form_field->data_source_process($field);
+
+			return $field;
+		}
+
+		// API - Select - AJAX
+		public function api_select_ajax($parameters) {
+
+			// Get form ID
+			$form_id = self::api_get_form_id($parameters);
+			if($form_id === 0) { parent::api_throw_error(__('Invalid form ID (WS_Form_API_Field | api_select_ajax)', 'ws-form')); }
+
+			// Get field ID
+			$field_id = self::api_get_id($parameters);
+			if($field_id === 0) { parent::api_throw_error(__('Invalid field ID (WS_Form_API_Field | api_select_ajax)', 'ws-form')); }
+
+			// Get field
+			$field = self::api_field_get($form_id, $field_id);
+
+			// Show all results if no match
+			$select2_no_match = WS_Form_Common::get_object_meta_value($field, 'select2_no_match', false);
+
+			// Get value (for initial population)
+			$value = WS_Form_Common::get_query_var_nonce('value');
+
+			// Check for value
+			if($value != '') {
+
+				// Attempt to JSON decode value
+				$value_json_decoded = json_decode($value);
+
+				// If value is a single value, turn it into an array
+				if(is_null($value_json_decoded)) {
+
+					$value = array($value);
+
+				} else {
+
+					$value = $value_json_decoded;
+				}
+			}
+
+			// Ensure value is an array
+			if(!is_array($value)) {
+
+				$value = false;
+			}
+
+			// Get search keyword
+			$keyword = WS_Form_Common::get_query_var_nonce('keyword');
+			$keyword = trim(strtolower($keyword));
+			if(
+				($keyword === '') &&
+				($value === false) &&
+				!$select2_no_match
+			) {
+				return self::api_select_ajax_no_results();
+			}
+
+			// Get field type
+			if(!isset($field->type)) { parent::api_throw_error(__('Invalid field type.', 'ws-form')); }
+			$field_type = $field->type;
+
+			// Get data grid meta key
+			switch($field_type) {
+
+				case 'select' :
+
+					$data_grid_meta_key = 'data_grid_select';
+					$select_field_value = absint(WS_Form_Common::get_object_meta_value($field, 'select_field_value', false));
+					$select_field_label = absint(WS_Form_Common::get_object_meta_value($field, 'select_field_label', false));
+
+					break;
+
+				case 'price_select' :
+
+					$data_grid_meta_key = 'data_grid_select_price';
+					$select_field_value = absint(WS_Form_Common::get_object_meta_value($field, 'select_price_field_value', false));
+					$select_field_label = absint(WS_Form_Common::get_object_meta_value($field, 'select_price_field_label', false));
+					$select_field_price = absint(WS_Form_Common::get_object_meta_value($field, 'select_price_field_price', false));
+
+					break;
+
+				default :
+
+					parent::api_throw_error(__('Invalid field type', 'ws-form'));
+			}
+
+			// Get data grid
+			$data_grid = WS_Form_Common::get_object_meta_value($field, $data_grid_meta_key, false);
+			if($data_grid === false) { parent::api_throw_error(__('Invalid data grid.', 'ws-form')); }
+
+			// Get columns
+			if(!isset($data_grid->columns)) { parent::api_throw_error(__('No columns found in data grid.', 'ws-form')); }
+			$columns = $data_grid->columns;
+
+			// Get column index of values to check against
+			$data_column_index_value = 0;
+			$data_column_index_label = 0;
+			$data_column_index_price = false;
+			if($field_type == 'price_select') {
+
+				$data_column_index_price = 0;
+			}
+			foreach($columns as $column_index => $column) {
+
+				if($column->id === $select_field_value) { $data_column_index_value = $column_index; }
+				if($column->id === $select_field_label) { $data_column_index_label = $column_index; }
+
+				if($field_type == 'price_select') {
+
+					if($column->id === $select_field_price) { $data_column_index_price = $column_index; }
+				}
+			}
+
+			// Return array
+			$results = self::api_select_ajax_get_results($keyword, $value, $data_grid, $data_column_index_value, $data_column_index_label, $data_column_index_price);
+
+			// Return all if no results
+			if(
+				!count($results) && $select2_no_match && ($value === false)
+			) {
+
+				$results = self::api_select_ajax_get_results(false, false, $data_grid, $data_column_index_value, $data_column_index_label, $field_type);
+			}
+
+			return array(
+
+				'results' => $results,
+
+				'pagination' => array(
+
+					'more' => false
+				)
+			);
+		}
+
+		// 
+		public function api_select_ajax_get_results($keyword, $value, $data_grid, $data_column_index_value, $data_column_index_label, $data_column_index_price) {
+
+			if(
+				($keyword === '') &&
+				($value === false)
+			) {
+				return array();
+			}
+
+			$results = array();
+
+			// Search for matching rows
+			if(!isset($data_grid->groups) || !is_array($data_grid->groups)) { parent::api_throw_error(__('No groups found in data grid.', 'ws-form')); }
+			foreach($data_grid->groups as $group_index => $group) {
+
+				$results_group = array();
+				$results_group_found = false;
+
+				if(!isset($group->rows) || !is_array($group->rows)) { continue; }
+
+				foreach($group->rows as $row_index => $row) {
+
+					// Get row data
+					$data = $row->data;
+
+					// Extra value and label
+					$data_value = isset($data[$data_column_index_value]) ? $data[$data_column_index_value] : '';
+					$data_label = isset($data[$data_column_index_label]) ? $data[$data_column_index_label] : '';
+
+					if($data_column_index_price !== false) {
+
+						// Extract price
+						$data_price = isset($data[$data_column_index_price]) ? $data[$data_column_index_price] : '';
+					}
+
+					// If label is blank, no point searching it
+					if($data_label === '') { continue; }
+
+					// Search for keyword in label
+					if(
+						(
+							($value === false) && (
+
+								($keyword === false) ||
+								(strpos(strtolower($data_label), $keyword) !== false)
+							)
+						
+						) || (
+
+							($value !== false) &&
+							in_array($data_value, $value)
+						)
+					) {
+
+						$result = array(
+
+							'id' => $data_value,
+							'text' => $data_label
+						);
+
+						// If this is a price, set data_price parameter
+						if($data_column_index_price !== false) {
+
+							$result['data_price'] = $data_price;
+						}
+
+						$results_group[] = $result;
+
+						$results_group_found = true;
+					}
+				}
+
+				if($results_group_found) {
+
+					// Check for mask_group (optgroup)
+					if(isset($group->mask_group) && ($group->mask_group == 'on')) {
+
+						$results_group = array(
+
+							'text' => (isset($group->label) ? $group->label : __('Group', 'ws-form')),
+							'children' => $results_group
+						);
+
+						$results[] = $results_group;
+
+					} else {
+
+						$results = array_merge($results, $results_group);
+					}
+				}
+			}
+
+			return $results;
+		}
+
+		// API - Select - AJAX - No Results
+		public function api_select_ajax_no_results() {
+
+			return array(
+
+				'results' => array(),
+
+				'pagination' => array(
+
+					'more' => false
+				)
+			);
+		}
+
+		// API - Cascade
+		public function api_cascade($parameters) {
+
+			// Get form ID
+			$form_id = self::api_get_form_id($parameters);
+			if($form_id === 0) { parent::api_throw_error(__('Invalid form ID (WS_Form_API_Field | api_cascade)', 'ws-form')); }
+
+			// Get field ID
+			$field_id = self::api_get_id($parameters);
+			if($field_id === 0) { parent::api_throw_error(__('Invalid field ID (WS_Form_API_Field | api_cascade)', 'ws-form')); }
+
+			// Get field
+			$field = self::api_field_get($form_id, $field_id);
+
+			// Get field type
+			if(!isset($field->type)) { parent::api_throw_error(__('Invalid field type (WS_Form_API_Field | api_cascade)', 'ws-form')); }
+			$field_type = $field->type;
+
+			// Get lookup value
+			$value = json_decode(WS_Form_Common::get_query_var_nonce('value'));
+			if(is_null($value)) { parent::api_throw_error(__('Invalid input value (WS_Form_API_Field | api_cascade)', 'ws-form')); }
+			if(!is_array($value)) { $value = array($value); }
+
+			// Get default value
+			$default_value = false;
+			$default_value_json = WS_Form_Common::get_query_var_nonce('default_value');
+			if(!empty($default_value_json)) {
+
+				$default_value = json_decode($default_value_json);
+				if(is_null($default_value)) { $default_value = false; }
+				if(($default_value !== false) && !is_array($default_value)) { $default_value = array($default_value); }
+			}
+
+			// Get column ID to filter by
+			$cascade_field_filter = absint(WS_Form_Common::get_object_meta_value($field, sprintf('%s_cascade_field_filter', $field_type), 0));
+
+			// Comma separate child values?
+			$cascade_field_filter_comma = WS_Form_Common::get_object_meta_value($field, sprintf('%s_cascade_field_filter_comma', $field_type), '') === 'on';
+
+			// Get column ID for value
+			$column_field_value = absint(WS_Form_Common::get_object_meta_value($field, sprintf('%s_field_value', $field_type), 0));
+
+			// Get data grid meta key
+			switch($field_type) {
+
+				case 'select' :
+
+					$data_grid_meta_key = 'data_grid_select';
+
+					break;
+
+				case 'price_select' :
+
+					$data_grid_meta_key = 'data_grid_select_price';
+					break;
+
+				default :
+
+					parent::api_throw_error(__('Invalid field type', 'ws-form'));
+			}
+
+			// Get data grid
+			$data_grid = WS_Form_Common::get_object_meta_value($field, $data_grid_meta_key, false);
+			if($data_grid === false) { parent::api_throw_error(__('Invalid data grid.', 'ws-form')); }
+
+			// Get columns
+			$columns = $data_grid->columns;
+			if(!isset($data_grid->columns)) { parent::api_throw_error(__('No columns found in data grid.', 'ws-form')); }
+
+			// Get column index of values to check against
+			$data_column_index = 0;
+			$value_column_index = 0;
+			foreach($columns as $column_index => $column) {
+
+				if($column->id === $cascade_field_filter) { $data_column_index = $column_index; }
+				if($column->id === $column_field_value) { $value_column_index = $column_index; }
+			}
+
+			// Cascade no match
+			$cascade_no_match = (WS_Form_Common::get_object_meta_value($field, sprintf('%s_cascade_no_match', $field_type), '') === 'on');
+			if($cascade_no_match) {
+
+				// Find a matching row
+				$matched_row = false;
+				if(!isset($data_grid->groups) || !is_array($data_grid->groups)) { parent::api_throw_error(__('No groups found in data grid.', 'ws-form')); }
+				foreach($data_grid->groups as $group_index => $group) {
+
+					if(!isset($group->rows) || !is_array($group->rows)) { continue; }
+
+					foreach($group->rows as $row_index => $row) {
+
+						$data = $row->data;
+
+						$data_value = isset($data[$data_column_index]) ? $data[$data_column_index] : '';
+
+						if($data_value !== '') {
+
+							$data_value_array = $cascade_field_filter_comma ? explode(',', $data_value) : array($data_value);
+
+							foreach($data_value_array as $data_value) {
+
+								if(in_array($data_value, $value)) {
+
+									$matched_row = true;
+									break 3;
+								}
+							}
+						}
+					}
+				}
+
+				// If there are no matches, return all the data
+				if(!$matched_row) {
+
+					// Send JSON response
+					parent::api_json_response($field);
+				}
+			}
+
+			// Run through each group and remove rows that do not match
+			foreach($data_grid->groups as $group_index => $group) {
+
+				foreach($group->rows as $row_index => $row) {
+
+					$data = $row->data;
+
+					$data_value = isset($data[$data_column_index]) ? $data[$data_column_index] : '';
+
+					if($data_value !== '') {
+
+						$data_value_array = $cascade_field_filter_comma ? explode(',', $data_value) : array($data_value);
+
+						$data_value_found = false;
+
+						foreach($data_value_array as $data_value) {
+
+							if(in_array($data_value, $value)) {
+
+								$data_value_found = true;
+								break;
+							}
+						}
+
+						if(!$data_value_found) {
+
+							unset($field->meta->{$data_grid_meta_key}->groups[$group_index]->rows[$row_index]);
+
+						} else {
+
+							// Set default values from wsf-data-populate
+							if($default_value !== false) {
+
+								$row_value = isset($data[$value_column_index]) ? $data[$value_column_index] : '';
+
+								if(in_array($row_value, $default_value)) {
+
+									$field->meta->{$data_grid_meta_key}->groups[$group_index]->rows[$row_index]->default = 'on';
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// Send JSON response
+			parent::api_json_response($field);
+		}
+
+		// Clear last api error
+		public function api_put_last_api_error_clear($parameters) {
+
+			$ws_form_field = new WS_Form_Field();
+			$ws_form_field->id = self::api_get_id($parameters);
+
+			try {
+
+				$ws_form_field->db_last_api_error_clear();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
+
+			// Send JSON response
+			parent::api_json_response();
+		}
+
 		// Get form ID
 		public function api_get_form_id($parameters) {
 
-			return absint(WS_Form_Common::get_query_var('form_id', 0, $parameters));
+			return absint(WS_Form_Common::get_query_var_nonce('id', 0, $parameters));
 		}
 
 		// Get section ID
 		public function api_get_section_id($parameters) {
 
-			return absint(WS_Form_Common::get_query_var('section_id', 0, $parameters));
+			return absint(WS_Form_Common::get_query_var_nonce('section_id', 0, $parameters));
 		}
 
 		// Get section ID from (used to determine where a field was dragged from)
 		public function api_get_section_id_from($parameters) {
 
-			return absint(WS_Form_Common::get_query_var('section_id_from', 0, $parameters));
+			return absint(WS_Form_Common::get_query_var_nonce('section_id_from', 0, $parameters));
 		}
 
 		// Get field ID
 		public function api_get_id($parameters) {
 
-			return absint(WS_Form_Common::get_query_var('field_id', 0, $parameters));
+			return absint(WS_Form_Common::get_query_var_nonce('field_id', 0, $parameters));
 		}
 	}

@@ -1,5 +1,10 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * The file that defines the core plugin class
  *
@@ -8,21 +13,18 @@
  */
 final class WS_Form {
 
-	/**
-	 * The loader that's responsible for maintaining and registering all hooks that power
-	 * the plugin.
-	 */
+	// Loader
 	protected $loader;
 
-	/**
-	 * The unique identifier of this plugin.
-	 */
+	// Plugin name
 	protected $plugin_name;
 
-	/**
-	 * The current version of the plugin.
-	 */
+	// Version
 	protected $version;
+
+
+	// Plugin Public
+	public $plugin_public;
 
 	/**
 	 * Define the core functionality of the plugin.
@@ -35,7 +37,6 @@ final class WS_Form {
 
 		$this->plugin_name = WS_FORM_NAME;
 		$this->version = WS_FORM_VERSION;
-
 		$plugin_path = plugin_dir_path(dirname(__FILE__));
 
 		// The class responsible for all common functions
@@ -43,45 +44,45 @@ final class WS_Form {
 
 
 		$this->load_dependencies();
-		$this->set_locale();
+
+		$this->plugin_public = new WS_Form_Public();
+
 		$this->define_admin_hooks();
 		$this->define_public_hooks();
 		$this->define_public_shortcodes();
 		$this->define_api_hooks();
 
-		$this->wizard = false;
 	}
 
 	// Load the required dependencies for this plugin.
 	private function load_dependencies() {
 
+		$wp_version = get_bloginfo('version');
+
 		// Configuration (Options, field types, field variables)
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-config.php';
 
-		// The class responsible for orchestrating the actions and filters of the core plugin.
+		// The class responsible for orchestrating the actions and filters of the core plugin
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-loader.php';
 
-		// The class responsible for defining internationalization functionality of the plugin.
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-i18n.php';
-
-		// The class responsible for customizing
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-customize.php';
-
-		// The classes responsible for populating WP List Tables
+		// The class responsible for defining internationalization functionality of the plugin
+		// The classes responsible for populating WP List Tables and admin modals
 		if(is_admin()) {
 
-			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/wp/class-wp-list-table-ws-form.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-form.php';
 			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-submit.php';
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-wp-list-table-style.php';
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-modal.php';
 		}
 
-		// The class responsible for defining all actions that occur in the admin area.
+		// The class responsible for defining all actions that occur in the admin area
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'admin/class-ws-form-admin.php';
 
-		// The class responsible for defining all actions that occur in the public-facing side of the site.
+		// The class responsible for defining all actions that occur in the public-facing side of the site
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'public/class-ws-form-public.php';
 
-		// The class responsible for managing form previews.
+		// The class responsible for managing form previews
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'public/class-ws-form-preview.php';
 
 		// The class responsible for the widget
@@ -90,56 +91,389 @@ final class WS_Form {
 		// Core
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-core.php';
 
-		// Object classes
+		// Cron
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-cron.php';
+
+		// Color
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/class-ws-form-color.php';
+
+
+		// Core classes
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-meta.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form-folder.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-group.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-section.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-field.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-file.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-data-grid.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit-meta.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit-note.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-wizard.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-submit-export.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-template.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-css.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-style.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form-stat.php';
 
-		// Object classes - Actions
+		// Actions
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-action.php';
 
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-akismet.php';
+		// Third party - Spam protection
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/akismet/class-ws-form-akismet.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/abuseipdb/class-ws-form-abuseipdb.php';
+
+		// Actions - GDPR
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-erasure-request.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-export-request.php';
+
+		// Actions - Basic
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-database.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-message.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-redirect.php';
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-email.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-erasure-request.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-data-export-request.php';
+
+		// Diagnostics
+		if(WS_Form_Common::diagnostics_enabled()) {
+
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/diagnostics/class-ws-form-diagnostic.php';
+		}
+
+		// Data Sources
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-data-source.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-data-source-cron.php';
+
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-preset.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-post.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-post-status.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-term.php';
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-user.php';
 
 		// API core
 		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api.php';
 
-		// API
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-helper.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-config.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-form.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-group.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-section.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-field.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-submit.php';
-		require_once WS_FORM_PLUGIN_DIR_PATH . 'api/class-ws-form-api-wizard.php';
+		// Functions
+		require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/functions.php';
+
+		// Blocks
+ 		if(WS_Form_Common::version_compare($wp_version, '5.9') >= 0) {
+
+ 			// API version 3
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/blocks/form-add/form-add.php';
+		}
+
+		// Ability class
+		if(
+			WS_Form_Common::abilities_api_enabled() ||
+			WS_Form_Common::angie_enabled()
+		) {
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-ability.php';
+			require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-form-ai.php';
+		}
+
+		// ability-api
+		if(WS_Form_Common::abilities_api_enabled()) {
+
+			$ws_form_ability = new WS_Form_Ability();
+
+			// Register ability categories
+			add_action('wp_abilities_api_categories_init', array($ws_form_ability, 'register_categories'));
+			add_action('abilities_api_categories_init', array($ws_form_ability, 'register_categories'));	// Legacy (This will eventually be removed)
+
+			// Register abilities - New hook
+			add_action('wp_abilities_api_init', array($ws_form_ability, 'register'));
+			add_action('abilities_api_init', array($ws_form_ability, 'register'));	// Legacy (This will eventually be removed)
+		}
+
+		// WP AI client class (Run on init to ensure wp-ai-client is loaded, e.g. by AI Experiments plugin)
+		add_action('init', function() {
+
+			if(
+				WS_Form_Common::abilities_api_enabled() &&
+				WS_Form_Common::wp_ai_client_enabled()
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-wp-ai-client.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/actions/class-ws-form-action-wp-ai-client.php';
+			}
+		});
+
+		// Third party
+		add_action('plugins_loaded', function() {
+
+			// ACF
+			if(class_exists('ACF')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/acf/class-ws-form-acf.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-acf.php';
+			}
+
+			// ACPT
+			if(
+				defined('ACPT_PLUGIN_VERSION') &&
+				(WS_Form_Common::version_compare(ACPT_PLUGIN_VERSION, '2.0.0') >= 0)
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/acpt/class-ws-form-acpt-v2.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-acpt.php';
+			}
+
+			// Angie
+			if(WS_Form_Common::angie_enabled()) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/angie/angie.php';
+			}
+
+			// Beaver Builder
+			if(class_exists('FLBuilder')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/beaver-builder/fl-ws-form.php';
+			}
+
+			// Breakdance
+			if(defined('__BREAKDANCE_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/breakdance/breakdance.php';
+			}
+
+			// Bricks Theme (Don't remove init action)
+			add_action('init', function() {
+
+				if(class_exists('\Bricks\Elements')) {
+
+					require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/bricks/bricks.php';
+				}
+
+			}, 11);
+
+			// Divi (Can be loaded as plugin or theme)
+			if(
+				// Theme
+				wp_get_theme()->get('Name') === 'Divi' ||
+				wp_get_theme()->get('Template') === 'Divi' ||
+
+				// Plugin
+				defined('ET_CORE_VERSION') ||
+				class_exists('ET_Builder_Module')
+			) {
+
+				// Version 4
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/divi/4/ws-form.php';
+
+				// Version 5
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/divi/5/divi5.php';
+			}
+
+			// Elementor
+			if(defined('ELEMENTOR_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/elementor/elementor.php';
+			}
+
+			// WP Bakery
+			if(defined('WPB_VC_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/wpbakery/wpbakery.php';
+			}
+
+			// Hostinger Reach
+			if(defined('HOSTINGER_INTEGRATIONS_SUPPORTED')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/hostinger-reach/class-ws-form-hostinger-reach.php';
+			}
+
+			// JetEngine
+			if(class_exists('Jet_Engine')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/jetengine/class-ws-form-jetengine.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-jetengine.php';
+			}
+
+			// Litespeed
+			if(class_exists('LiteSpeed\Core')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/litespeed/litespeed.php';
+			}
+
+			// Meta Box
+			if(
+				defined('RWMB_VER') ||
+				defined('META_BOX_LITE_DIR') ||
+				defined('META_BOX_AIO_DIR')
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/meta-box/class-ws-form-meta-box.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-meta-box.php';
+			}
+
+			// Oxygen
+			if(class_exists('OxyEl')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/oxygen/oxygen.php';
+			}
+
+			// Pods
+			if(defined('PODS_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/pods/class-ws-form-pods.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-pods.php';
+			}
+
+			// Toolset
+			if(defined('TYPES_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/toolset/class-ws-form-toolset.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-toolset.php';
+			}
+
+			// WooCommerce
+			if(defined('WC_VERSION')) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/woocommerce/class-ws-form-woocommerce.php';
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/data-sources/class-ws-form-data-source-woocommerce.php';
+			}
+
+			$translate_load = false;
+
+			// WPML (4.7+)
+			if(
+				defined('ICL_SITEPRESS_VERSION') &&
+				(WS_Form_Common::version_compare(ICL_SITEPRESS_VERSION, '4.7.0') >= 0) &&
+				defined('WPML_ST_VERSION') &&
+				(WS_Form_Common::version_compare(WPML_ST_VERSION, '3.3.0') >= 0)
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/wpml/class-ws-form-wpml.php';
+				$translate_load = true;
+			}
+
+			// Polylang (2.8+)
+			if(
+				defined('POLYLANG_VERSION') &&
+				(WS_Form_Common::version_compare(POLYLANG_VERSION, '2.8.0') >= 0)
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/polylang/class-ws-form-polylang.php';
+				$translate_load = true;
+			}
+
+			// Weglot (4.0+)
+			if(
+				defined('WEGLOT_VERSION') &&
+				(WS_Form_Common::version_compare(WEGLOT_VERSION, '4.0.0') >= 0)
+			) {
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/third-party/weglot/class-ws-form-weglot.php';
+				$translate_load = true;
+			}
+
+			// Load translate if enabled
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WS Form prefixed filter
+			if(apply_filters('wsf_translate_load', $translate_load)) {
+
+				require_once WS_FORM_PLUGIN_DIR_PATH . 'includes/core/class-ws-form-translate.php';
+			}
+
+
+			// Run wsf_loaded action
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			do_action('wsf_loaded');
+		});
+
+		// Options and styles are initialized on init because of translated strings
+		// The activation script sets two options to initialize these because init is not called during activation
+		add_action('init', function() {
+
+			// Check if options need to be initialized
+			if(WS_Form_Common::option_get('options_init')) {
+
+				// Initialize options
+				self::options_init();
+
+				// Remove option
+				WS_Form_Common::option_remove('options_init');
+			}
+
+			// Check if styler needs to be initialized
+			if(WS_Form_Common::option_get('styler_init')) {
+
+				// Initialize styles
+				self::styler_init(WS_Form_Common::option_get('styler_init') == 'fresh_install');
+
+				// Remove option
+				WS_Form_Common::option_remove('styler_init');
+			}
+		});
 
 		$this->loader = new WS_Form_Loader();
 	}
 
-	/**
-	 * Define the locale for this plugin for internationalization.
-	 *
-	 * Uses the WS_Form_i18n class in order to set the domain and to register the hook
-	 * with WordPress.
-	 */
-	private function set_locale() {
+	private function options_init() {
 
-		$plugin_i18n = new WS_Form_i18n();
+		// Get  options
+		$options = WS_Form_Config::get_options(false);
 
-		$this->loader->add_action('plugins_loaded', $plugin_i18n, 'load_plugin_textdomain');
+		// Set up options with default values
+		foreach($options as $tab => $attributes) {
+
+			if(isset($attributes['fields'])) {
+
+				$fields = $attributes['fields'];
+				self::options_set($fields);
+			}
+
+			if(isset($attributes['groups'])) {
+
+				$groups = $attributes['groups'];
+
+				foreach($groups as $group) {
+
+					$fields = $group['fields'];
+					self::options_set($fields);
+				}
+			}
+		}
+
+		// Set skin option defaults
+		$ws_form_css = new WS_Form_CSS();
+		$ws_form_css->option_set_defaults();
+
+		// Clear compiled CSS
+		WS_Form_Common::option_set('css_public_layout', '');
+	}
+
+	private function options_set($fields) {
+
+		// File upload checks
+		$upload_checks = WS_Form_Common::uploads_check();
+		$max_upload_size = $upload_checks['max_upload_size'];
+		$max_uploads = $upload_checks['max_uploads'];
+
+		foreach($fields as $key => $attributes) {
+
+			if(
+				isset($attributes['type']) && 
+				($attributes['type'] != 'static')
+			) { 
+
+				if(isset($attributes['default'])) {
+
+					// Use default value
+					$value = $attributes['default'];
+
+					// Value parsing
+					if($value === '#max_upload_size') { $value = $max_upload_size; }
+					if($value === '#max_uploads') { $value = $max_uploads; }
+
+					WS_Form_Common::option_set($key, $value, false);
+				}
+			}
+		}
+	}
+
+	private function styler_init($fresh_install = false) {
+
+		// Check style system has initialized
+		$ws_form_style = new WS_Form_Style();
+		$ws_form_style->check_initialized(true, !$fresh_install);
+
+		// Ensure all forms are configured with default style ID
+		$ws_form_form = new WS_Form_Form();
+		$ws_form_form->db_style_resolve(true);
 	}
 
 	/**
@@ -148,21 +482,67 @@ final class WS_Form {
 	 */
 	private function define_admin_hooks() {
 
-		$plugin_admin = new WS_Form_Admin($this->get_plugin_name(), $this->get_version());
+		$wp_version = get_bloginfo('version');
 
-		// Actions
-		$this->loader->add_action('init', $plugin_admin, 'register_block');
-		$this->loader->add_action('enqueue_block_editor_assets', $plugin_admin, 'enqueue_block_editor_assets');
-		$this->loader->add_action('wp_loaded', $plugin_admin, 'wp_loaded');
+		$plugin_admin = new WS_Form_Admin();
+
+		// General
+		$this->loader->add_action('admin_init', $plugin_admin, 'admin_init');
+		$this->loader->add_action('admin_menu', $plugin_admin, 'admin_menu');
+
+		// Screen options
+		$this->loader->add_action('set-screen-option', $plugin_admin, 'ws_form_set_screen_option', 10, 3);
+
+		// Enqueuing
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_styles', 9999);	// Make sure we're overriding other styles
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts');
-		$this->loader->add_action('admin_menu', $plugin_admin, 'admin_menu');
+
+		if(is_admin()) {
+
+			$this->loader->add_action('wp_print_scripts', $plugin_admin, 'wp_print_scripts', 1);
+		}
+
+		// Admin notifications
 		$this->loader->add_action('admin_notices', 'WS_Form_Common', 'admin_messages_render');
+
+		// Customize
 		$this->loader->add_action('customize_register', $plugin_admin, 'customize_register');
+
+		// Theme switching
 		$this->loader->add_action('switch_theme', $plugin_admin, 'switch_theme');
+
+		// Plugins
 		$this->loader->add_filter('plugin_action_links_' . WS_FORM_PLUGIN_BASENAME, $plugin_admin, 'plugin_action_links');
+
+		// Blocks
+ 		$this->loader->add_action('enqueue_block_assets', $plugin_admin, 'enqueue_block_assets');
+
+ 		if(!(WS_Form_Common::version_compare($wp_version, '5.9') >= 0)) {
+
+ 			// API version 1
+			$this->loader->add_action('init', $plugin_admin, 'register_blocks');
+			$this->loader->add_action('enqueue_block_assets', $plugin_admin, 'enqueue_block_assets');
+			$this->loader->add_action('enqueue_block_editor_assets', $plugin_admin, 'enqueue_block_editor_assets_v1');
+ 		}
+
+ 		if(WS_Form_Common::version_compare($wp_version, '5.8') >= 0) {
+
+			$this->loader->add_filter('block_categories_all', $plugin_admin, 'block_categories', 10, 2);
+
+		} else {
+
+			$this->loader->add_filter('block_categories', $plugin_admin, 'block_categories', 10, 2);
+		}
+
+		// Patterns
+		$this->loader->add_action('init', $plugin_admin, 'pattern_categories');
+		$this->loader->add_action('init', $plugin_admin, 'patterns');
+
+		// Dashboard glance items
 		$this->loader->add_filter('dashboard_glance_items', $plugin_admin, 'dashboard_glance_items');
 
+		// Toolbar
+		$this->loader->add_action('admin_bar_menu', $plugin_admin, 'admin_bar_menu', 99, 1);
 	}
 
 	/**
@@ -171,11 +551,29 @@ final class WS_Form {
 	 */
 	private function define_public_hooks() {
 
-		$plugin_public = new WS_Form_Public($this->get_plugin_name(), $this->get_version());
+		// General
+		$this->loader->add_action('init', $this->plugin_public, 'init');
+		$this->loader->add_action('wp', $this->plugin_public, 'wp');
 
-		$this->loader->add_action('init', $plugin_public, 'init');
-		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_styles');
-		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_scripts');
+		// Publish from the unpublished notice (logged-in only)
+		$this->loader->add_action('admin_post_wsf_publish_form', $this->plugin_public, 'admin_post_publish_form');
+
+		// Enqueuing
+		$this->loader->add_action('wp_enqueue_scripts', $this->plugin_public, 'enqueue');
+
+		if(!is_admin()) {
+
+			$this->loader->add_action('wp_print_scripts', $this->plugin_public, 'wp_print_scripts', 1);
+		}
+
+		// Footer scripts
+		$this->loader->add_action('wp_footer', $this->plugin_public, 'wp_footer', 9999);
+
+		// NONCE management
+		$this->loader->add_filter('nonce_user_logged_out', $this->plugin_public, 'nonce_user_logged_out', 9999, 2);
+
+		// Divi
+		$this->loader->add_action('wp_ajax_ws_form_divi_form', $this->plugin_public, 'ws_form_divi_form');
 	}
 
 	/**
@@ -184,10 +582,7 @@ final class WS_Form {
 	 */
 	private function define_public_shortcodes() {
 
-		$plugin_public = new WS_Form_Public($this->get_plugin_name(), $this->get_version());
-
-		$this->loader->add_shortcode('ws_form', $plugin_public, 'shortcode_ws_form');
-		$this->loader->add_action('wp_footer', $plugin_public, 'wp_footer');
+		$this->loader->add_shortcode('ws_form', $this->plugin_public, 'shortcode_ws_form');
 	}
 
 	/**
@@ -199,6 +594,20 @@ final class WS_Form {
 
 		// Initialize API
 		$this->loader->add_action('rest_api_init', $plugin_api, 'api_rest_api_init');
+
+		// mcp-adapter (defer until plugins_loaded so vendor copies from other plugins are available)
+		add_action('plugins_loaded', function() use ($plugin_api) {
+
+			if(!WS_Form_Common::mcp_adapter_enabled()) {
+				return;
+			}
+
+			// Register WS Form MCP server when the adapter initializes
+			add_action('mcp_adapter_init', array($plugin_api, 'mcp_adapter_init'), 10, 1);
+
+			// Bootstrap the adapter if classes are available (safe if another plugin already started it)
+			\WP\MCP\Core\McpAdapter::instance();
+		});
 	}
 
 	/**
@@ -209,24 +618,9 @@ final class WS_Form {
 	}
 
 	/**
-	 * The name of the plugin used to uniquely identify it within the context of
-	 * WordPress and to define internationalization functionality.
-	 */
-	public function get_plugin_name() {
-		return $this->plugin_name;
-	}
-
-	/**
 	 * The reference to the class that orchestrates the hooks with the plugin.
 	 */
 	public function get_loader() {
 		return $this->loader;
-	}
-
-	/**
-	 * Retrieve the version number of the plugin.
-	 */
-	public function get_version() {
-		return $this->version;
 	}
 }

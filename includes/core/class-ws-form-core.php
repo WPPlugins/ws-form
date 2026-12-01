@@ -1,9 +1,14 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_Core {
 
 		// Get SET SQL from data array (key => value pairs) for each field in $fields
-		public function get_wpdb_data($fields, $array, $insert = false) {
+		public function get_wpdb_data($fields, $object, $insert = false) {
 
 			global $wpdb;
 
@@ -17,9 +22,25 @@
 				$format_set = false;
 
 				// Set value if found
-				if(array_key_exists($field, $array)) { $value = $array[$field]; }
+				if(property_exists($object, $field)) { $value = $object->{$field}; }
+
+				// Check for arrays
+				if(is_array($value)) { $value = serialize($value); }
 
 				switch($field) {
+
+					case 'label' :
+
+						// Truncate
+						if(strlen($value) > WS_FORM_LABEL_MAX_LENGTH) {
+
+							$value = substr($value, 0, WS_FORM_LABEL_MAX_LENGTH);
+						}
+
+						// Comply with unfiltered_html capability
+						$value = WS_Form_Common::santitize_unfiltered_input($value);
+
+						break;
 
 					case 'parent_section_id' :
 
@@ -45,6 +66,7 @@
 
 					case 'user_id' :
 
+						$value = get_current_user_id();
 						$format_set = '%d';
 						break;
 
@@ -84,32 +106,61 @@
 				$format[] = ($format_set !== false) ? $format_set : '%s';
 			}
 
-			return array('data' => $data, 'format' => $format);
+			$return_array = array('data' => $data, 'format' => $format);
+
+			return $return_array;
+		}
+
+		// Santize label
+		public function sanitize_label($label_default) {
+
+			// Check label
+			if(empty($this->label)) {
+
+				$this->label = $label_default;
+			}
+
+			// Truncate label
+			if(strlen($this->label) > WS_FORM_LABEL_MAX_LENGTH) {
+
+				$this->label = substr($this->label, 0, WS_FORM_LABEL_MAX_LENGTH);
+			}
+
+			// Comply with unfiltered_html capability
+			$this->label = WS_Form_Common::santitize_unfiltered_input($this->label);
 		}
 
 		// Update (then Insert on fail) an object
-		public function db_update_insert($table_name, $fields_update, $fields_insert, $data, $object, $id = 0, $insert = true) {
+		public function db_update_insert($table_name, $fields_update, $fields_insert, $object, $object_type, $id = 0, $insert = true) {
 
 			global $wpdb;
 
 			// See if ID already exists
-			if(is_null($wpdb->get_var("SELECT id FROM $table_name WHERE id = $id LIMIT 1"))) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+			if(is_null($wpdb->get_var($wpdb->prepare(
+
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name already escaped
+				"SELECT id FROM $table_name WHERE id = %d LIMIT 1",
+				$id
+
+			)))) {
 
 				// Get wpdb insert data and format
-				$wpdb_insert_array = self::get_wpdb_data(explode(',', $fields_insert), $data, true);
+				$wpdb_insert_array = self::get_wpdb_data(explode(',', $fields_insert), $object, true);
 
 				// Set ID (Ensure ID is set back correctly)
-				if(isset($data['id']) && !isset($wpdb_insert_array['data']['id'])) {
+				if(isset($object->id) && !isset($wpdb_insert_array['data']['id'])) {
 
-					$wpdb_insert_array['data']['id'] = $data['id'];
+					$wpdb_insert_array['data']['id'] = $object->id;
 					$wpdb_insert_array['format'][] = '%d';
 				}
 
 				// Insert
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Database table name already escaped
 				$insert_count = $wpdb->insert($table_name, $wpdb_insert_array['data'], $wpdb_insert_array['format']);
 				if($insert_count === false) {
 
-					self::db_throw_error(__('Unable to insert', 'ws-form') . ' ' . $object);
+					self::db_throw_error(__('Unable to insert', 'ws-form') . ' ' . $object_type);
 				}
 
 				return $wpdb->insert_id;
@@ -117,13 +168,14 @@
 			} else {
 
 				// Get wpdb update data and format
-				$wpdb_update_array = self::get_wpdb_data(explode(',', $fields_update), $data, false);
+				$wpdb_update_array = self::get_wpdb_data(explode(',', $fields_update), $object, false);
 
 				// Update
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Database table name already escaped
 				$update_count = $wpdb->update($table_name, $wpdb_update_array['data'], array('id' => $id), $wpdb_update_array['format'], array('%d'));
 				if($update_count === false) {
 
-					self::db_throw_error(__('Unable to update', 'ws-form') . ' ' . $object);
+					self::db_throw_error(__('Unable to update', 'ws-form') . ' ' . $object_type);
 				}
 
 				return $id;
@@ -131,20 +183,35 @@
 		}
 
 		// Object sort index processing
-		public function db_object_sort_index($table_name, $parent_field, $parent_id, $next_sibling_id) {
+		public function db_object_sort_index($table_name, $parent_field, $parent_id, $next_sibling_id, $id) {
 
 			global $wpdb;
 
 			// Get current parent_id
-			$sql = sprintf("SELECT %s FROM %s WHERE id = %u LIMIT 1;", $parent_field, $table_name, $parent_id);
-			$parent_id_old = $wpdb->get_var($sql);
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$parent_id_old = $wpdb->get_var($wpdb->prepare(
+
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name and parent field already escaped
+				"SELECT $parent_field FROM $table_name WHERE id = %d LIMIT 1;",
+				$id
+			));
+
+			if(is_null($parent_id_old)) { self::db_wpdb_handle_error(__('Error getting current parent ID', 'ws-form')); }
 
 			// Get new sort index
 			$sort_index = self::db_object_sort_index_get($table_name, $parent_field, $parent_id, $next_sibling_id);
 
 			// Update sort index
-			$sql = sprintf("UPDATE %s SET %s = %u, sort_index = %u WHERE id = %u;", $table_name, $parent_field, $parent_id, $sort_index, $this->id);
-			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adjusting sort index', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+			if($wpdb->query($wpdb->prepare(
+
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name and parent field already escaped
+				"UPDATE $table_name SET $parent_field = %d, sort_index = %d WHERE id = %d;",
+				$parent_id,
+				$sort_index,
+				$this->id
+
+			)) === false) { self::db_wpdb_handle_error(__('Error adjusting sort index', 'ws-form')); }
 
 			// Clean up sort indexes
 			self::db_object_sort_index_clean($table_name, $parent_field, $parent_id);
@@ -164,9 +231,26 @@
 			global $wpdb;
 
 			// Clean up sort indexes
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->query('SET @i := 0;');
-			$sql = sprintf("UPDATE %s SET sort_index = (@i := @i + 1) WHERE %s = %u ORDER BY sort_index;", $table_name, $parent_field, $parent_id);
-			if($wpdb->query($sql) === false) { self::db_throw_error(__('Error tidying sort index', 'ws-form')); }
+
+			if(
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				($wpdb->query($wpdb->prepare(
+
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name and parent field already escaped
+					"UPDATE $table_name SET sort_index = (@i := @i + 1) WHERE $parent_field = %d ORDER BY sort_index;",
+					$parent_id
+
+				)) === false) &&
+
+				// Don't throw error on WordPress Playground (SQLite)
+				!empty($_SERVER['SERVER_SOFTWARE']) &&
+				($_SERVER['SERVER_SOFTWARE'] != 'PHP.wasm')
+			) {
+
+				self::db_wpdb_handle_error(__('Error tidying sort index', 'ws-form'));
+			}
 		}
 
 		// Get next sort index
@@ -178,20 +262,40 @@
 			if($next_sibling_id == 0) {
 
 				// Get next sort_index
-				$sql = sprintf("SELECT IFNULL(MAX(sort_index), 0) FROM %s WHERE %s = %u;", $table_name, $parent_field, $parent_id);
-				$sort_index = $wpdb->get_var($sql) + 1;
-				if(is_null($sort_index)) { self::db_throw_error(__('Unable to determine sort index', 'ws-form')); }
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$sort_index = $wpdb->get_var($wpdb->prepare(
+
+ 					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name and parent field already escaped 
+ 					"SELECT IFNULL(MAX(sort_index), 0) FROM $table_name WHERE $parent_field = %d;",
+					$parent_id
+
+				)) + 1;
+
+				if(is_null($sort_index)) { self::db_wpdb_handle_error(__('Unable to determine sort index', 'ws-form')); }
 
 			} else {
 
 				// Adopt sort_index of next sibling
-				$sql = sprintf("SELECT sort_index FROM %s WHERE id = %s LIMIT 1;", $table_name, $next_sibling_id);
-				$sort_index = $wpdb->get_var($sql);
-				if(is_null($sort_index)) { self::db_throw_error('Unable to determine sort index'); }
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				$sort_index = $wpdb->get_var($wpdb->prepare(
+
+ 					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name already escaped 
+ 					"SELECT sort_index FROM $table_name WHERE id = %d LIMIT 1;",
+					$next_sibling_id
+				));
+
+				if(is_null($sort_index)) { self::db_wpdb_handle_error(__('Unable to determine sort index', 'ws-form')); }
 
 				// Increment records below and including current sort index
-				$sql = sprintf("UPDATE %s SET sort_index = (sort_index + 1) WHERE %s = %u AND sort_index >= %u;", $table_name, $parent_field, $parent_id, $sort_index);
-				if($wpdb->query($sql) === false) { self::db_throw_error(__('Error adjusting sort indexes', 'ws-form')); }
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+				if($wpdb->query($wpdb->prepare(
+
+					 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name and parent field already escaped
+					"UPDATE $table_name SET sort_index = (sort_index + 1) WHERE $parent_field = %d AND sort_index >= %d;",
+					$parent_id,
+					$sort_index
+
+				)) === false) { self::db_wpdb_handle_error(__('Error adjusting sort indexes', 'ws-form')); }
 			}
 
 			return $sort_index;
@@ -202,17 +306,28 @@
 
 			global $wpdb;
 
-			if($object_id == 0) { self::db_throw_error(__('Object ID is zero, cannot get label', 'ws-form')); }
+			if($object_id == 0) { self::db_wpdb_handle_error(__('Object ID is zero, cannot get label', 'ws-form')); }
 
-			$sql = sprintf("SELECT label FROM %s WHERE id = %u LIMIT 1;", $table_name, $object_id);
-			$object_label = $wpdb->get_var($sql);
-			if($object_label === false) { self::db_throw_error(__('Error getting object label', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter
+			$object_label = $wpdb->get_var($wpdb->prepare(
+
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress -- Database table name already escaped
+				"SELECT label FROM $table_name WHERE id = %d LIMIT 1;",
+				$object_id
+			));
+
+			if(
+				($object_label === false) ||
+				is_null($object_label)
+			) {
+				self::db_wpdb_handle_error(__('Error getting object label', 'ws-form'));
+			}
 
 			return $object_label;
 		}
 
 		// Build meta data for an object
-		public function build_meta_data($meta_data, $meta_keys) {
+		public function build_meta_data($meta_data, $meta_keys, $meta_values = false) {
 
 			$return_array = [];
 
@@ -227,6 +342,16 @@
 							if(!(isset($meta_keys[$meta_key]['dummy']) && $meta_keys[$meta_key]['dummy'] == true)) {
 
 								if(isset($meta_keys[$meta_key]['default'])) {
+
+									// Check default value for variables
+									if(
+										($meta_values !== false) &&
+										is_string($meta_keys[$meta_key]['default']) &&
+										(strpos($meta_keys[$meta_key]['default'], '#') !== false)
+									) {
+
+										$meta_keys[$meta_key]['default'] = WS_Form_Common::mask_parse($meta_keys[$meta_key]['default'], $meta_values);
+									}
 
 									$meta_value = $meta_keys[$meta_key]['default'];
 
@@ -252,7 +377,7 @@
 					} else {
 
 						// Follow
-						$return_array = array_merge($return_array, self::build_meta_data($value, $meta_keys));
+						$return_array = array_merge($return_array, self::build_meta_data($value, $meta_keys, $meta_values));
 					}
 				}
 			}
@@ -260,11 +385,24 @@
 			return $return_array;
 		}
 
+		// Handle DB error
+		public function db_wpdb_handle_error($error_message) {
+
+			global $wpdb;
+
+			if($wpdb->last_error !== '') {
+
+				self::db_throw_error(sprintf('%s (%s)', $error_message, $wpdb->last_error));
+
+			} else {
+
+				self::db_throw_error($error_message);
+			}
+		}
+
 		// Throw error
 		public function db_throw_error($error) {
 			
-			throw new Exception($error);
-
-			exit;
+			throw new Exception(esc_html($error));
 		}
 	}

@@ -32,47 +32,95 @@
 		// Get framework settings
 		this.framework = $.WS_Form.frameworks.types[this.framework_id];
 
+
 		// Get current framework
-		this.framework_fields = this.framework['fields']['public'];
-
-		// Get invalid_feedback placeholder mask
-		this.invalid_feedback_mask_placeholder = '';
-		if(typeof($.WS_Form.meta_keys['invalid_feedback']) !== 'undefined') {
-
-			if(typeof $.WS_Form.meta_keys['invalid_feedback']['p'] !== 'undefined') {
-
-				this.invalid_feedback_mask_placeholder = $.WS_Form.meta_keys['invalid_feedback']['p'];
-			}
-		}
+		this.framework_fields = this.framework.fields.public;
 
 		// Custom action URL
-		this.form_action_custom = (this.form_obj.attr('action') != (ws_form_settings.url + 'submit'));
+		if(typeof this.form_obj.attr('action') !== 'undefined') {
 
-		// Get activated class
+			var action_form = this.form_obj.attr('action');
+
+			// Search string for permalinks configured as rewrites
+			var action_ajax = ws_form_settings.url_ajax_namespace + '/submit';
+
+			// Search string for permalinks configured to use query string
+			var action_rest_route = 'rest_route=' + encodeURIComponent('/' + ws_form_settings.url_ajax_namespace + '/submit');
+
+			// Check if action is custom
+			this.form_action_custom = (action_form.indexOf(action_ajax) === -1) && (action_form.indexOf(action_rest_route) === -1);
+
+		} else {
+
+			this.form_action_custom = true;
+		}
+
+		// Get validated class
 		var class_validated_array = (typeof this.framework.fields.public.class_form_validated !== 'undefined') ? this.framework.fields.public.class_form_validated : [];
 		this.class_validated = class_validated_array.join(' ');
+		this.selector_validated = '.' + class_validated_array.join(',.');
 
+		// Hash
+		if(
+			ws_form_settings.wsf_hash &&
+			(typeof ws_form_settings.wsf_hash === 'object')
+		) {
 
-		// Set hash (Reset cookie with new expiry)
-		this.hash_set(this.cookie_get('hash', ''), true);
+			// Set hash from query string
+			for(var hash_index in ws_form_settings.wsf_hash) {
+
+				if(!ws_form_settings.wsf_hash.hasOwnProperty(hash_index)) { continue; }
+
+				var wsf_hash = ws_form_settings.wsf_hash[hash_index];
+
+				if(
+					(typeof wsf_hash.id !== 'undefined') &&
+					(typeof wsf_hash.hash !== 'undefined') &&
+					(typeof wsf_hash.token !== 'undefined') &&
+					(Number(wsf_hash.id) === Number(this.form_id))
+				) {
+
+					this.hash_set(wsf_hash.hash, wsf_hash.token, true);
+				}
+			}
+
+		} else {
+
+			// Set hash from cookie
+			this.hash_set(this.cookie_get('hash', ''), false, true);
+		}
+
+		// Visual editor?
+		this.visual_editor = (typeof this.form_canvas_obj.attr('data-visual-builder') !== 'undefined');
 
 		// Read submission data if hash is defined
 		var ws_this = this;
-		if(this.hash != '') {
+		if(this.hash) {
+
+			var url = 'submit/hash/' + this.hash + '/';
+			if(this.token) { url += this.token + '/'; }
 
 			// Call AJAX request
-			$.WS_Form.this.api_call('submit/hash/' + this.hash, 'GET', {}, function(response) {
+			ws_this.api_call(url, 'GET', false, function(response) {
 
-				// Save the submissions data
-				ws_this.submit = response.data;
+				if(typeof response.data !== 'undefined') {
 
+					// Save the submissions data
+					ws_this.submit = response.data;
+				}
+
+				// Initialize after getting submit
 				ws_this.init_after_get_submit(true);
+
+				// Finished with submit data
+				ws_this.submit = false;
 
 			}, function(response) {
 
 				// Read auto populate data instead
 				ws_this.read_json_populate();
 
+				// Initialize after getting submit
 				ws_this.init_after_get_submit(false);
 			});
 
@@ -81,6 +129,7 @@
 			// Read auto populate data
 			this.read_json_populate();
 
+			// Initialize after getting submit
 			this.init_after_get_submit(false);
 		}
 	}
@@ -88,11 +137,11 @@
 	// Read auto populate data
 	$.WS_Form.prototype.read_json_populate = function() {
 
-		if(typeof(wsf_form_json_populate) !== 'undefined') {
+		if(typeof wsf_form_json_populate !== 'undefined') {
 
-			if(typeof(wsf_form_json_populate[this.form_id]) !== 'undefined') {
+			if(typeof wsf_form_json_populate[this.form_id] !== 'undefined') {
 
-				this.submit_auto_populate = wsf_form_json_populate[this.form_id]['data'];
+				this.submit_auto_populate = wsf_form_json_populate[this.form_id];
 			}
 		}
 	}
@@ -100,73 +149,158 @@
 
 	// Render an error message
 	$.WS_Form.prototype.error = function(language_id, variable, error_class) {
-		if (window.console && window.console.error) { console.error(this.language(language_id).replace(/%s/g, variable)); }
+
+		if(typeof variable === 'undefined') { variable = ''; }
+		if(typeof error_class === 'undefined') { error_class = ''; }
+
+		// Build error message
+		var error_message = this.language(language_id, variable, false).replace(/%s/g, variable);
+
+		if(window.console && window.console.error) {
+
+			console.error(error_message);
+		}
+
+		return error_message;
 	}
 
 	// Render any interface elements that rely on the form object
 	$.WS_Form.prototype.form_render = function() {
 
-		// Timer
-		this.form_timer();
+		// Captchas
+		this.recaptchas = [];
+		this.recaptchas_v2_default = [];
+		this.recaptchas_v2_invisible = [];
+		this.recaptchas_v3_default = [];
+		this.recaptchas_conditions = [];
+		this.hcaptchas = [];
+		this.hcaptchas_default = [];
+		this.hcaptchas_invisible = [];
+		this.hcpatchas_conditions = [];
+		this.turnstiles = [];
+		this.turnstiles_default = [];
+		this.turnstiles_conditions = [];
+		this.captchafoxes = [];
+		this.captchafoxes_default = [];
+		this.captchafoxes_invisible = [];
+		this.captchafoxes_conditions = [];
 
+		// Set style ID if not set (Used by site builders that don't have form object available when rendering)
+		if(this.form.meta.style_id && typeof this.form_obj.attr('data-wsf-style-id') === 'undefined') {
 
-		// Initialize JS
-		this.form_init_js();
+			this.form_obj.attr('data-wsf-style-id', this.form.meta.style_id);
+		}
+
+		// Initialize framework
+		this.form_framework();
+
+		// Form preview
+		this.form_preview();
 
 		// Groups - Tabs - Initialize
-		this.form_tabs();
+		if(typeof this.form_tab === 'function') { this.form_tab(); }
 
 
 		// Navigation
 		this.form_navigation();
 
+
 		// Client side form validation
 		this.form_validation();
 
-		// Required
-		this.form_required();
+		// Select
+		if(typeof this.form_select === 'function') { this.form_select(); }
 
-		// Select All
-		this.form_select_all();
+		// Select min max
+		if(typeof this.form_select_min_max === 'function') { this.form_select_min_max(); }
 
-		// Input masks
-		this.form_input_mask();
+
+		// Checkbox min max
+		if(typeof this.form_checkbox_min_max === 'function') { this.form_checkbox_min_max(); }
+
+		// Checkbox select all
+		if(typeof this.form_checkbox_select_all === 'function') { this.form_checkbox_select_all(); }
+
+		// Radio validation
+		if(typeof this.form_radio_validation === 'function') { this.form_radio_validation(); }
 
 		// Text input and textarea character and word count
 		this.form_character_word_count();
 
-		// Spam protection
-		this.form_spam_protection();
+		// Telephone
+		if(typeof this.form_tel === 'function') { this.form_tel(); }
 
 
-		// Form preview
-		this.form_preview();
+		// Honeypot
+		this.form_honeypot();
 
-		// Trigger rendered event
-		this.trigger('rendered');
+		// reCAPTCHA
+		if(typeof this.form_recaptcha === 'function') { this.form_recaptcha(); }
+
+		// hCAPTCHA
+		if(typeof this.form_hcaptcha === 'function') { this.form_hcaptcha(); }
+
+		// Turnstile
+		if(typeof this.form_turnstile === 'function') { this.form_turnstile(); }
+
+		// CaptchaFox
+		if(typeof this.form_captchafox === 'function') { this.form_captchafox(); }
+
+		// Email
+		if(typeof this.form_email === 'function') { this.form_email(); }
+
+		// Label
+		this.form_label();
+
+		// CSS vars
+		this.form_css_var();
+
+		// Consent
+		if(typeof this.form_consent === 'function') { this.form_consent(); }
+
+		// Required
+		this.form_required();
+
+		// Input masks
+		this.form_inputmask();
+
+		// Transform
+		this.form_transform();
+
+		// Bypass
+		this.form_bypass_enabled = true;
+		this.form_bypass(false);
 
 		// Form validation - Real time
 		this.form_validate_real_time();
 
+		// Tab validation
+		if(typeof this.form_tab_validation === 'function') { this.form_tab_validation(); }
+
+		// Accessibility
+		this.form_accessibility();
+
+
+		// Trigger rendered event
+		this.trigger('rendered');
+
+		// Set data-wsf-rendered attribute
+		this.form_obj.attr('data-wsf-rendered', '');
+
+		// Styler (Runs here to ensure this.conversational is set)
+		if(typeof this.styler === 'function') { this.styler(); }
+
+		// Styler scheme (Runs here to ensure this.conversational is set)
+		if(typeof this.styler_scheme === 'function') { this.styler_scheme(!this.visual_editor, true); }
 	}
 
-	$.WS_Form.prototype.form_timer = function() {
-
-		// Timer
-		this.date_start = this.cookie_get('date_start', false);
-		if((this.date_start === false) || isNaN(this.date_start) || (this.date_start == '')) {
-
-			this.date_start = new Date().getTime();
-			this.cookie_set('date_start', this.date_start, false);
-		}
-	}
 
 	// Trigger events
 	$.WS_Form.prototype.trigger = function(slug) {
 
 		// New method
 		var action_type = 'wsf-' + slug;
-		$(document).trigger(action_type, [this.form, this.form_id, this.form_instance_id]);
+		$(document).trigger(action_type, [this.form, this.form_id, this.form_instance_id, this.form_obj, this.form_canvas_obj, this.group_index]);
 
 		// Legacy method - Instance
 		var trigger_instance = 'wsf-' + slug + '-instance-' + this.form_instance_id;
@@ -178,28 +312,78 @@
 	}
 
 	// Initialize JS
-	$.WS_Form.prototype.form_init_js = function() {
+	$.WS_Form.prototype.form_framework = function() {
+
+		// Add framework form attributes
+		if(
+			(typeof this.framework.form.public !== 'undefined') &&
+			(typeof this.framework.form.public.attributes === 'object')
+		) {
+
+			for(var attribute in this.framework.form.public.attributes) {
+
+				var attribute_value = this.framework.form.public.attributes[attribute];
+
+				this.form_obj.attr(attribute, attribute_value);
+			}
+		}
 
 		// Check framework init_js
 		if(typeof this.framework.init_js !== 'undefined') {
 
 			// Framework init JS values
-			var framework_init_js_values = {'form_selector': '#' + this.form_obj_id};
+			var framework_init_js_values = {'form_canvas_selector': '#' + this.form_obj_id};
 			var framework_init_js = this.mask_parse(this.framework.init_js, framework_init_js_values);
 
-			$.globalEval('(function($) { $(function() {' + framework_init_js + '}) })(jQuery);');
+			try {
+
+				$.globalEval("(function($) {\n" + framework_init_js + "\n})(jQuery);");
+
+			} catch(e) {
+
+				this.error('error_js', framework_init_js);
+			}
 		}
 	}
 
 	// Form - Reset
-	$.WS_Form.prototype.form_reset = function() {
+	$.WS_Form.prototype.form_reset = function(e) {
+
+		var ws_this = this;
+
+		// Trigger
+		this.trigger('reset-before');
+
+		// Unmark as validated
+		this.form_canvas_obj.removeClass(this.class_validated);
 
 		// HTML form reset
 		this.form_obj[0].reset();
+		// Reset reCAPTCHA
+		if(typeof this.recaptcha_reset === 'function') { this.recaptcha_reset(); }
+
+		// Reset hCaptcha
+		if(typeof this.hcaptcha_reset === 'function') { this.hcaptcha_reset(); }
+
+		// Reset Turnstile
+		if(typeof this.turnstile_reset === 'function') { this.turnstile_reset(); }
+
+		// Reset CaptchaFox
+		if(typeof this.captchafox_reset === 'function') { this.captchafox_reset(); }
+		// Trigger
+		this.trigger('reset-complete');
 	}
 
 	// Form - Clear
 	$.WS_Form.prototype.form_clear = function() {
+
+		var ws_this = this;
+
+		// Trigger
+		this.trigger('clear-before');
+
+		// Unmark as validated
+		this.form_canvas_obj.removeClass(this.class_validated);
 
 		// Clear fields
 		for(var key in this.field_data_cache) {
@@ -208,13 +392,13 @@
 
 			var field = this.field_data_cache[key];
 
-			// Only process on submit save fields
-			var submit_save = this.get_field_value_fallback(field.type, false, 'submit_save', false);
-			if(!submit_save) { continue; }
-
 			var field_id = field.id;
-			var field_selector = '#' + this.form_id_prefix + 'field-' + field.id;
 			var field_name = this.field_name_prefix + field_id;
+
+			var field_type_config = $.WS_Form.field_type_cache[field.type];
+			var trigger = (typeof field_type_config.trigger !== 'undefined') ? field_type_config.trigger : 'change';
+
+			var field_obj = $('[name="' + this.esc_selector(field_name) + '"], [name^="' + this.esc_selector(field_name) + '["]', this.form_canvas_obj);
 
 			// Clear value
 			switch(field.type) {
@@ -224,55 +408,149 @@
 				case 'radio' :
 				case 'price_radio' :
 
-					var field_trigger = ($('[name="' + field_name + '[]"]').is(':checked'));
-					$('[name="' + field_name + '[]"]').prop('checked', false);
+					field_obj.each(function() {
+
+						if($(this).is(':checked')) {
+	
+							$(this).prop('checked', false).trigger(trigger);
+						}
+					});
+
 					break;
 
 				case 'select' :
 				case 'price_select' :
 
-					var field_trigger = ($('[name="' + field_name + '[]"]').val() != '');
-					$('[name="' + field_name + '[]"]').val('');
+					$('[name="' + this.esc_selector(field_name) + '"], [name^="' + this.esc_selector(field_name) + '["] option', this.form_canvas_obj).each(function() {
+
+						if($(this).is(':selected')) {
+	
+							$(this).prop('selected', false);
+							$(this).closest('select').trigger(trigger);
+						}
+					});
+
 					break;
 
 				case 'textarea' :
 
-					var field_trigger = ($(field_selector).val() != '');
-					$(field_selector).val('');
-					this.textarea_set_value($(field_selector), '');
+					field_obj.each(function() {
+
+						if($(this).val() !== '') {
+
+							$(this).val('').trigger(trigger);
+
+							if(typeof ws_this.textarea_set_value === 'function') { ws_this.textarea_set_value($(this), ''); }
+						}
+					});
+
 					break;
 
 				case 'color' :
 
-					var field_trigger = ($(field_selector).val() != '');
-					$(field_selector).val('#000000');
+					field_obj.each(function() {
+
+						if($(this).val() !== '') {
+
+							$(this).val('').trigger(trigger);
+
+							if(typeof Coloris !== 'undefined') {
+
+								$(this)[0].dispatchEvent(new Event('input', { bubbles: true }));
+							}
+						}
+					});
+
+					break;
+
+				case 'file' :
+
+					// Regular file uploads
+					field_obj.each(function() {
+
+						if($(this).val() !== '') {
+
+							$(this).val('').trigger(trigger);
+						}
+					});
+
+					// Dropzone file uploads
+					if(
+						(typeof ws_this.form_file_dropzonejs_populate === 'function') &&
+						(typeof Dropzone !== 'undefined')
+					) {
+
+						$('[name="' + this.esc_selector(field_name) + '"][data-file-type="dropzonejs"], [name^="' + this.esc_selector(field_name) + '["][data-file-type="dropzonejs"]', this.form_canvas_obj).each(function() {
+
+							ws_this.form_file_dropzonejs_populate($(this), true);
+						});
+					}
+
 					break;
 
 				default:
 
-					var field_trigger = ($(field_selector).val() != '');
-					$(field_selector).val('');
-			}
+					field_obj.each(function() {
 
-			if(field_trigger) { $(field_selector).trigger('change').trigger('keyup').trigger('input'); }
+						if($(this).val() !== '') {
+
+							$(this).val('').trigger(trigger);
+						}
+					});
+			}
 		}
 
+		// Reset reCAPTCHA
+		if(typeof this.recaptcha_reset === 'function') { this.recaptcha_reset(); }
+
+		// Reset hCaptcha
+		if(typeof this.hcaptcha_reset === 'function') { this.hcaptcha_reset(); }
+
+		// Reset Turnstile
+		if(typeof this.turnstile_reset === 'function') { this.turnstile_reset(); }
+
+		// Reset CaptchaFox
+		if(typeof this.captchafox_reset === 'function') { this.captchafox_reset(); }
+		// Trigger
+		this.trigger('clear-complete');
 	}
 
 	// Form reload
 	$.WS_Form.prototype.form_reload = function() {
 
+		// Clear events
+		for(var form_events_reset_index in this.form_events_reset) {
+
+			if(!this.form_events_reset.hasOwnProperty(form_events_reset_index)) { continue; }
+
+			var form_event = this.form_events_reset[form_events_reset_index];
+
+			form_event.obj.off(form_event.event);
+		}
+		this.form_obj.off();
+		this.form_canvas_obj.off();
+		this.form_events_reset = [];
+
+		// Clear calcs
+		this.calc = [];
+
 		// Read submission data if hash is defined
 		var ws_this = this;
-		if(this.hash != '') {
+		if(this.hash !== '') {
+
+			var hash_url = 'submit/hash/' + this.hash + '/';
+			if(this.token) { hash_url += this.token + '/'; }
 
 			// Call AJAX request
-			$.WS_Form.this.api_call('submit/hash/' + this.hash, 'GET', {}, function(response) {
+			ws_this.api_call(hash_url, 'GET', false, function(response) {
 
 				// Save the submissions data
 				ws_this.submit = response.data;
 
 				ws_this.form_reload_after_get_submit(true);
+
+				// Finished with submit data
+				ws_this.submit = false;
 
 			}, function(response) {
 
@@ -292,19 +570,20 @@
 	$.WS_Form.prototype.form_reload_after_get_submit = function(submit_retrieved) {
 
 		// Clear any messages
-		$('[data-wsf-message]').remove();
+		$('[data-wsf-message][data-wsf-instance-id="' + this.form_instance_id + '"]').remove();
 
 		// Show the form
-		this.form_obj.show();
+		this.form_canvas_obj.show();
 
 		// Reset form tag
-		this.form_obj.removeClass(this.class_validated)
+		this.form_canvas_obj.removeClass(this.class_validated)
 
 		// Clear ecommerce real time validation hooks
 		this.form_validation_real_time_hooks = [];
 
 		// Empty form object
-		this.form_obj.empty();
+		this.form_canvas_obj.empty();
+
 
 		// Build form
 		this.form_build();
@@ -317,182 +596,659 @@
 		this.hash = '';
 
 		// Clear hash cookie
-		this.cookie_clear('hash')
+		this.cookie_clear('hash');
 
 	}
 
+	// Form - Transform
+	$.WS_Form.prototype.form_transform = function() {
+
+		var ws_this = this;
+
+		$('[data-wsf-transform]:not([data-wsf-transform-init])', this.form_canvas_obj).each(function() {
+
+			// Mark so it is not initialized again
+			$(this).attr('data-wsf-transform-init', '');
+
+			// Get transform method
+			var transform_method = $(this).attr('data-wsf-transform');
+
+			// Event handler
+			$(this).on('change input', function() {
+
+				ws_this.form_transform_process($(this), transform_method);
+			})
+
+			// Initial transform
+			ws_this.form_transform_process($(this), transform_method);
+		});
+	}
+
+	// Form - Transform - Process uppercase
+	$.WS_Form.prototype.form_transform_process = function(obj, transform_method) {
+
+		var input_value = obj.val();
+
+		switch(obj.attr('type')) {
+
+			// Does not support setSelectionRange
+			case 'email' :
+
+				var set_selection_range = false;
+				break;
+
+			default :
+
+				var set_selection_range = true;
+		}
+
+		if(input_value && (typeof input_value === 'string')) {
+
+			// Remember cursor position
+			if(set_selection_range) {
+
+				var pos_start = obj[0].selectionStart;
+				var pos_end = obj[0].selectionEnd;
+			}
+
+			// Set value
+			switch(transform_method) {
+
+				case 'uc' :
+
+					obj.val(input_value.toUpperCase());
+					break;
+
+				case 'lc' :
+
+					obj.val(input_value.toLowerCase());
+					break;
+
+				case 'capitalize' :
+
+					obj.val(this.ucwords(input_value.toLowerCase()));
+					break;
+
+				case 'sentence' :
+
+					obj.val(this.ucfirst(input_value.toLowerCase()));
+					break;
+			}
+
+			// Recover cursor position
+			if(set_selection_range) {
+
+				obj[0].setSelectionRange(pos_start, pos_end);
+			}
+		}
+	}
+
+
+	// Form email
+	$.WS_Form.prototype.form_email = function() {
+
+		var ws_this = this;
+
+		// Regular email fields
+		$('input[type="email"]:not([data-init-email])', this.form_canvas_obj).each(function() {
+
+			// Get field data
+			var field = ws_this.get_field($(this));
+
+			// Check for allow / deny
+			var field_allow_deny = ws_this.get_object_meta_value(field, 'allow_deny', '');
+			var field_allow_deny_values = ws_this.get_object_meta_value(field, 'allow_deny_values', []);
+			if(
+				(field_allow_deny !== '') &&
+				(['allow', 'deny'].indexOf(field_allow_deny) !== -1) &&
+				(typeof field_allow_deny_values === 'object')
+			) {
+
+				// Initial check
+				ws_this.form_email_allow_deny($(this));
+
+				// Event handler
+				$(this).on('change', function() {
+
+					ws_this.form_email_allow_deny($(this));
+				});
+			}
+
+			// Set attribute so this field is not initialized again
+			$(this).attr('data-init-email', '');
+		});
+	}
+
+	$.WS_Form.prototype.form_email_allow_deny = function(obj) {
+
+		// Get field value
+		var field_value = obj.val();
+		if(field_value === '') { return; }
+
+		// Get field data
+		var field = this.get_field(obj);
+
+		// Check for allow / deny
+		var field_allow_deny = this.get_object_meta_value(field, 'allow_deny', '');
+
+		// Values
+		var field_allow_deny_values = this.get_object_meta_value(field, 'allow_deny_values', []);
+
+		// Default value
+		var field_value_allowed = (field_allow_deny === 'deny');
+
+		// Execute hooks and pass form_valid to them
+		for(var field_allow_deny_values_index in field_allow_deny_values) {
+
+			if(!field_allow_deny_values.hasOwnProperty(field_allow_deny_values_index)) { continue; }
+
+			var row = field_allow_deny_values[field_allow_deny_values_index];
+
+			var field_allow_deny_value = row.allow_deny_value;
+			var field_allow_deny_regex = new RegExp(field_allow_deny_value.replace('*', '.*') + '$');
+			if (field_allow_deny_regex.test(field_value)) {
+
+				field_value_allowed = (field_allow_deny === 'allow');
+			}
+		}
+
+		if(!field_value_allowed) {
+
+			// Get message
+			var allow_deny_message = this.get_object_meta_value(field, 'allow_deny_message', '');
+			if(!allow_deny_message) { allow_deny_message = this.language('error_email_allow_deny_message'); }
+
+			// Set invalid feedback
+			this.set_invalid_feedback(obj, allow_deny_message);
+
+		} else {
+
+			// Reset invalid feedback
+			this.set_invalid_feedback(obj, '');
+		}
+	}
 
 	// Form navigation
 	$.WS_Form.prototype.form_navigation = function() {
 
 		var ws_this = this;
-		var group_count = this.form.groups.length;
 
-		// Buttons - Save
-		$('[data-action="wsf-save"]', this.form_obj).each(function() {
-
-			// Click
-			$(this).click(function() {
-
-				ws_this.form_post('save');
-			});
-		});
-
+		var group_count = this.get_group_count();
 
 		// Buttons - Next
-		$('[data-action="wsf-tab_next"]', this.form_obj).each(function() {
+		$('[data-action="wsf-tab_next"]', this.form_canvas_obj).each(function() {
 
-			// Get wrapper
-			var button_wrapper = $(this).closest('[data-type="tab_next"]');
+			// Remove existing click event
+			$(this).off('click');
 
-			// If there are no groups, remove the next button
-			if(group_count == 0) { button_wrapper.remove(); }
+			// Get next group
+			var group_next = $(this).closest('[data-group-index]').nextAll(':not([data-wsf-group-hidden])').first();
 
-			// Get group index
-			var group_index = ws_this.get_group_index($(this));
-			if(group_index === false) { return true; }
+			// If there are no tabs, or no next tab, disable the next button
+			if(
+				(group_count <= 1) ||
+				(!group_next.length)
+			) {
+				$(this).prop('disabled', true).attr('data-wsf-disabled', '');
 
-			// If the next button is on the last tab, disable it
-			if(group_index == (group_count - 1)) { $(this).attr('disabled', true); return true; }
+			} else {
 
-			// Click
-			$(this).click(function() {
+				if(typeof $(this).attr('data-wsf-disabled') !== 'undefined') { $(this).prop('disabled', false).removeAttr('data-wsf-disabled'); }
+			}
 
-				ws_this.group_index_offset($(this), 1);
+			// If button is disabled, then don't initialize
+			if($(this).prop('disabled')) { return; }
+
+			// Add click event
+			$(this).on('click', function() {
+
+				var tab_validation = ws_this.get_object_meta_value(ws_this.form, 'tab_validation');
+				var tab_validation_show = ws_this.get_object_meta_value(ws_this.form, 'tab_validation_show');
+
+				if(tab_validation && tab_validation_show) {
+
+					var group_obj = ws_this.get_group($(this));
+
+					if(
+						group_obj &&
+						(typeof group_obj.attr('data-wsf-validated') === 'undefined')
+					) {
+						// Add validated class
+						group_obj.addClass(ws_this.class_validated);
+
+						// Process accessibility
+						ws_this.form_accessibility();
+
+						// Focus object
+						if(ws_this.get_object_meta_value(ws_this.form, 'invalid_field_focus', true)) {
+
+							// Find first invalid field and focus on it (We do it this way to overcome with jQuery bug that causes a syntax error for :invalid in certain browsers)
+							ws_this.get_field_elements(group_obj).each(function() {
+
+								if(ws_this.is_invalid($(this))) {
+
+									// Focus invalid field
+									$(this).trigger('focus');
+
+									// Return false to exit the loop
+									return false;
+								}
+							});
+						}
+
+					} else {
+
+						// Remove validated class
+						group_obj.removeClass(this.class_validated);
+
+						// Progress to the next tab
+						if(typeof ws_this.form_tab_group_index_new === 'function') {
+
+							ws_this.form_tab_group_index_new($(this), group_next.attr('data-group-index'));
+						}
+					}
+
+				} else {
+
+					// Progress to the next tab
+					if(typeof ws_this.form_tab_group_index_new === 'function') {
+
+						ws_this.form_tab_group_index_new($(this), group_next.attr('data-group-index'));
+					}
+				}
 			});
 		});
 
 		// Buttons - Previous
-		$('[data-action="wsf-tab_previous"]', this.form_obj).each(function() {
+		$('[data-action="wsf-tab_previous"]', this.form_canvas_obj).each(function() {
 
-			// Get wrapper
-			var button_wrapper = $(this).closest('[data-type="tab_previous"]');
+			// Remove existing click event
+			$(this).off('click');
 
-			// If there are no groups, remove the previous button
-			if(group_count == 0) { button_wrapper.remove(); }
+			// Get previous group
+			var group_previous = $(this).closest('[data-group-index]').prevAll(':not([data-wsf-group-hidden])').first();
 
-			// Get group index
-			var group_index = ws_this.get_group_index($(this));
-			if(group_index === false) { return true; }
+			// If there are no tabs, or no previous tab, disable the previous button
+			if(
+				(group_count <= 1) ||
+				(!group_previous.length)
+			) {
+				$(this).prop('disabled', true).attr('data-wsf-disabled', '');
 
-			// If the previous button is on the first tab, disable it
-			if(group_index == 0) { $(this).attr('disabled', true); return true; }
+			} else {
 
-			// Click
-			$(this).click(function() {
+				if(typeof $(this).attr('data-wsf-disabled') !== 'undefined') { $(this).prop('disabled', false).removeAttr('data-wsf-disabled'); }
+			}
 
-				ws_this.group_index_offset($(this), -1);
-			});
+			// If button is disabled, then don't initialize
+			if($(this).prop('disabled')) { return; }
+
+			// Add click event
+			if(typeof ws_this.form_tab_group_index_new === 'function') {
+
+				$(this).on('click', function() {
+
+					ws_this.form_tab_group_index_new($(this), group_previous.attr('data-group-index'));
+				});
+			}
+		});
+
+		// Buttons - Save
+		this.form_canvas_obj.off('click', '[data-action="wsf-save"]').on('click', '[data-action="wsf-save"]', function() {
+
+			// Get field
+			var field = ws_this.get_field($(this));
+
+			if(typeof field !== 'undefined') {
+
+				var validate_form = ws_this.get_object_meta_value(field, 'validate_form', '');
+
+				if(validate_form) {
+
+					ws_this.form_post_if_validated('save');
+
+				} else {
+
+					ws_this.form_post('save');
+				}
+			}
 		});
 
 		// Buttons - Reset
-		$('[data-action="wsf-reset"]', this.form_obj).each(function() {
+		this.form_canvas_obj.off('click', '[data-action="wsf-reset"]').on('click', '[data-action="wsf-reset"]', function(e) {
 
-			// Click
-			$(this).click(function() {
+			// Prevent default
+			e.preventDefault();
 
-				ws_this.form_reset();
-			});
+			ws_this.form_reset();
 		});
 
 		// Buttons - Clear
-		$('[data-action="wsf-clear"]', this.form_obj).each(function() {
+		this.form_canvas_obj.off('click', '[data-action="wsf-clear"]').on('click', '[data-action="wsf-clear"]', function() {
 
-			// Click
-			$(this).click(function() {
-
-				ws_this.form_clear();
-			});
+			ws_this.form_clear();
 		});
-	}
-
-	// Tab - Activate by offset amount
-	$.WS_Form.prototype.group_index_offset = function(obj, group_index_offset) {
-
-		// Get group index
-		var group_index = this.get_group_index(obj);
-
-		// Get next group_index
-		var group_index_new = group_index + group_index_offset;
-
-		// Activate tab
-		this.group_index_set(group_index_new);
-
-		// Scroll to top of form
-		$('body, html').scrollTop(this.form_obj.offset().top);
-	}
-
-	// Tab - Set
-	$.WS_Form.prototype.group_index_set = function(group_index) {
-
-		if(this.form.groups.length <= 1) { return false; }
-
-		var framework_tabs = this.framework['tabs']['public'];
-
-		if(typeof framework_tabs.activate_js !== 'undefined') {
-
-			var activate_js = framework_tabs.activate_js;	
-
-			if(activate_js != '') {
-
-				// Parse activate_js
-				var mask_values = {'form': '#' + this.form_obj_id, 'index': group_index};
-				var activate_js_parsed = this.mask_parse(activate_js, mask_values);
-
-				// Execute activate tab javascript
-				$.globalEval('(function($) { $(function() {' + activate_js_parsed + '}); })(jQuery);');
-
-				// Set cookie
-				this.cookie_set('tab_index', group_index);
-			}
-		}
-
 	}
 
 	// Get tab index object resides in
 	$.WS_Form.prototype.get_group_index = function(obj) {
 
-		if(this.form.groups.length <= 1) { return false; }
-
 		// Get group
-		var group_single = obj.closest('[data-group-index]');
-		if(group_single.length == 0) { return false; }
+		var group_single = this.get_group(obj);
+		if(group_single === false) { return false; }
 
 		// Get group index
 		var group_index = group_single.first().attr('data-group-index');
-		if(group_index == undefined) { return false; }
+		if(group_index === undefined) { return false; }
 
-		return parseInt(group_index);
+		return parseInt(group_index, 10);
 	}
 
-	// Get section id object resides in
+	// Get group count
+	$.WS_Form.prototype.get_group_count = function() {
+
+		var group_count = $('.wsf-group-tabs', this.form_canvas_obj).children(':not([data-wsf-group-hidden])').length;
+	}
+
+	// Get group object resides in
+	$.WS_Form.prototype.get_group = function(obj) {
+
+		// Check that tabs exist
+		if(this.get_group_count() <= 1) { return false; }
+
+		// Get group
+		var group_single = obj.closest('[data-group-index]');
+		if(group_single.length === 0) { return false; }
+
+		return group_single;
+	}
+
+	// Get group id from object
+	$.WS_Form.prototype.get_group_id = function(obj) {
+
+		var group_id = obj.closest('[data-id]').attr('data-id');
+
+		return (typeof group_id !== 'undefined') ? parseInt(group_id, 10) : false;
+	}
+
+	// Get section object resides in
+	$.WS_Form.prototype.get_section = function(obj) {
+
+		// Get section
+		var section_single = obj.closest('fieldset');
+		if(section_single.length === 0) { return false; }
+
+		return section_single;
+	}
+
+	// Get section id from object
 	$.WS_Form.prototype.get_section_id = function(obj) {
 
 		var section_id = obj.closest('[id^="' + this.form_id_prefix + 'section-"]').attr('data-id');
-		if(!section_id) { return false; }
-		return parseInt(section_id);
+
+		return (typeof section_id !== 'undefined') ? parseInt(section_id, 10) : false;
 	}
 
-	// Get field id object resides in
+	// Get section repeatable index from object
+	$.WS_Form.prototype.get_section_repeatable_index = function(obj) {
+
+		var section_repeatable_index = obj.closest('[id^="' + this.form_id_prefix + 'section-"]').attr('data-repeatable-index');
+
+		return (section_repeatable_index > 0) ? parseInt(section_repeatable_index, 10) : 0;
+	}
+
+	// Get section repeatable suffix from object
+	$.WS_Form.prototype.get_section_repeatable_suffix = function(obj) {
+
+		var section_repeatable_index = this.get_section_repeatable_index(obj);
+
+		return section_repeatable_index ? '-repeat-' + section_repeatable_index : '';
+	}
+
+	// Get all field elements within obj
+	$.WS_Form.prototype.get_field_elements = function(obj) {
+
+		return $('input,select,textarea', obj).filter(':not([data-hidden],[data-hidden-section],[data-hidden-group],[disabled],[type="hidden"])');
+	}
+
+	// Get field from obj
+	$.WS_Form.prototype.get_field = function(obj) {
+
+		var field_id = this.get_field_id(obj);
+
+		return field_id ? this.field_data_cache[field_id] : false;
+	}
+
+	// Get field wrapper from object
+	$.WS_Form.prototype.get_field_wrapper = function(obj) {
+
+		return obj.closest('[data-id]')
+	}
+
+	// Get field id from object
 	$.WS_Form.prototype.get_field_id = function(obj) {
 
-		var field_id = obj.closest('[data-type]').attr('data-id');
-		if(!field_id) { return false; }
-		return parseInt(field_id);
+		// Get field ID
+		var field_id = obj.closest('[data-type][data-id]').attr('data-id');
+		if(field_id) { return parseInt(field_id, 10); }
+
+		// Check for hidden field
+		var field_id = obj.attr('data-id-hidden');
+		if(field_id) { return parseInt(field_id, 10); }
+
+		return false;
 	}
 
+	// Get field type from object
+	$.WS_Form.prototype.get_field_type = function(obj) {
+
+		var field_type = obj.closest('[data-type]').attr('data-type');
+
+		return (typeof field_type !== 'undefined') ? field_type : false;
+	}
+
+	// Get object row id from object
+	$.WS_Form.prototype.get_field_object_row_id = function(obj) {
+
+		// Get row wrapper
+		var object_row_wrapper = obj.closest('[data-row-radio][data-row-id],[data-row-checkbox][data-row-id]');
+		if(object_row_wrapper.length === 0) { return false; }
+
+		// Get row ID
+		var object_row_id = object_row_wrapper.attr('data-row-id');
+
+		return (typeof object_row_id !== 'undefined') ? parseInt(object_row_id, 10) : false;
+	}
+
+	// Get label object
+	$.WS_Form.prototype.get_label_obj = function(obj) {
+
+		var field_id = this.get_field_id(obj);
+		var section_repeatable_suffix = this.get_section_repeatable_suffix(obj);
+
+		return $('#' + this.form_id_prefix + 'label-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+	}
+
+	// Get min/max object
+	$.WS_Form.prototype.get_checkbox_min_max_obj = function(obj) {
+
+		var field_id = this.get_field_id(obj);
+		var section_repeatable_suffix = this.get_section_repeatable_suffix(obj);
+
+		return $('#' + this.form_id_prefix + 'checkbox-min-max-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+	}
+
+	// Get checkbox row count
+	$.WS_Form.prototype.get_checkbox_row_count = function(obj) {
+
+		// Get field wrapper
+		var field_wrapper = this.get_field_wrapper(obj);
+
+		// Get checkboxes
+		var checkbox_objs = $('[data-row-checkbox]:not([style*="display: none"]) input:not([data-hidden],[data-hidden-section],[data-hidden-group])', field_wrapper);
+
+		return checkbox_objs ? checkbox_objs.length : 0;
+	}
+
+	// Get radio row count
+	$.WS_Form.prototype.get_radio_row_count = function(obj) {
+
+		// Get field wrapper
+		var field_wrapper = this.get_field_wrapper(obj);
+
+		// Get radios
+		var radio_objs = $('[data-row-radio]:not([style*="display: none"]) input:not([data-hidden],[data-hidden-section],[data-hidden-group])', field_wrapper);
+
+		return radio_objs ? radio_objs.length : 0;
+	}
+
+	// Get help from object
+	$.WS_Form.prototype.get_help_obj = function(obj) {
+
+		var field_id = this.get_field_id(obj);
+		var section_repeatable_suffix = this.get_section_repeatable_suffix(obj);
+
+		return $('#' + this.form_id_prefix + 'help-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+	}
+
+	// Get invalid feedback object
+	$.WS_Form.prototype.get_invalid_feedback_obj = function(obj, object_row_id) {
+
+		return $('#' + this.get_invalid_feedback_id(obj, object_row_id));
+	}
+
+	// Get invalid feedback ID
+	$.WS_Form.prototype.get_invalid_feedback_id = function(obj, object_row_id) {
+
+		var field_id = this.get_field_id(obj);
+		var section_repeatable_suffix = this.get_section_repeatable_suffix(obj);
+		var row_suffix = (object_row_id ? '-row-' + object_row_id : '');
+
+		return this.form_id_prefix + 'invalid-feedback-' + field_id + row_suffix + section_repeatable_suffix;
+	}
+
+	// Get invalid feedback from object
+	$.WS_Form.prototype.get_invalid_feedback = function(obj) {
+
+		if(
+			!obj.length ||
+			(typeof obj[0].validationMessage === 'undefined')
+		) {
+			return false;
+		}
+
+		return obj[0].validationMessage;
+	}
+
+	// Set invalid feedback on object
+	$.WS_Form.prototype.set_invalid_feedback = function(obj, message, object_row_id) {
+
+		// Check for object row ID
+		if(this.is_not_number(object_row_id)) { object_row_id = 0; }
+
+		// Check if object_row_id is an object
+		if(
+			(typeof object_row_id === 'object') &&
+			(typeof object_row_id[0] !== 'undefined')
+		) {
+			object_row_id = object_row_id[0];
+		}
+
+		// Get invalid feedback obj
+		var invalid_feedback_obj = this.get_invalid_feedback_obj(obj, object_row_id);
+
+		// Get section ID
+		var section_id = this.get_section_id(obj);
+
+		// Get section repeatable index
+		var section_repeatable_index = this.get_section_repeatable_index(obj);
+
+		// Get field ID
+		var field_id = this.get_field_id(obj);
+
+		// Check for false message
+		if(message === false) { message = invalid_feedback_obj.html(); }
+
+		// HTML 5 custom validity
+		if(obj.length && obj[0].willValidate) {
+
+			if(message !== '') {
+
+				// Store message
+				if(typeof this.validation_message_cache[section_id] === 'undefined') { this.validation_message_cache[section_id] = []; }
+				if(typeof this.validation_message_cache[section_id][section_repeatable_index] === 'undefined') { this.validation_message_cache[section_id][section_repeatable_index] = []; }
+				if(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id] === 'undefined') { this.validation_message_cache[section_id][section_repeatable_index][field_id] = []; }
+
+				this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id] = message;
+
+			} else {
+
+				// Recall message
+				if(
+					(typeof this.validation_message_cache[section_id] !== 'undefined') &&
+					(typeof this.validation_message_cache[section_id][section_repeatable_index] !== 'undefined') &&
+					(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id] !== 'undefined') &&
+					(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id] !== 'undefined')
+				) {
+
+					delete this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id];
+				}
+			}
+
+			// Set custom validity
+			obj[0].setCustomValidity(message);
+
+			// Run validate real time processing
+			this.form_validate_real_time_process(false, false);
+		}
+
+		// Invalid feedback text
+		if(invalid_feedback_obj.length) {
+
+			if(message !== '') {
+
+				// Store invalid feedback
+				if(typeof this.invalid_feedback_cache[section_id] === 'undefined') { this.invalid_feedback_cache[section_id] = []; }
+				if(typeof this.invalid_feedback_cache[section_id][section_repeatable_index] === 'undefined') { this.invalid_feedback_cache[section_id][section_repeatable_index] = []; }
+				if(typeof this.invalid_feedback_cache[section_id][section_repeatable_index][field_id] === 'undefined') { this.invalid_feedback_cache[section_id][section_repeatable_index][field_id] = []; }
+
+				if(typeof this.invalid_feedback_cache[section_id][section_repeatable_index][field_id][object_row_id] === 'undefined') {
+
+					this.invalid_feedback_cache[section_id][section_repeatable_index][field_id][object_row_id] = invalid_feedback_obj.html();
+				}
+
+				// Set invalid feedback
+				invalid_feedback_obj.html(message);
+
+			} else {
+
+				// Recall invalid feedback
+				if(
+					(typeof this.invalid_feedback_cache[section_id] !== 'undefined') &&
+					(typeof this.invalid_feedback_cache[section_id][section_repeatable_index] !== 'undefined') &&
+					(typeof this.invalid_feedback_cache[section_id][section_repeatable_index][field_id] !== 'undefined') &&
+					(typeof this.invalid_feedback_cache[section_id][section_repeatable_index][field_id][object_row_id] !== 'undefined')
+				) {
+
+					invalid_feedback_obj.html(this.invalid_feedback_cache[section_id][section_repeatable_index][field_id][object_row_id]);
+
+					delete this.invalid_feedback_cache[section_id][section_repeatable_index][field_id][object_row_id];
+				}
+			}
+		}
+	}
 
 	// Form preview
 	$.WS_Form.prototype.form_preview = function() {
 
-		if(this.form_obj[0].hasAttribute("data-preview")) {
+		if(this.form_canvas_obj[0].hasAttribute('data-preview')) {
 
-			this.form_obj.append('<input type="hidden" name="preview" value="true" />');
+			this.form_add_hidden_input('wsf_preview', 'true');
 		}
 	}
 
-	// Form spam protection
-	$.WS_Form.prototype.form_spam_protection = function() {
+	// Honeypot
+	$.WS_Form.prototype.form_honeypot = function() {
 
 		// Honeypot
 		var honeypot = this.get_object_meta_value(this.form, 'honeypot', false);
@@ -500,66 +1256,185 @@
 		if(honeypot) {
 
 			// Add honeypot field
-			var honeypot_hash = (this.form.published_checksum != '') ? this.form.published_checksum : ('honeypot_unpublished_' + this.form_id);
+			var honeypot_hash = (this.form.published_checksum !== '') ? this.form.published_checksum : ('honeypot_unpublished_' + this.form_id);
 
 			// Build honeypot input
 			var framework_type = $.WS_Form.settings_plugin.framework;
 			var framework = $.WS_Form.frameworks.types[framework_type];
-			var fields = this.framework['fields']['public'];
-			var honeypot_attributes = (typeof(fields.honeypot_attributes) !== 'undefined') ? ' ' + fields.honeypot_attributes.join(' ') : '';
-
-			var honeypot_input = '<input type="text" name="field_' + honeypot_hash + '" value="" autocomplete="off"' + honeypot_attributes + ' />';
+			var fields = this.framework.fields.public;
+			var honeypot_attributes = (typeof fields.honeypot_attributes !== 'undefined') ? ' ' + fields.honeypot_attributes.join(' ') : '';
 
 			// Add to form
-			$(this.form_obj).append(honeypot_input);
-
-			// Hide it
-			var honeypot_obj = $('[name="field_' + honeypot_hash + '"]', this.form_obj);
-			honeypot_obj.css({'position': 'absolute', 'left': '-9999em'});
+			var honeypot_html = '<label for="field_' + honeypot_hash + '" aria-hidden="true" style="position: absolute !important; ' + (ws_form_settings.rtl ? 'right' : 'left') + ': -9999em !important; height: 0 !important; margin: 0 !important; padding: 0 !important;">' + this.esc_html(honeypot_hash) + '<input type="text" id="field_' + this.esc_attr(honeypot_hash) + '" name="field_' + this.esc_attr(honeypot_hash) + '" value="" autocomplete="off" tabindex="-1" style="display: none !important;"' + honeypot_attributes + '></label>';
+			this.form_canvas_obj.append(honeypot_html);
 
 		}
 	}
 
+	// Get CSS var
+	$.WS_Form.prototype.get_css_var = function(css_var, default_value) {
+
+		if(typeof default_value === 'undefined') { default_value = ''; }
+
+		var computed_style = getComputedStyle(this.form_obj[0]);
+		if(!computed_style) { return default_value; }
+
+		var property_value = computed_style.getPropertyValue(css_var);
+		if(typeof property_value === 'undefined') { return default_value; }
+
+		return property_value.trim();
+	}
+
+	// Addition styling for field borders
+	$.WS_Form.prototype.form_css_var = function() {
+
+		// Field label inside mode
+		switch(this.get_css_var('--wsf-field-label-inside-mode', 'move')) {
+
+			case 'hide' :
+
+				this.form_obj.addClass('wsf-label-position-inside-hide');
+				break;
+		}
+
+		// Field border placement
+		switch(this.get_css_var('--wsf-field-border-placement', 'all')) {
+
+			case 'bottom' :
+
+				this.form_obj.addClass('wsf-field-border-placement-bottom');
+				break;
+		}
+	}
+
+	// Addition styling for labels
+	$.WS_Form.prototype.form_label = function(obj) {
+
+		if(typeof obj === 'undefined') { obj = this.form_canvas_obj; }
+
+		var ws_this = this;
+
+		// Find all fields with inside label positioning
+		$('.wsf-label-position-inside:not([wsf-label-position-inside-init]):visible', obj).each(function() {
+
+			// Get prefix object
+			var prefix_obj = $('.wsf-input-group-prepend', $(this));
+
+			// Check if ITI enabled on field
+			var iti_obj = $('.iti', $(this));
+
+			// Check if a prefix exists and it is not an ITI enabled field (ITI changes the DOM structure)
+			if(prefix_obj.length && !iti_obj.length) {
+
+				// Get label object
+				var label_obj = $('label', $(this));
+
+				// Get existing left offset
+				var left_offset_old = parseFloat(label_obj.css('left').replace('px', ''));
+
+				// Get width of prefix
+				var prefix_width = prefix_obj.outerWidth();
+
+				// Calculate new left offset
+				var left_offset_new = left_offset_old + prefix_width;
+
+				// Set label object left CSS attribute
+				label_obj.css('left', left_offset_new + 'px');
+			}
+
+			// Get help ovject
+			var help_obj = ws_this.get_help_obj($(this));
+
+			if(help_obj.length) {
+
+				// Get field ID
+				var field_id = ws_this.get_field_id($(this));
+
+				// Get field config
+				var field = ws_this.field_data_cache[field_id];
+
+				// Check help position
+				if(ws_this.get_help_position(field) === 'top') {
+
+					// Get height of help object
+					var help_obj_height = parseFloat(help_obj.outerHeight());
+
+					// Get bottom margin of help object
+					var help_obj_margin_bottom = parseFloat(help_obj.css('margin-bottom'));
+
+					// Get label object
+					var label_obj = ws_this.get_label_obj($(this));
+
+					// Get top of label
+					var label_top = parseFloat(label_obj.css('top'));
+
+					// Calculate new top of label
+					label_top += help_obj_height + help_obj_margin_bottom;
+
+					// Set new top of label
+					label_obj.css('top', label_top + 'px');
+				}
+			}
+
+			// Set as initialized
+			$(this).attr('wsf-label-position-inside-init', '');
+		});
+	}
 
 	// Adds required string (if found in framework config) to all labels
 	$.WS_Form.prototype.form_required = function() {
+
+		var ws_this = this;
 
 		// Get required label HTML
 		var label_required = this.get_object_meta_value(this.form, 'label_required', false);
 		if(!label_required) { return false; }
 
 		var label_mask_required = this.get_object_meta_value(this.form, 'label_mask_required', '', true, true);
-		if(label_mask_required == '') {
+		if(label_mask_required === '') {
 
 			// Use framework mask_required_label
 			var framework_type = $.WS_Form.settings_plugin.framework;
 			var framework = $.WS_Form.frameworks.types[framework_type];
-			var fields = this.framework['fields']['public'];
+			var fields = this.framework.fields.public;
 
 			if(typeof fields.mask_required_label === 'undefined') { return false; }
 			var label_mask_required = fields.mask_required_label;
-			if(label_mask_required == '') { return false; }
+			if(label_mask_required === '') { return false; }
 		}
 
 		// Get all labels in this form
-		$('label', this.form_obj).each(function() {
+		$('label', this.form_canvas_obj).each(function() {
 
 			// Get 'for' attribute of label
-			var label_for = $(this).attr('for');
-			if(label_for === undefined) { return; }
+			var id = $(this).attr('for');
+			if(typeof id !== 'undefined') {
 
-			// Get field related to 'for'
-			var field = $('[id="' + label_for + '"]');
-			if(!field.length) { return; }
+				// Get field related to 'for'
+				var field_obj = $('[id="' + ws_this.esc_selector(id) + '"]', ws_this.form_canvas_obj);
+				if(!field_obj.length) { return; }
 
-			// Check if field is required
-			var field_required = field.attr('required');
+				// Check if field should be processed
+				if(typeof field_obj.attr('data-init-required') !== 'undefined') { return; }
+
+				// Check if field is required
+				var field_required = (typeof field_obj.attr('data-required') !== 'undefined');
+
+			} else {
+
+				// Is this a checkbox with min / max set?
+				var field_obj = ws_this.get_checkbox_min_max_obj($(this));
+				if(!field_obj.length) { return; }
+
+				// Check for min attribute
+				var field_required = (typeof field_obj.attr('min') !== 'undefined') && (parseInt(field_obj.attr('min'), 10) >  0);
+			}
 
 			// Check if the require string should be added to the parent label (e.g. for radios)
 			var label_required_id = $(this).attr('data-label-required-id');
-			if((typeof(label_required_id) !== 'undefined') && (label_required_id !== false)) {
+			if((typeof label_required_id !== 'undefined') && (label_required_id !== false)) {
 
-				var label_obj = $('#' + label_required_id);
+				var label_obj = $('#' + label_required_id, ws_this.form_canvas_obj);
 
 			} else {
 
@@ -572,8 +1447,8 @@
 
 				var required_wrapper_html = '<span class="wsf-required-wrapper"></span>';
 
-				// Find first child
-				var first_child = label_obj.children().first();
+				// If field is wrapped in label, find the first the first element to inject the required wrapper before
+				var first_child = label_obj.children('div,[name]').first();
 
 				// Add at appropriate place
 				if(first_child.length) {
@@ -592,88 +1467,490 @@
 
 				// Add it
 				required_wrapper.html(label_mask_required);
+				field_obj.attr('data-init-required', '');
 
 			} else {
 
 				// Remove it
 				required_wrapper.html('');
+				field_obj.removeAttr('data-init-required');
 			}
 		});
-
-		// Process hidden sections
-		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [name^="field_"]').attr('formnovalidate', '');
-		$('[id^="' + this.form_id_prefix + 'section"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
-
-		// Process hidden fields
-		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [name^="field_"]').attr('formnovalidate', '');
-		$('[id^="' + this.form_id_prefix + 'field-wrapper"][style="display:none;"] [data-ecommerce-price]').attr('data-ecommerce-price-bypass', '');
 	}
 
-	// Select all
-	$.WS_Form.prototype.form_select_all = function() {
+	// Field required bypass
+	$.WS_Form.prototype.form_bypass = function(conditional_initiated) {
 
-		$('[data-select-all]', this.form_obj).each(function() {
+		if(!this.form_bypass_enabled) { return false; }
 
-			var select_all_name = $(this).attr('name');
-			$(this).removeAttr('name').removeAttr('value').attr('data-select-all', select_all_name);
+		var ws_this = this;
 
-			$(this).click(function() {
+		// Look for number fields and add step="1" if none present
+		// This ensures that if a number field is hidden that the data-step-bypass is added with step="any" so that the form submits
+		$('input[type="number"]:not([step]):not([data-step-bypass])', this.form_canvas_obj).attr('step', 1);
 
-				var select_all = $(this).is(':checked');
-				var select_all_name = $(this).attr('data-select-all');
-				$('[name="' + select_all_name + '"]:enabled').prop('checked', select_all);
-			})
+		// Process attributes that should be bypassed if a field is hidden
+		var attributes = this.form_bypass_attributes();
+
+		for(var attribute_source in attributes) {
+
+			if(!attributes.hasOwnProperty(attribute_source)) { continue; }
+
+			var attribute_config = attributes[attribute_source];
+
+			var attribute_bypass = attribute_config.bypass;
+			var attribute_not = attribute_config.not;
+			var attribute_replace = (typeof attribute_config.replace !== 'undefined') ? attribute_config.replace : false;
+
+			// Groups
+
+			// If a group is visible, and contains fields that have a data bypass attribute, reset that attribute
+			if($('[' + attribute_bypass + '-group]', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'group-"]:not([data-wsf-group-hidden]) [' + attribute_bypass + '-group]:not(' + attribute_not + ')', this.form_canvas_obj).attr(attribute_source, function() { return $(this).attr(attribute_bypass + '-group'); }).removeAttr(attribute_bypass + '-group');
+			}
+
+			// If a group is not visible, and contains validation attributes, add bypass attributes
+			if($('[' + attribute_source + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'group-"][data-wsf-group-hidden] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '-group]), [id^="' + this.form_id_prefix + 'group-"][data-wsf-group-hidden] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '-group])').attr(attribute_bypass + '-group', function() { return ws_this.form_bypass_hidden($(this), attribute_source, attribute_replace); });
+			}
+
+			// If a hidden field is in a hidden group, convert bypass address to group level
+			if($('[' + attribute_bypass + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'group-"][data-wsf-group-hidden] [' + attribute_bypass + ']:not(' + attribute_not + '), [id^="' + this.form_id_prefix + 'group-"][data-wsf-group-hidden] [' + attribute_bypass + ']:not(' + attribute_not + ')').attr(attribute_bypass + '-group', function() { return ws_this.form_bypass_visible($(this), attribute_bypass); }).removeAttr(attribute_bypass);
+			}
+
+			// Sections
+
+			// If a section is visible, and contains fields that have a data bypass attribute, reset that attribute
+			if($('[' + attribute_bypass + '-section]', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'section-"]:not([style*="display:none"],[style*="display: none"]) [' + attribute_bypass + '-section]:not(' + attribute_not + ')', this.form_canvas_obj).attr(attribute_source, function() { return $(this).attr(attribute_bypass + '-section'); }).removeAttr(attribute_bypass + '-section');
+			}
+
+			// If a section is not visible, and contains validation attributes, add bypass attributes
+			if($('[' + attribute_source + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'section-"][style*="display:none"] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '-section]), [id^="' + this.form_id_prefix + 'section-"][style*="display: none"] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '-section])').attr(attribute_bypass + '-section', function() { return ws_this.form_bypass_hidden($(this), attribute_source, attribute_replace); });
+			}
+
+			// If a hidden field is in a hidden section, convert bypass address to section level
+			if($('[' + attribute_bypass + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'section-"][style*="display:none"] [' + attribute_bypass + ']:not(' + attribute_not + '), [id^="' + this.form_id_prefix + 'section-"][style*="display: none"] [' + attribute_bypass + ']:not(' + attribute_not + ')').attr(attribute_bypass + '-section', function() { return ws_this.form_bypass_visible($(this), attribute_bypass); }).removeAttr(attribute_bypass);
+			}
+
+			// Fields
+
+			// If field is visible, add validation attributes back that have a bypass data tag
+			if($('[' + attribute_bypass + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"]) [' + attribute_bypass + ']:not(' + attribute_not + ')', this.form_canvas_obj).attr(attribute_source, function() { return ws_this.form_bypass_visible($(this), attribute_bypass); }).removeAttr(attribute_bypass);
+			}
+
+			// If field is not visible, add contain validation attributes, add bypass attributes
+			if($('[' + attribute_source + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"][style*="display:none"] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + ']), [id^="' + this.form_id_prefix + 'field-wrapper-"][style*="display: none"] [' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '])', this.form_canvas_obj).attr(attribute_bypass, function() { return ws_this.form_bypass_hidden($(this), attribute_source, attribute_replace); });
+			}
+
+			// Rows - Checkbox
+
+			// If field is visible, add validation attributes back that have a bypass data tag
+			if($('[' + attribute_bypass + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"]) [data-row-checkbox]:not([style*="display:none"],[style*="display: none"]) > input[type="checkbox"] [' + attribute_bypass + ']:not(' + attribute_not + ')', this.form_canvas_obj).attr(attribute_source, function() { return ws_this.form_bypass_visible($(this), attribute_bypass); }).removeAttr(attribute_bypass);
+			}
+
+			// If field is not visible, add contain validation attributes, add bypass attributes
+			if($('[' + attribute_source + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-checkbox][style*="display:none"] > input[type="checkbox"][' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + ']), [id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-checkbox][style*="display: none"] > input[type="checkbox"][' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '])', this.form_canvas_obj).attr(attribute_bypass, function() { return ws_this.form_bypass_hidden($(this), attribute_source, attribute_replace); });
+			}
+
+			// Rows - Radio
+
+			// If field is visible, add validation attributes back that have a bypass data tag
+			if($('[' + attribute_bypass + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"]) [data-row-radio]:not([style*="display:none"],[style*="display: none"]) > input[type="radio"] [' + attribute_bypass + ']:not(' + attribute_not + ')', this.form_canvas_obj).attr(attribute_source, function() { return ws_this.form_bypass_visible($(this), attribute_bypass); }).removeAttr(attribute_bypass);
+			}
+
+			// If field is not visible, add contain validation attributes, add bypass attributes
+			if($('[' + attribute_source + ']', this.form_canvas_obj).length) {
+
+				$('[id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-radio][style*="display:none"] > input[type="radio"][' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + ']), [id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-radio][style*="display: none"] > input[type="radio"][' + attribute_source + ']:not(' + attribute_not + ',[' + attribute_bypass + '])', this.form_canvas_obj).attr(attribute_bypass, function() { return ws_this.form_bypass_hidden($(this), attribute_source, attribute_replace); });
+			}
+		}
+
+		// Process custom validity messages - Groups
+		$('[id^="' + this.form_id_prefix + 'group-"]:not([data-wsf-group-hidden])', this.form_canvas_obj).find('[name]:not([type="hidden"]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '-group', false);
+		});
+
+		$('[id^="' + this.form_id_prefix + 'group-"][data-wsf-group-hidden]', this.form_canvas_obj).find('[name]:not([type="hidden"]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '-group', true);
+		});
+
+		// Process custom validity messages - Sections
+		$('[id^="' + this.form_id_prefix + 'section-"]:not([style*="display:none"],[style*="display: none"])', this.form_canvas_obj).find('[name]:not([type="hidden"],[data-hidden-group]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '-section', false);
+		});
+
+		$('[id^="' + this.form_id_prefix + 'section-"][style*="display:none"], [id^="' + this.form_id_prefix + 'section-"][style*="display: none"]').find('[name]:not([type="hidden"]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '-section', true);
+		});
+
+		// Process custom validity messages - Fields
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"])', this.form_canvas_obj).find('[name]:not([type="hidden"],[data-hidden-section],[data-hidden-group]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '', false);
+		});
+
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"][style*="display:none"], [id^="' + this.form_id_prefix + 'field-wrapper-"][style*="display: none"]', this.form_canvas_obj).find('[name]:not([type="hidden"]),[data-static],[data-recaptcha],[data-hcaptcha],[data-turnstile],[data-captchafox]').each(function() {
+
+			ws_this.form_bypass_process($(this), '', true);
+		});
+
+		// Process custom validity messages - Rows - Checkbox
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"]) [data-row-checkbox]:not([style*="display:none"],[style*="display: none"]) input[type="checkbox"]', this.form_canvas_obj).each(function() {
+
+			ws_this.form_bypass_process($(this), '', false);
+		});
+
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-checkbox][style*="display:none"] input[type="checkbox"], [id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-checkbox][style*="display: none"] input[type="checkbox"]', this.form_canvas_obj).each(function() {
+
+			ws_this.form_bypass_process($(this), '', true);
+		});
+
+		// Process custom validity messages - Rows - Radio
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"]:not([style*="display:none"],[style*="display: none"]) [data-row-radio]:not([style*="display:none"],[style*="display: none"]) input[type="radio"]', this.form_canvas_obj).each(function() {
+
+			ws_this.form_bypass_process($(this), '', false);
+		});
+
+		$('[id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-radio][style*="display:none"] input[type="radio"], [id^="' + this.form_id_prefix + 'field-wrapper-"] [data-row-radio][style*="display: none"] input[type="radio"]', this.form_canvas_obj).each(function() {
+
+			ws_this.form_bypass_process($(this), '', true);
+		});
+
+
+		return true;
+	}
+
+	// Form bypass - Attributes
+	$.WS_Form.prototype.form_bypass_attributes = function() {
+
+		return {
+			'required':						{'bypass': 'data-required-bypass', 'not': '[type="hidden"]'},
+			'aria-required':				{'bypass': 'data-aria-required-bypass', 'not': '[type="hidden"]'},
+			'min':							{'bypass': 'data-min-bypass', 'not': '[type="hidden"],[type="range"]'},
+			'max':							{'bypass': 'data-max-bypass', 'not': '[type="hidden"],[type="range"]'},
+			'minlength':					{'bypass': 'data-minlength-bypass', 'not': '[type="hidden"]'},
+			'maxlength':					{'bypass': 'data-maxlength-bypass', 'not': '[type="hidden"]'},
+			'pattern':						{'bypass': 'data-pattern-bypass', 'not': '[type="hidden"]'},
+			'step':							{'bypass': 'data-step-bypass', 'not': '[type="hidden"],[type="range"]', 'replace': 'any'},
+		};
+	}
+
+	// Form bypass - Reset on object back to its original state ready for form_bypass to be reprocessed on it
+	$.WS_Form.prototype.form_bypass_obj_reset = function(obj) {
+
+		var attributes = this.form_bypass_attributes();
+
+		for(var attribute_source in attributes) {
+
+			if(!attributes.hasOwnProperty(attribute_source)) { continue; }
+
+			var attribute_config = attributes[attribute_source];
+
+			var attribute_bypass = attribute_config.bypass;
+
+			if(obj.attr(attribute_bypass + '-group')) {
+
+				obj.attr(attribute_source, obj.attr(attribute_bypass + '-group')).removeAttr(attribute_bypass + '-group');;
+			}
+
+			if(obj.attr(attribute_bypass + '-section')) {
+
+				obj.attr(attribute_source, obj.attr(attribute_bypass + '-section')).removeAttr(attribute_bypass + '-section');
+			}
+
+			if(obj.attr(attribute_bypass)) {
+
+				obj.attr(attribute_source, obj.attr(attribute_bypass)).removeAttr(attribute_bypass);
+			}
+		}
+	}
+
+	// Form bypass - Hidden
+	$.WS_Form.prototype.form_bypass_hidden = function(obj, attribute_source, attribute_replace) {
+
+		// Boolean attribute. Store the name so restore sets required="required".
+		if(attribute_source === 'required') {
+
+			obj.prop('required', false);
+			return 'required';
+		}
+
+		var attribute_source_value = obj.attr(attribute_source);
+
+		if(attribute_replace) {
+
+			obj.attr(attribute_source, attribute_replace);
+
+		} else {
+
+			obj.removeAttr(attribute_source);
+		}
+
+		return attribute_source_value;
+	}
+
+	// Form bypass - Visible
+	$.WS_Form.prototype.form_bypass_visible = function(obj, attribute_bypass) {
+
+		return obj.attr(attribute_bypass);
+	}
+
+	// Form bypass process
+	$.WS_Form.prototype.form_bypass_process = function(obj, attr_suffix, set_hidden) {
+
+		// Get section ID
+		var section_id = this.get_section_id(obj);
+
+		// Get section repeatable index
+		var section_repeatable_index = this.get_section_repeatable_index(obj);
+
+		// Get field ID
+		var field_id = this.get_field_id(obj);
+
+		// Get object row ID (0 if not found)
+		var object_row_id = this.get_field_object_row_id(obj);
+		if(!object_row_id) { object_row_id = 0; }
+
+		// Get object element
+		var obj_el = obj[0];
+
+		if(set_hidden) {
+
+			// Cache custom validation message if set
+			if(
+				obj_el.willValidate &&
+				obj_el.validity &&
+				obj_el.validity.customError &&
+				(obj_el.validationMessage !== '')
+			) {
+				if(typeof this.validation_message_cache[section_id] === 'undefined') { this.validation_message_cache[section_id] = []; }
+				if(typeof this.validation_message_cache[section_id][section_repeatable_index] === 'undefined') { this.validation_message_cache[section_id][section_repeatable_index] = []; }
+				if(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id] === 'undefined') { this.validation_message_cache[section_id][section_repeatable_index][field_id] = []; }
+
+				this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id] = obj_el.validationMessage;
+
+				// Set custom validation message to blank
+				obj_el.setCustomValidity('');
+			}
+
+			// Add data-hidden attribute
+			obj.attr('data-hidden' + attr_suffix, '');
+
+		} else {
+
+			// Recall custom validation message if cached
+			if(
+				obj_el.willValidate &&
+				(typeof this.validation_message_cache[section_id] !== 'undefined') &&
+				(typeof this.validation_message_cache[section_id][section_repeatable_index] !== 'undefined') &&
+				(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id] !== 'undefined') &&
+				(typeof this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id] !== 'undefined')
+			) {
+
+				// Recall custom validation message from cache
+				obj_el.setCustomValidity(this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id]);
+
+				// Delete from cache
+				delete this.validation_message_cache[section_id][section_repeatable_index][field_id][object_row_id];
+			}
+
+			// Remove data-hidden attribute
+			obj.removeAttr('data-hidden' + attr_suffix);
+		}
+	}
+
+	// Form - Input mask
+	$.WS_Form.prototype.form_inputmask = function() {
+
+		var ws_this = this;
+
+		$('[data-inputmask]', this.form_canvas_obj).each(function () {
+
+			// Ensure inputmask is loaded
+			if(typeof $(this).inputmask !== 'undefined') {
+
+				// Initialize inputmask on field. Remove invalid event handler to avoid blur bug.
+				$(this).inputmask().off('invalid');
+
+				// Check for input mask validation
+				if(typeof $(this).attr('data-inputmask-validate') !== 'undefined') {
+
+					// Validate on change
+					$(this).on('change input', function() {
+
+						ws_this.form_inputmask_validate($(this));
+					});
+
+					// Initial validation
+					ws_this.form_inputmask_validate($(this));
+				}
+			}
 		});
 	}
+
+	// Form - Input mask - Validate
+	$.WS_Form.prototype.form_inputmask_validate = function(obj) {
+
+		if(obj.inputmask('isComplete')) {
+
+			this.set_invalid_feedback(obj, '');
+
+			// Input mask runs after date validity on change; clearing feedback here would drop min/max
+			// (and other date rules). Re-run date checks when the mask is satisfied.
+			if(
+				(typeof this.field_date_validity_process === 'function') &&
+				obj.is('input[type="text"][data-date-type]')
+			) {
+
+				this.field_date_validity_process(obj);
+			}
+
+		} else {
+
+			this.set_invalid_feedback(obj);
+		}
+	}
+
 	// Form - Client side validation
 	$.WS_Form.prototype.form_validation = function() {
 
 		// WS Form forms are set with novalidate attribute so we can manage that ourselves
 		var ws_this = this;
 
-		// Remove any existing on events
-		this.form_obj.off();
+		// Disable submit on enter
+		if(!this.get_object_meta_value(this.form, 'submit_on_enter', false)) {
+
+			this.form_obj.on('keydown', ':input:not(textarea)', function(e) {
+
+				if(e.keyCode === 13) {
+
+					e.preventDefault();
+					return false;
+				}
+			});
+
+			// Add to form events reset array
+			this.form_events_reset.push({
+
+				obj: this.form_obj,
+				event: 'keydown'
+			});
+		}
 
 		// On submit
-		this.form_obj.on('submit', function(event) {
+		this.form_obj.on('submit', function(e) {
 
-			// Do not submit form
-			event.preventDefault();
-			event.stopPropagation();
+			e.preventDefault();
+			e.stopPropagation();
 
-			// If form post is locked, return
-			if(ws_this.form_post_locked) { return; }
-
-			// Mark as validated
-			$(this).addClass(ws_this.class_validated);
-
-			// Check validity of form
-			if(ws_this.form_validate($(this))) {
-
-					// Submit form
-					ws_this.form_post('submit');
-			}
+			// Post if form validates
+			ws_this.form_post_if_validated('submit');
 		});
 
-		// On reset
-		this.form_obj.on('reset', function(event) {
+		// Add to form events reset array
+		this.form_events_reset.push({
 
-			// Unmark as validated
-			$(this).removeClass(ws_this.class_validated);
-
+			obj: this.form_obj,
+			event: 'submit'
 		});
 	}
 
-	// Form - Validate (WS Form validation functions)
+	// Form - Post if validated
+	$.WS_Form.prototype.form_post_if_validated = function(post_mode) {
+
+		// Trigger
+		this.trigger(post_mode + '-before');
+
+		// If form post is locked, return
+		if(this.form_post_locked) { return; }
+
+		// Recalculate e-commerce
+		if(
+			this.has_ecommerce &&
+			(typeof this.form_ecommerce_calculate === 'function')
+		) {
+			this.form_ecommerce_calculate();
+		}
+
+		// Mark form as validated
+		this.form_canvas_obj.addClass(this.class_validated);
+
+		// Check validity of form
+		if(this.form_validate(this.form_obj)) {
+
+			// Trigger
+			this.trigger(post_mode + '-validate-success');
+
+			// reCAPTCHA V2 invisible
+			if(this.recaptchas_v2_invisible.length > 0) {
+
+				// Execute (Once reCAPTCHA executes, it calls form_submit)
+				this.recaptcha_v2_invisible_execute();
+
+			// reCAPTCHA V3
+			} else if(this.recaptchas_v3_default.length > 0) {
+
+				// Execute (Once reCAPTCHA executes, it calls form_submit)
+				this.recaptcha_v3_default_execute();
+
+			// hCaptcha
+			} else if(this.hcaptchas_invisible.length > 0) {
+
+				// Execute (Once hCaptcha executes, it calls form_submit)
+				this.hcaptcha_invisible_execute();
+
+			// CaptchaFox
+			} else if(this.captchafoxes_invisible.length > 0) {
+
+				// Execute (Once CaptchaFox executes, it calls form_submit)
+				this.captchafox_invisible_execute();
+
+			} else {
+
+				// Submit form
+				this.form_post(post_mode);
+			}
+
+		} else {
+
+			// Trigger
+			this.trigger(post_mode + '-validate-fail');
+		}
+	}
+
+	// Form - Validate
 	$.WS_Form.prototype.form_validate = function(form) {
 
-		if(typeof(form) === 'undefined') { var form = this.form_obj; }
+		if(typeof form === 'undefined') { form = this.form_obj; }
 
 		// Trigger rendered event
 		this.trigger('validate-before');
 
 		// Tab focussing
-		var group_index_focus_enabled = (this.form.groups.length > 0);
 		var group_index_focus = false;
 		var object_focus = false;
 
@@ -681,42 +1958,112 @@
 		var form_el = form[0];
 
 		// Execute browser validation
+		var ws_this = this;
 		var form_validated = form_el.checkValidity();
 
 		if(!form_validated) {
 
 			// Get all invalid fields
-			var fields_invalid = $(':invalid', form).not('fieldset');
+			this.get_field_elements(form).each(function() {
 
-			if(fields_invalid) {
+				if(ws_this.is_invalid($(this))) {
 
-				// Get first invalid field
-				object_focus = fields_invalid.first();
+					// Found invalid field to focus on
+					object_focus = $(this);
+
+					// Return false to exit the loop
+					return false;
+				}
+			});
+
+			if(object_focus !== false) {
 
 				// Get group index
 				group_index_focus = this.get_group_index(object_focus);
 			}
+
+		} else {
+
+			// Read only fields are skipped by checkValidity()
+			this.get_field_elements(form).each(function() {
+
+				if(!this.readOnly || !ws_this.is_invalid($(this))) { return; }
+
+				form_validated = false;
+				object_focus = $(this);
+				group_index_focus = ws_this.get_group_index(object_focus);
+
+				return false;
+			});
 		}
+
+		if(typeof this.form_validate_captcha === 'function') {
+
+			// reCAPTCHA validation
+			var captcha_validate_return = this.form_validate_captcha(this.recaptchas_v2_default, 'recaptcha', form);
+			if(typeof captcha_validate_return === 'object') {
+
+				form_validated = false;
+				if(object_focus === false) { object_focus = captcha_validate_return.object_focus; }
+				if(group_index_focus === false) { group_index_focus = captcha_validate_return.group_index_focus; }
+			}
+
+			// hCaptcha validation
+			var captcha_validate_return = this.form_validate_captcha(this.hcaptchas_default, 'hcaptcha', form);
+			if(typeof captcha_validate_return === 'object') {
+
+				form_validated = false;
+				if(object_focus === false) { object_focus = captcha_validate_return.object_focus; }
+				if(group_index_focus === false) { group_index_focus = captcha_validate_return.group_index_focus; }
+			}
+
+			// Turnstile validation
+			var captcha_validate_return = this.form_validate_captcha(this.turnstiles_default, 'turnstile', form);
+			if(typeof captcha_validate_return === 'object') {
+
+				form_validated = false;
+				if(object_focus === false) { object_focus = captcha_validate_return.object_focus; }
+				if(group_index_focus === false) { group_index_focus = captcha_validate_return.group_index_focus; }
+			}
+
+			// CaptchaFox validation
+			var captcha_validate_return = this.form_validate_captcha(this.captchafoxes_default, 'captchafox', form);
+			if(typeof captcha_validate_return === 'object') {
+
+				form_validated = false;
+				if(object_focus === false) { object_focus = captcha_validate_return.object_focus; }
+				if(group_index_focus === false) { group_index_focus = captcha_validate_return.group_index_focus; }
+			}
+		}
+
+		// Process accessibility
+		this.form_accessibility();
 
 		// Focus
 		if(!form_validated) {
 
-			// Focus tab
-			if(group_index_focus !== false) { this.group_index_set(group_index_focus); }
-
 			if(object_focus !== false) {
 
 				// Focus object
-	 			if(this.get_object_meta_value(this.form, 'invalid_field_focus', true)) {
+				if(this.get_object_meta_value(this.form, 'invalid_field_focus', true)) {
 
-					object_focus.focus();
+					if(group_index_focus !== false) { 
+
+						this.object_focus = object_focus;
+
+					} else {
+
+						object_focus.trigger('focus');
+					}
 				}
+			}
 
-				// Scroll object
-	 			if(this.get_object_meta_value(this.form, 'invalid_field_scroll', true)) {
-
-					object_focus[0].scrollIntoView();
-				}
+			// Focus tab
+			if(
+				(typeof this.form_tab_group_index_set === 'function') &&
+				(group_index_focus !== false)
+			) {
+				this.form_tab_group_index_set(group_index_focus);
 			}
 		}
 
@@ -727,7 +2074,7 @@
 	}
 
 	// Form - Validate - Real time
-	$.WS_Form.prototype.form_validate_real_time = function(form) {
+	$.WS_Form.prototype.form_validate_real_time = function() {
 
 		var ws_this = this;
 
@@ -740,51 +2087,127 @@
 			var field_type_config = $.WS_Form.field_type_cache[field_type];
 
 			// Get events
-			if(typeof(field_type_config.events) === 'undefined') { continue; }
+			if(typeof field_type_config.events === 'undefined') { continue; }
 			var form_validate_event = field_type_config.events.event;
 
 			// Get field ID
 			var field_id = this.field_data_cache[field_index].id;
 
 			// Check to see if this field is submitted as an array
-			var submit_array = (typeof(field_type_config.submit_array) !== 'undefined') ? field_type_config.submit_array : false;
+			var submit_array = (typeof field_type_config.submit_array !== 'undefined') ? field_type_config.submit_array : false;
 
-			if(submit_array) {
+			// Check to see if field is in a repeatable section
+			var field_wrapper = $('div[data-type][data-id="' + this.esc_selector(field_id) + '"],input[type="hidden"][data-id-hidden="' + this.esc_selector(field_id) + '"]', this.form_canvas_obj);
 
-				var field_obj = $('[name="' + ws_form_settings.field_prefix + field_id + '[]"]', this.form_obj);
+			// Run through each wrapper found (there might be repeatables)
+			field_wrapper.each(function() {
 
-			} else {
+				// Determine section repeatable suffix
+				var section_repeatable_index = $(this).attr('data-repeatable-index');
+				var section_repeatable_suffix = (section_repeatable_index > 0) ? '[' + section_repeatable_index + ']' : '';
 
-				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id);
-			}
+				// Build field selector
+				var field_selector = ((field_type === 'hidden') ? 'input[type="hidden"]' : '') + '[name="' + ws_this.esc_selector(ws_form_settings.field_prefix + field_id + section_repeatable_suffix) + (submit_array ? '[]' : '') + '"]:not([data-init-validate-real-time])';
 
-			if(!field_obj.length) { continue; }
+				// Get field object
+				var field_obj = (field_type === 'hidden') ? $(field_selector, ws_this.form_canvas_obj) : $(field_selector, $(this));
 
-			// Create event (Also run on blur, this prevents the mask component from causing false validation results)
-			field_obj.on(form_validate_event + ' blur', function() {
+				if(field_obj.length) {
 
-				ws_this.form_validate_real_time_process();
+					// Flag so it only initializes once
+					field_obj.attr('data-init-validate-real-time', '');
+
+					// Check if field should be bypassed
+					var event_validate_bypass = (typeof field_type_config.event_validate_bypass !== 'undefined') ? field_type_config.event_validate_bypass : false;
+
+					// Create event (Also run on blur, this prevents the mask component from causing false validation results)
+					field_obj.on(form_validate_event + ' blur', function(e) {
+
+						// Form validation
+						if(!event_validate_bypass) {
+
+							// Run validate real time processing
+							ws_this.form_validate_real_time_process(false, false);
+						}
+
+					});
+				}
 			});
 		}
 
+		// Inline validation on change - Sections
+		$('[data-wsf-section-validated-class]:not([data-wsf-section-validated-class-init])', this.form_canvas_obj).each(function() {
+
+			// Mark as inititalized so it doesn't initialize again
+			$(this).attr('data-wsf-section-validated-class-init', '');
+
+			// On change event
+			$('input:not([type="hidden"]),textarea,select', $(this)).on('change blur', function(e) {
+
+				// Get section wrapper
+				var section_wrapper = $(this).closest('[data-wsf-section-validated-class]');
+
+				// Get field wrapper
+				var field_wrapper = ws_this.get_field_wrapper($(this));
+
+				// If field wrapper found, add validated class
+				if(field_wrapper.length) {
+
+					var validated_class = section_wrapper.attr('data-wsf-section-validated-class');
+
+					field_wrapper.addClass(validated_class).off(e);
+				}
+			});
+		});
+
+		// Inline validation on change - Fields
+		$('[data-wsf-field-validated-class]:not([data-wsf-field-validated-class-init])', this.form_canvas_obj).each(function() {
+
+			// Mark as inititalized so it doesn't initialize again
+			$(this).attr('data-wsf-field-validated-class-init', '');
+
+			// On change event
+			$('input:not([type="hidden"]),textarea,select', $(this)).on('change blur', function(e) {
+
+				// Get field wrapper
+				var field_wrapper = ws_this.get_field_wrapper($(this));
+
+				// If field wrapper found, add validated class and remove redundant attributes
+				if(field_wrapper.length) {
+
+					var validated_class = field_wrapper.attr('data-wsf-field-validated-class');
+
+					field_wrapper.addClass(validated_class).removeAttr('data-wsf-field-validated-class data-wsf-field-validated-class-init').off(e);
+				}
+			});
+		});
+
 		// Initial validation fire
-		this.form_validate_real_time_process();
+		// wsf-validate triggering is forced because initial field set-up (e.g. date fields) could have called this previously
+		this.form_validate_real_time_process(false, true);
 	}
 
-	$.WS_Form.prototype.form_validate_real_time_process = function() {
+	$.WS_Form.prototype.form_validate_real_time_process = function(conditional_initiated, wsf_validate_force) {
 
+		// Validate
 		this.form_valid = this.form_validate_silent(this.form_obj);
 
 		// Check for form validation changes
 		if(
-			(this.form_valid_old === null) ||
-			(this.form_valid_old != this.form_valid)
+			wsf_validate_force ||
+			(
+				((this.form_valid_old === null) || (this.form_valid_old !== this.form_valid)) &&
+				!conditional_initiated
+			)
 		) {
-
 			// Run conditional logic
-			this.form_obj.trigger('wsf-validate');
+			this.form_canvas_obj.trigger('wsf-validate');
 		}
 
+		// Run conditional logic
+		if(!conditional_initiated) { this.form_canvas_obj.trigger('wsf-validate-silent'); }
+
+		// Remember state
 		this.form_valid_old = this.form_valid;
 
 		// Execute hooks and pass form_valid to them
@@ -794,13 +2217,13 @@
 
 			var hook = this.form_validation_real_time_hooks[hook_index];
 
-			if(typeof(hook) === 'undefined') {
+			if(typeof hook === 'undefined') {
 
 				delete(this.form_validation_real_time_hooks[hook_index]);
 
 			} else {
 
-				hook(this.form_valid);
+				hook(this.form_valid, this.form, this.form_id, this.form_instance_id, this.form_obj, this.form_canvas_obj);
 			}
 		}
 
@@ -815,16 +2238,176 @@
 	// Form - Validate - Silent
 	$.WS_Form.prototype.form_validate_silent = function(form) {
 
+		var ws_this = this;
+
 		// Get form as element
 		var form_el = form[0];
 
+		// Accessibility
+		this.form_accessibility(form);
+
 		// Execute browser validation
 		var form_validated = form_el.checkValidity();
-
 		if(!form_validated) { return false; }
+
+		// Read only fields are skipped by checkValidity()
+		var readonly_invalid = false;
+		this.get_field_elements(form).each(function() {
+
+			if(this.readOnly && !ws_this.is_valid($(this))) {
+
+				readonly_invalid = true;
+				return false;
+			}
+		});
+		if(readonly_invalid) { return false; }
 
 
 		return true;
+	}
+
+	// Classes that show invalid feedback when the browser will not (:invalid is never set on read only fields)
+	$.WS_Form.prototype.readonly_invalid_classes = function() {
+
+		if(this.readonly_invalid_class_list) { return this.readonly_invalid_class_list; }
+
+		var classes = ['wsf-invalid'];
+		var feedback = (this.framework && this.framework.fields && this.framework.fields.public && this.framework.fields.public.class_invalid_feedback) ? this.framework.fields.public.class_invalid_feedback : [];
+
+		if(feedback.indexOf('invalid-feedback') !== -1) { classes.push('is-invalid'); }
+		if(feedback.indexOf('form-error') !== -1) { classes.push('is-invalid-input'); }
+
+		this.readonly_invalid_class_list = classes;
+
+		return classes;
+	}
+
+	$.WS_Form.prototype.readonly_invalid_class = function(obj, invalid) {
+
+		var el = obj[0];
+		if(!el || !el.readOnly) { return; }
+
+		var classes = this.readonly_invalid_classes().join(' ');
+
+		if(invalid) {
+
+			obj.addClass(classes);
+
+		} else {
+
+			obj.removeClass(classes);
+		}
+	}
+
+	// Form accessibility
+	$.WS_Form.prototype.form_accessibility = function(obj) {
+
+		var ws_this = this;
+
+		if(typeof obj === 'undefined') { obj = this.form_canvas_obj; }
+
+		// Process ARIA attributes
+
+		// aria-invalid should only be shown when fields are validated
+		// Validated fields have a parent element with the framework validated class
+
+		// If the form is validated, include all fields
+		// Otherwise only include fields within validated groups, sections or fields
+		var selector_prefix = (obj.is(this.selector_validated) ? '' : (this.selector_validated + ' '));
+		var selector = selector_prefix + 'input,' + selector_prefix + 'select,' + selector_prefix + 'textarea';
+		var objs_validated = $(selector, obj).filter(':not([data-hidden],[data-hidden-section],[data-hidden-group],[disabled],[type="hidden"])');
+
+		// We have to use filters to overcome a jQuery bug that causes a syntax error for :invalid in certain browsers)
+		objs_validated.filter('[aria-invalid="true"]').each(function() {
+
+			if(ws_this.is_valid($(this))) {
+
+				ws_this.readonly_invalid_class($(this), false);
+
+				// aria-invalid - Remove
+				$(this).removeAttr('aria-invalid');
+
+				// aria-describedby - Remove invalid feedback ID
+				ws_this.attribute_remove_item($(this), 'aria-describedby', ws_this.get_invalid_feedback_id($(this)));
+
+				// aria-hidden - Add to invalid feedback ID
+				var invalid_feedback_obj = ws_this.get_invalid_feedback_obj($(this));
+				invalid_feedback_obj.attr('aria-hidden', 'true');
+			}
+		});
+
+		objs_validated.filter(':not([aria-invalid="true"])').each(function() {
+
+			if(ws_this.is_invalid($(this))) {
+
+				ws_this.readonly_invalid_class($(this), true);
+
+				// aria-invalid - Add
+				$(this).attr('aria-invalid', 'true');
+
+				// aria-describedby - Add invalid feedback ID
+				ws_this.attribute_add_item($(this), 'aria-describedby', ws_this.get_invalid_feedback_id($(this)));
+
+				// aria-hidden - Remove from invalid feedback ID
+				var invalid_feedback_obj = ws_this.get_invalid_feedback_obj($(this));
+				invalid_feedback_obj.removeAttr('aria-hidden');
+			}
+		});	
+	}
+
+	// Validate any form object
+	$.WS_Form.prototype.object_validate = function(obj) {
+
+		var radio_field_processed = [];		// This ensures correct progress numbers of radios
+
+		if(typeof obj === 'undefined') { return false; }
+
+		var ws_this = this;
+
+		var valid = true;
+
+		// Get fields
+		this.get_field_elements(obj).each(function() {
+
+			// Get field
+			var field = ws_this.get_field($(this));
+			var field_type = field.type;
+
+			// Get repeatable suffix
+			var section_repeatable_index = ws_this.get_section_repeatable_index($(this));
+			var section_repeatable_suffix = (section_repeatable_index > 0) ? '[' + section_repeatable_index + ']' : '';
+
+			// Build field name
+			var field_name = ws_form_settings.field_prefix + ws_this.get_field_id($(this)) + section_repeatable_suffix;
+
+			// Determine field validity based on field type
+			var validity = false;
+			switch(field_type) {
+
+				case 'radio' :
+				case 'price_radio' :
+
+					if(typeof radio_field_processed[field_name] === 'undefined') { 
+
+						validity = ws_this.is_valid($(this));
+
+					} else {
+
+						return;
+					}
+					break;
+
+				default :
+
+					validity = ws_this.is_valid($(this));
+			}
+
+			radio_field_processed[field_name] = true;
+
+			if(!validity) { valid = false; return false; }
+		});
+
+		return valid;
 	}
 
 	// Convert hex color to RGB values
@@ -844,22 +2427,22 @@
 	$.WS_Form.prototype.hex_to_rgb = function(color) {
 
 		// If empty, return false
-		if(color == '') { return false; }
+		if(color === '') { return false; }
 
 		// Does color have a hash?
-		var color_has_hash = (color[0] == '#');
+		var color_has_hash = (color[0] === '#');
 
 		// Check
-		if(color_has_hash && (color.length != 7)) { return false; }
-		if(!color_has_hash && (color.length != 6)) { return false; }
+		if(color_has_hash && (color.length !== 7)) { return false; }
+		if(!color_has_hash && (color.length !== 6)) { return false; }
 
 		// Strip hash
-		var color = color_has_hash ? color.substr(1) : color;
+		var color = color_has_hash ? color.slice(1) : color;
 
 		// Get RGB values
-		var r = parseInt(color.substr(0,2), 16);
-		var g = parseInt(color.substr(2,2), 16);
-		var b = parseInt(color.substr(4,2), 16);
+		var r = parseInt(color.substring(0, 2), 16);
+		var g = parseInt(color.substring(2, 4), 16);
+		var b = parseInt(color.substring(4, 6), 16);
 
 		return {'r': r, 'g': g, 'b': b};
 	}
@@ -880,7 +2463,7 @@
 		var max = Math.max(r, g, b), min = Math.min(r, g, b);
 		var h, s, l = (max + min) / 2;
 
-		if(max == min){
+		if(max === min){
 	
 			h = s = 0;
 	
@@ -901,885 +2484,1016 @@
 		return {'h': h, 's': s, 'l': l};
 	}
 
-	$.WS_Form.prototype.conditional_process_actions = function(actions, type) {
+	$.WS_Form.prototype.group_fields_reset = function(group_id, field_clear) {
 
-		var actions_processed = 0;
-		var process_required = false;
+		if(typeof this.group_data_cache[group_id] === 'undefined') { return false; }
 
-		for(var action_index in actions) {
+		// Get group
+		var group = this.group_data_cache[group_id];
+		if(typeof group.sections === 'undefined') { return false; }
 
-			if(!actions.hasOwnProperty(action_index)) { continue; }
+		// Get all fields in group
+		var sections = group.sections;
 
-			var action_single = actions[action_index];
+		for(var section_index in sections) {
 
-			// Check integrity of action
-			if(!this.conditional_action_check(action_single)) { continue; }
+			if(!sections.hasOwnProperty(section_index)) { continue; }
 
-			// Read action data
-			var object = action_single['object'];
-			var object_id = action_single['object_id'];
-			var object_row_id = (typeof action_single['object_row_id'] === 'undefined') ? false : action_single['object_row_id'];
-			if(object_row_id < 0) { object_row_id = false; }
-			var action = action_single['action'];
-			var value = (typeof action_single['value'] === 'undefined') ? false : this.parse_variables_process(action_single['value']);
-			var debug_action_value = value;
-			var field_name = ws_form_settings.field_prefix + object_id;
+			var section = sections[section_index];
 
-			// Build selectors
-
-			// Object wrapper
-			switch(object) {
-
-				case 'form' :
-
-					var obj_wrapper = this.form_obj;
-					var obj = this.form_obj;
-					break;
-
-				case 'field' :
-
-					var object_selector_wrapper = '#' + this.form_id_prefix + object + '-wrapper-' + object_id;
-					var obj_wrapper = $(object_selector_wrapper);
-					var object_selector = '#' + this.form_id_prefix + object + '-' + object_id;
-					var obj = $(object_selector);
-					break;
-
-				default :
-
-					var object_selector_wrapper = '#' + this.form_id_prefix + object + '-' + object_id;
-					var obj_wrapper = $(object_selector_wrapper);
-					var object_selector = '#' + this.form_id_prefix + object + '-' + object_id;
-					var obj = $(object_selector);
-
-			}
-
-			// Row
-			if(object_row_id !== 0) {
-
-				var object_selector_row = '#' + this.form_id_prefix + object + '-' + object_id + '-' + object_row_id;
-				var obj_row = $(object_selector_row);
-			}
-
-			switch(action) {
-
-				// Set value
-				case 'value' :
-				case 'value_number' :
-				case 'value_datetime' :
-				case 'value_color' :
-				case 'value_tel' :
-				case 'value_number' :
-				case 'value_email' :
-				case 'value_textarea' :
-
-					var field_trigger = (obj.val() != value);
-					obj.val(value);
-					if(field_trigger) { obj.trigger('change').trigger('input').trigger('keyup'); }
-					break;
-
-				// Set HTML
-				case 'html' :
-				case 'text_editor' :
-
-					obj_wrapper.html(value);
-					break;
-
-				// Set button label
-				case 'button_html' :
-
-					obj.html(value);
-					break;
-
-				// Add class (Wrapper)
-				case 'class_add_wrapper' :
-
-					obj_wrapper.addClass(value);
-					debug_action_value = this.language('debug_action_added');
-					break;
-
-				// Remove class
-				case 'class_remove_wrapper' :
-
-					obj_wrapper.removeClass(value);
-					debug_action_value = this.language('debug_action_removed');
-					break;
-
-				// Add class (Wrapper)
-				case 'class_add_field' :
-
-					if(object_row_id) { obj_row.addClass(value); } else { obj.addClass(value); }
-					debug_action_value = this.language('debug_action_added');
-					break;
-
-				// Remove class
-				case 'class_remove_field' :
-
-					if(object_row_id) { obj_row.removeClass(value); } else { obj.removeClass(value); }
-					debug_action_value = this.language('debug_action_removed');
-					break;
-				// Select an option
-				case 'value_row_select' :
-
-					obj.find('option:enabled[data-id="' + object_row_id + '"]').prop('selected',false).prop('selected',true);
-					debug_action_value = this.language('debug_action_selected');
-					break;
-
-				// Deselect an option
-				case 'value_row_deselect' :
-
-					obj.find('option:enabled[data-id="' + object_row_id + '"]').prop('selected',true).prop('selected',false);
-					debug_action_value = this.language('debug_action_deselected');
-					break;
-
-				// Unselect all options (Reset)
-				case 'value_row_reset' :
-
-					obj.find('option:enabled').prop('selected',true).prop('selected',false);
-					debug_action_value = this.language('debug_action_reset');
-					break;
-
-				// Check/uncheck a checkbox or radio
-				case 'value_row_check' :
-				case 'value_row_uncheck' :
-
-					$(object_selector_row + ':enabled').prop('checked',(action == 'value_row_check'));
-					debug_action_value = this.language('debug_action_' + ((action == 'value_row_check') ? 'checked' : 'unchecked'));
-					break;
-
-				// Set required on a checkbox or radio
-				case 'value_row_required' :
-				case 'value_row_not_required' :
-
-					obj_row.prop('required',(action == 'value_row_required'));
-					debug_action_value = this.language('debug_action_' + ((action == 'value_row_required') ? 'required' : 'not_required'));
-					process_required = true;
-					break;
-
-				// Set disabled on a checkbox or radio
-				case 'value_row_disabled' :
-				case 'value_row_not_disabled' :
-
-					obj_row.attr('disabled',(action == 'value_row_disabled'));
-					debug_action_value = this.language('debug_action_' + ((action == 'value_row_disabled') ? 'disabled' : 'enabled'));
-					break;
-
-				// Set visible on a checkbox or radio
-				case 'value_row_visible' :
-				case 'value_row_not_visible' :
-
-					if(action === 'value_row_not_visible') { obj_row.parent().hide(); } else { obj_row.parent().show(); }
-					debug_action_value = this.language('debug_action_' + ((action == 'value_row_not_visible') ? 'hide' : 'show'));
-					break;
-
-				// Focus on a checkbox or radio
-				case 'value_row_focus' :
-
-					obj_row.focus();
-					debug_action_value = this.language('debug_action_focussed');
-					break;
-
-				// Add class
-				case 'value_row_class_add' :
-
-					obj_row.addClass(value);
-					debug_action_value = this.language('debug_action_added');
-					break;
-
-				// Remove class
-				case 'value_row_class_remove' :
-
-					obj_row.removeClass(value);
-					debug_action_value = this.language('debug_action_removed');
-					break;
-
-				// Set custom validity
-				case 'value_row_set_custom_validity' :
-
-					// Custom invalid feedback text
-					var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + object_id + '-' + object_row_id);
-
-					// Set invalid feedback
-					this.set_invalid_feedback(obj_row, invalid_feedback_obj, value, object_id, object_row_id);
-
-					break;
-
-				// Set visibility
-				case 'visibility' :
-
-					switch(object) {
-
-						// Field / section visibility
-						case 'section' :
-						case 'field' :
-
-							if(value === 'off') {
-
-								// Hide object
-								obj_wrapper.hide();
-
-								// Process fields that are disabled
-								if(object == 'section') { this.visibility_toggle(object_id, false, false); }
-								if(object == 'field') { this.visibility_toggle(false, object_id, false); }
-
-							} else {
-
-								// Show object
-								obj_wrapper.show();
-
-								// Process fields that are disabled
-								if(object == 'section') { this.visibility_toggle(object_id, false, true); }
-								if(object == 'field') { this.visibility_toggle(false, object_id, true); }
-
-								// Redraw signatures for section objects
-								if(object == 'section') { this.signatures_redraw(false, object_id); }
-								if(object == 'field') { this.signatures_redraw(false, false, object_id); }
-							}
-
-							debug_action_value = this.language('debug_action_' + ((value == 'off') ? 'hide' : 'show'));
-							break;
-					}
-
-					break;
-
-				// Disable
-				case 'disabled' :
-
-					switch(object) {
-
-						case 'section' :
-
-							// For sections, we need to look for a fieldset
-							$('fieldset', obj_wrapper).first().prop('disabled', (value == 'on'));
-							break;
-
-						case 'field' :
-
-							obj.prop('disabled', (value == 'on'));
-
-							var class_disabled_array = this.get_field_value_fallback(obj_wrapper.attr('data-type'), false, 'class_disabled', false);
-
-							if(value == 'on') {
-
-								if(class_disabled_array !== false) { obj.addClass(class_disabled_array.join(' ')); }
-								obj.css({'pointer-events': 'none'});
-
-							} else {
-
-								if(class_disabled_array !== false) { obj.removeClass(class_disabled_array.join(' ')); }
-								obj.attr('style', '');
-							}
-
-							break;
-					}
-
-					debug_action_value = this.language('debug_action_' + ((value == 'on') ? 'disabled' : 'enabled'));
-					break;
-
-				// Required
-				case 'required' :
-
-					// Get field data
-					var field = this.field_data_cache[object_id];
-					switch(field.type) {
-
-						case 'radio' :
-						case 'price_radio' :
-
-							$('[name="' + field_name + '[]"]').prop('required', (value == 'on'));
-							break;
-
-						default :
-
-							obj.prop('required', (value == 'on'));
-					}
-
-					debug_action_value = this.language('debug_action_' + ((value == 'on') ? 'required' : 'not_required'));
-					process_required = true;
-					break;
-
-				// Required - Signature
-				case 'required_signature' :
-
-					obj.attr('required', (value == 'on'));
-					var signature = (typeof(this.signatures_by_name[field_name]) !== 'undefined') ? this.signatures_by_name[field_name] : false;
-					if(signature !== false) { signature.required = (value == 'on'); }
-					debug_action_value = this.language('debug_action_' + ((value == 'on') ? 'required' : 'not_required'));
-					process_required = true;
-					break;
-
-				// Read only
-				case 'readonly' :
-
-					obj.prop('readonly', (value == 'on'));
-					debug_action_value = this.language('debug_action_' + ((value == 'on') ? 'read_only' : 'not_read_only'));
-					break;
-
-				// Set custom validity
-				case 'set_custom_validity' :
-
-					// Custom invalid feedback text
-					var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + object_id);
-
-					// Set invalid feedback
-					this.set_invalid_feedback(obj, invalid_feedback_obj, value, object_id);
-
-					break;
-
-				// Click
-				case 'click' :
-
-					switch(object) {
-
-						// Tab click
-						case 'group' :
-
-							var tab_selector = '[href="#' + this.form_id_prefix + 'tab-content-' + object_id + '"]';
-							$(tab_selector).click();
-							break;
-
-						// Field click
-						case 'field' :
-
-							obj.click();
-							break;
-					}
-
-					debug_action_value = this.language('debug_action_clicked');
-					break;
-
-				// Focus
-				case 'focus' :
-
-					obj.focus();
-					debug_action_value = this.language('debug_action_focussed');
-
-					break;
-
-				// Action - Run
-				case 'action_run' :
-
-					if(this.conditional_actions_run_save.indexOf(object_id) === -1) {
-
-						this.form_post('action', object_id);
-					}
-					break;
-
-				// Action - Enable on save
-				case 'action_run_on_save' :
-
-					if(this.conditional_actions_run_save.indexOf(object_id) === -1) {
-						this.conditional_actions_run_save.push(object_id);
-					}
-					break;
-
-				// Action - Enable on submit
-				case 'action_run_on_submit' :
-
-					if(this.conditional_actions_run_submit.indexOf(object_id) === -1) {
-						this.conditional_actions_run_submit.push(object_id);
-					}
-					break;
-
-				// Action - Disable on save
-				case 'action_do_not_run_on_save' :
-
-					var object_id_index = this.conditional_actions_run_save.indexOf(object_id);
-					if (object_id_index !== -1) this.conditional_actions_run_save.splice(object_id_index, 1);
-					break;
-
-				// Action - Disable on submit
-				case 'action_do_not_run_on_submit' :
-
-					var object_id_index = this.conditional_actions_run_submit.indexOf(object_id);
-					if (object_id_index !== -1) this.conditional_actions_run_submit.splice(object_id_index, 1);
-					break;
-
-				// Run JavaScript
-				case 'javascript' :
-
-					eval(value);
-					break;
-
-				// Form - Save
-				case 'form_save' :
-
-					this.form_post('save');
-					break;
-
-				// Form - Submit
-				case 'form_submit' :
-
-					this.form_obj.submit();
-					break;
-			}
-
-			actions_processed++;
-
-			if($.WS_Form.debug_rendered) {
-
-				// Build action description for debug
-				switch(object) {
-
-					case 'form' :
-
-						var object_single_type = this.language('debug_action_form');
-						var object_single_label = this.language('debug_action_form');
-						break;
-
-					case 'group' :
-
-						var object_single = this.group_data_cache[object_id];
-						var object_single_type = this.language('debug_action_group');
-						var object_single_label = object_single.label;
-						break;
-
-					case 'section' :
-
-						var object_single = this.section_data_cache[object_id];
-						var object_single_type = this.language('debug_action_section');
-						var object_single_label = object_single.label;
-						break;
-
-					case 'field' :
-
-						var object_single = this.field_data_cache[object_id];
-						var object_single_type = object_single.type;
-						var object_single_label = object_single.label;
-						break;
-
-					case 'action' :
-
-						var object_single = this.action_data_cache[object_id];
-						var object_single_type = this.language('debug_action_action');
-						var object_single_label = object_single.label;
-						break;
-				}
-
-				var conditional_settings = $.WS_Form.settings_form.conditional;
-				var conditional_settings_objects = conditional_settings.objects;
-				var conditional_settings_actions = conditional_settings_objects[object]['action'];
-				var conditional_settings_action = conditional_settings_actions[action];
-
-				var action_description = conditional_settings_action.text.toUpperCase();
-				if(typeof conditional_settings_action.values !== 'undefined') {
-
-					if(typeof conditional_settings_action.values === 'object') {
-
-						if(typeof conditional_settings_action.values[value] !== 'undefined') {
-
-							debug_action_value = conditional_settings_action.values[value].text;
-						}
-					}
-				}
-
-				var log_description = '<strong>[' + this.html_encode(object_single_label) + '] ' + action_description + (((debug_action_value !== false) && (debug_action_value != '')) ? " '" + this.html_encode(debug_action_value) + "'" : '') + '</strong> (' + this.language('debug_action_type') + ': ' + object_single_type + ' | ID: ' + object_id + (object_row_id ? ' | ' + this.language('debug_action_row') + ' ID: ' + object_row_id : '') + ')';
-
-				this.log('log_conditional_action_' + type, log_description, 'conditional');
-			}
-		}
-
-		if(actions_processed == 0) {
-
-			this.log('log_conditional_action_not_found_' + type, '', 'conditional');
-		}
-
-		if(process_required) {
-
-			this.form_required();
+			this.section_fields_reset(section.id, field_clear, false);
 		}
 	}
 
-	$.WS_Form.prototype.conditional_logic_previous = function(accumulator, value, logic_previous) {
+	$.WS_Form.prototype.section_fields_reset = function(section_id, field_clear, section_repeatable_index) {
 
-		switch(logic_previous) {
+		if(typeof this.section_data_cache[section_id] === 'undefined') { return false; }
 
-			// OR
-			case '||' :
+		// Get section
+		var section = this.section_data_cache[section_id];
+		if(typeof section.fields === 'undefined') { return false; }
 
-				accumulator |= value;
-				break;
+		// Get all fields in section
+		var fields = section.fields;
 
-			// AND
-			case '&&' :
+		for(var field_index in fields) {
 
-				accumulator &= value;
-				break;
+			if(!fields.hasOwnProperty(field_index)) { continue; }
+
+			var field = fields[field_index];
+			var field_id = field.id;
+
+			if(section_repeatable_index === false) {
+
+				var object_selector_wrapper = '[id^="' + this.esc_selector(this.form_id_prefix + 'field-wrapper-' + field_id) + '"][data-id="' + this.esc_selector(field.id) + '"]';
+
+			} else {
+
+				var object_selector_wrapper = '#' + this.form_id_prefix + 'field-wrapper-' + field_id + '-repeat-' + section_repeatable_index;
+			}
+
+			var obj_wrapper = $(object_selector_wrapper, this.form_canvas_obj);
+
+			this.field_reset(field_id, field_clear, obj_wrapper);
 		}
-
-		return accumulator;
 	}
 
-	// Check integrity of a condition
-	$.WS_Form.prototype.conditional_condition_check = function(condition) {
-
-		// Check condition structure
-		if(typeof condition.id === 'undefined') { return false; }
-		if(typeof condition.object === 'undefined') { return false; }
-		if(typeof condition.object_id === 'undefined') { return false; }
-		if(typeof condition.object_row_id === 'undefined') { return false; }
-		if(typeof condition.logic === 'undefined') { return false; }
-		if(typeof condition.value === 'undefined') { return false; }
-		if(typeof condition.case_sensitive === 'undefined') { return false; }
-		if(typeof condition.logic_previous === 'undefined') { return false; }
-
-		// Check condition variables
-		if(condition.id == '') { return false; }
-		if(condition.id == 0) { return false; }
-		if(condition.object == '') { return false; }
-		if(condition.object_id == '') { return false; }
-		if(condition.logic == '') { return false; }
-
-		return true;
-	}
-
-	// Check integrity of an action
-	$.WS_Form.prototype.conditional_action_check = function(action) {
-
-		// Check action structure
-		if(typeof action.object === 'undefined') { return false; }
-		if(typeof action.object_id === 'undefined') { return false; }
-		if(typeof action.action === 'undefined') { return false; }
-
-		// Check action variables
-		if(action.object == '') { return false; }
-		if(action.object_id == '') { return false; }
-		if(action.action == '') { return false; }
-
-		return true;
-	}
-
-	// Group - Tabs - Init
-	$.WS_Form.prototype.form_tabs = function() {
-
-		if(this.form.groups.length <= 1) { return false; }
+	$.WS_Form.prototype.field_reset = function(field_id, field_clear, obj_wrapper) {
 
 		var ws_this = this;
 
-		// Get tab index cookie if settings require it
-		var index = (this.get_object_meta_value(this.form, 'cookie_tab_index')) ? this.cookie_get('tab_index', 0) : 0;
+		if(typeof obj_wrapper === 'undefined') { obj_wrapper = false; }
 
-		// If we are using the WS Form framework, then we need to run our own tabs script
-		if($.WS_Form.settings_plugin.framework == ws_form_settings.framework_admin) {
+		if(typeof this.field_data_cache[field_id] === 'undefined') { return; }
 
-			var tabs_obj = $('.wsf-group-tabs', this.form_obj);
+		var field = this.field_data_cache[field_id];
 
-			// Destroy tabs (Ensures subsequent calls work)
-			if(tabs_obj.hasClass('wsf-tabs')) { this.tabs_destroy(); }
+		var field_type_config = $.WS_Form.field_type_cache[field.type];
+		var trigger_action = (typeof field_type_config.trigger !== 'undefined') ? field_type_config.trigger : 'change';
 
-			// Init tabs
-			this.tabs(tabs_obj, { active: index });
+		switch(field.type) {
 
-		} else {
+			case 'select' :
+			case 'price_select' :
 
-			// Set active tab
-			this.group_index_set(index);
+				$('option', obj_wrapper).each(function() {
+
+					var selected_new = field_clear ? false : $(this).prop('defaultSelected');
+					var trigger = $(this).prop('selected') !== selected_new;
+					$(this).prop('selected', selected_new);
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
+				break;
+
+			case 'checkbox' :
+			case 'price_checkbox' :
+
+				$('input[type="checkbox"]', obj_wrapper).each(function() {
+
+					var checked_new = field_clear ? false : $(this).prop('defaultChecked');
+					var trigger = $(this).prop('checked') !== checked_new;
+					$(this).prop('checked', checked_new);
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
+				break;
+
+			case 'radio' :
+			case 'price_radio' :
+
+				$('input[type="radio"]', obj_wrapper).each(function() {
+
+					var checked_new = field_clear ? false : $(this).prop('defaultChecked');
+					var trigger = $(this).prop('checked') !== checked_new;
+					$(this).prop('checked', checked_new);
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
+				break;
+
+			case 'textarea' :
+
+				$('textarea', obj_wrapper).each(function() {
+
+					var val_new = field_clear ? '' : $(this).prop('defaultValue');
+					var trigger = $(this).val() !== val_new;
+					$(this).val(val_new);
+					if(typeof ws_this.textarea_set_value === 'function') { ws_this.textarea_set_value($(this), val_new); }
+					if(trigger) { $(this).trigger('change'); }
+				});
+				break;
+
+			case 'color' :
+
+				$('input', obj_wrapper).each(function() {
+
+					var val_new = field_clear ? '' : $(this).prop('defaultValue');
+					var trigger = $(this).val() !== val_new;
+					$(this).val(val_new);
+					if(trigger) {
+						$(this).trigger('change');
+
+						if(typeof Coloris !== 'undefined') {
+
+							$(this)[0].dispatchEvent(new Event('input', { bubbles: true }));
+						}
+					}
+				});
+				break;
+
+			case 'hidden' :
+
+				// Hidden fields don't have a wrapper so the obj_wrapper is the field. You cannot use the defaultValue property on hidden fields as it gets update when val() is used, so we use data-default-value attribute instead.
+				var val_new = field_clear ? '' : obj_wrapper.attr('data-default-value');
+				var trigger = obj_wrapper.val() !== val_new;
+				obj_wrapper.val(val_new);
+				if(trigger) { obj_wrapper.trigger(trigger_action); }
+				break;
+
+			case 'googlemap' :
+
+				$('input', obj_wrapper).each(function() {
+
+					var val_new = field_clear ? '' : $(this).attr('data-default-value');
+					var trigger = $(this).val() !== val_new;
+					$(this).val(val_new);
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
+				break;
+
+			case 'file' :
+
+				// Regular file uploads
+				$('input[type="file"]', obj_wrapper).each(function() {
+
+					var trigger = $(this).val() !== '';
+					$(this).val('');
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
+
+				if(
+					(typeof ws_this.form_file_dropzonejs_populate === 'function') &&
+					(typeof Dropzone !== 'undefined')
+				) {
+
+
+					$('input[data-file-type="dropzonejs"]', obj_wrapper).each(function() {
+
+						var val_old = $(this).val();
+
+						ws_this.form_file_dropzonejs_populate($(this), field_clear);
+
+						if($(this).val() !== val_old) { $(this).trigger(trigger_action); }
+					});
+				}
+
+				break;
+
+			default :
+
+				$('input', obj_wrapper).each(function() {
+
+					var val_new = field_clear ? '' : $(this).prop('defaultValue');
+					var trigger = $(this).val() !== val_new;
+					$(this).val(val_new);
+					if(trigger) { $(this).trigger(trigger_action); }
+				});
 		}
-
-		// Set up on click event for each tab
-		$('[href^="#' + this.form_id_prefix + 'tab-content-"]').click(function () {
-
-			var tab_index = $(this).parent().index();
-
-			// Save current tab index to cookie
-			if(ws_this.get_object_meta_value(ws_this.form, 'cookie_tab_index')) {
-
-				ws_this.cookie_set('tab_index', tab_index);
-			}
-
-		});
 	}
 
-	// Form - Submit
-	$.WS_Form.prototype.form_post = function(post_mode, action_id) {
+	// Form - Post
+	$.WS_Form.prototype.form_post = function(post_mode, row_id_filter) {
 
-		if(typeof post_mode == 'undefined') { var post_mode = 'save'; }
-		if(typeof action_id == 'undefined') { var action_id = 0; }
+		if(typeof post_mode === 'undefined') { post_mode = 'save'; }
+		if(typeof row_id_filter === 'undefined') { row_id_filter = 0; }
 
 		// Determine if this is a submit
-		var submit = (post_mode == 'submit');
+		var submit = (post_mode === 'submit');
 
 		// Trigger post mode event
 		this.trigger(post_mode);
 
 		var ws_this = this;
 
+		// Build form data
+		this.form_add_hidden_input('wsf_form_id', this.form_id);
+		this.form_add_hidden_input('wsf_hash', this.hash);
+		if(ws_form_settings.wsf_nonce) {
+
+			this.form_add_hidden_input(ws_form_settings.wsf_nonce_field_name, ws_form_settings.wsf_nonce);
+		}
+
+
+		if((typeof ws_form_settings.post_id !== 'undefined') && (ws_form_settings.post_id > 0)) {
+
+			this.form_add_hidden_input('wsf_post_id', ws_form_settings.post_id);
+		}
+
+		// Post mode
+		this.form_add_hidden_input('wsf_post_mode', post_mode);
+
+		// Work out which fields are hidden
+		var hidden_array = $('[data-hidden],[data-hidden-section],[data-hidden-group]', this.form_canvas_obj).filter(':not([data-hidden-bypass])').map(function() {
+
+			// Get name
+			var name = $(this).attr('name');
+			if(typeof name === 'undefined') {
+
+				var name = $(this).attr('data-name');
+				if(typeof name === 'undefined') {
+
+					return '';
+				}
+			}
+
+			// Strip brackets (For select, radio and checkboxes)
+			name = name.replace('[]', '');
+
+			// For radio and checkboxes, we should only mark it as hidden if all the rows are hidden
+			switch(ws_this.get_field_type($(this))) {
+
+				case 'checkbox' :
+				case 'price_checkbox' :
+
+					if(ws_this.get_checkbox_row_count($(this))) { return ''; }
+					break;
+
+				case 'radio' :
+				case 'price_radio' :
+
+					if(ws_this.get_radio_row_count($(this))) { return ''; }
+					break;
+			}
+
+			return name;
+
+		}).get();
+		hidden_array = hidden_array.filter(function(value, index, self) { 
+
+			return (
+
+				(self.indexOf(value) === index) &&
+				(value !== '')
+			);
+		});
+		var hidden = hidden_array.join();
+		this.form_add_hidden_input('wsf_hidden', hidden);
+
+		// Work out which required fields to bypass (because they are hidden) or no longer required because of conditional logic
+		var bypass_required_array = $('[data-required-bypass],[data-required-bypass-section],[data-required-bypass-group],[data-conditional-logic-bypass]', this.form_canvas_obj).map(function() {
+
+			// Get name
+			var name = $(this).attr('name');
+
+			// Strip brackets (For select, radio and checkboxes)
+			name = name.replace('[]', '');
+
+			return name;
+
+		}).get();
+		bypass_required_array = bypass_required_array.filter(function(value, index, self) { 
+
+			return self.indexOf(value) === index;
+		});
+		var bypass_required = bypass_required_array.join();
+		this.form_add_hidden_input('wsf_bypass_required', bypass_required);
+
+		// Submit hidden fields (from wsf_submit_hidden_fields hook)
+		if(this.form.submit_hidden_fields && (typeof this.form.submit_hidden_fields === 'object')) {
+
+			for(var submit_hidden_field_index in this.form.submit_hidden_fields) {
+
+				if(!this.form.submit_hidden_fields.hasOwnProperty(submit_hidden_field_index)) { continue; }
+
+				var submit_hidden_field = this.form.submit_hidden_fields[submit_hidden_field_index];
+
+				// Check for minimum requirements
+				if(
+					(typeof submit_hidden_field.name === 'undefined') ||
+					(typeof submit_hidden_field.value === 'undefined') ||
+					(typeof submit_hidden_field.type === 'undefined')
+				) {
+					continue;
+				}
+
+				// Process by type
+				switch(submit_hidden_field.type) {
+
+					case 'local_storage' :
+
+						submit_hidden_field.value = this.local_storage_get_raw(submit_hidden_field.value);
+						break;
+				}
+
+				// Check for ID
+				if(typeof submit_hidden_field.id === 'undefined') {
+
+					submit_hidden_field.id = false;
+				}
+
+				// Check for attributes
+				if(typeof submit_hidden_field.attributes === 'undefined') {
+
+					submit_hidden_field.attributes = false;
+				}
+
+				// Add hidden field
+				this.form_add_hidden_input(
+
+					submit_hidden_field.name,
+					submit_hidden_field.value,
+					submit_hidden_field.id,
+					submit_hidden_field.attributes
+				);
+			}
+		}
+
+
+		// Do not run AJAX
+		if(
+			submit &&
+			(row_id_filter === 0) &&
+			(this.form_ajax === false)
+		) {
+
+			// We're done!
+			this.form_hash_clear();
+			this.trigger(post_mode + '-complete');
+			this.trigger('complete');
+			return;
+		}
+
 		// Lock form
-		this.form_post_lock();
+		this.form_post_lock('progress', false, false, true);
+
+		// Show loader
+		if(typeof this.form_loader_show === 'function') { this.form_loader_show(post_mode); }
+
+		// Trigger
+		ws_this.trigger(post_mode + '-before-ajax');
 
 		// Build form data
 		var form_data = new FormData(this.form_obj[0]);
-		form_data.append('id', this.form_obj.attr('data-id'));
-		form_data.append('hash', this.hash);
-		form_data.append('duration', Math.round((new Date().getTime() - this.date_start) / 1000));
 
-		// Reset date start
-		if(post_mode == 'submit') {
+		// Row ID filter (Inject into form_data so that it doesn't stay on the form)
+		if(row_id_filter > 0) {
 
-			this.date_start = false;
-			this.cookie_set('date_start', false, false);
-			this.form_timer();
+			form_data.append('wsf_row_id_filter', row_id_filter);
 		}
 
-		if((typeof(ws_form_settings.post_id) !== 'undefined') && (ws_form_settings.post_id > 0)) {
+		// If this is not a submit, there are some form data elements we should remove to avoid conflicting with WooCommerce
+		if(post_mode !== 'submit') {
 
-			form_data.append('post_id', ws_form_settings.post_id);
+			// WooCommerce
+			form_data.delete('quantity');
+			form_data.delete('add-to-cart');
+			form_data.delete('product_id');
+			form_data.delete('variation_id');
 		}
 
-		// Work out which required fields to skip
-		var form_field_bypass = $('[formnovalidate]').map(function() {
+		// ITI tel field processing
+		if(typeof this.form_tel_post === 'function') { this.form_tel_post(form_data); }
 
-			// Signature canvases use data-name instead of name
-			var name = ($(this).attr('data-name')) ? $(this).attr('data-name') : $(this).attr('name');
-			return name;
+		// Media capture
+		if(typeof this.form_media_capture_post === 'function') { this.form_media_capture_post(form_data); }
 
-		}).get().join();
-		form_data.append('bypass', form_field_bypass);
+		// Call API
+		this.api_call('submit', 'POST', form_data, function(response) {
 
-		// Post mode
-		form_data.append('post_mode', post_mode);
+			// Reset captchas on submit (don't do this on save as it can break immediate resubmits such as Stripe)
+			if(submit) {
 
-		// Action ID
-		if(action_id > 0) {
+				// Reset reCAPTCHA
+				if(typeof ws_this.recaptcha_reset === 'function') { ws_this.recaptcha_reset(); }
 
-			form_data.append('action_id', action_id);
-		}
+				// Reset hCaptcha
+				if(typeof ws_this.hcaptcha_reset === 'function') { ws_this.hcaptcha_reset(); }
 
-		// Safari bug fix (Empty file fields cause Safari to bug out)
-		$('input[type=file]', this.form_obj).each(function() {
+				// Reset Turnstile
+				if(typeof ws_this.turnstile_reset === 'function') { ws_this.turnstile_reset(); }
 
-			var files = $(this).prop('files');
-
-			if(files != undefined && files.length <= 0) { form_data.delete($(this).attr('name')); }
-		});
-
- 		this.api_call('submit', 'POST', form_data, function(response) {
-
- 			// Success
-			ws_this.form_post_unlock();
+				// Reset CaptchaFox
+				if(typeof ws_this.captchafox_reset === 'function') { ws_this.captchafox_reset(); }
+			}
 
 			// Check for validation errors
-			var error_validation = (typeof(response.error_validation) !== 'undefined') && response.error_validation;
+			var error_validation = (typeof response.error_validation !== 'undefined') && response.error_validation;
 
 			// Check for errors
 			var errors = (
 
-				(typeof(response.data) !== 'undefined') &&
-				(typeof(response.data.errors) !== 'undefined') &&
+				(typeof response.data !== 'undefined') &&
+				(typeof response.data.errors !== 'undefined') &&
 				response.data.errors.length
 			);
 
- 			// Check for form reload on submit
- 			if(
- 				(submit && !error_validation && !errors && ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true))
- 			) {
+			var action_redirect_found = false;
+
+			// Is a redirect action about to run?
+			if(
+				(typeof response.data === 'object') &&
+				(typeof response.data.js === 'object')
+			) {
+
+				var js_actions = response.data.js;
+
+				for(var js_actions_index in js_actions) {
+
+					if(!js_actions.hasOwnProperty(js_actions_index)) { continue; }
+
+					var js_action = js_actions[js_actions_index];
+
+					var action = ws_this.js_action_get_parameter(js_action, 'action');
+
+					if(action === 'redirect') {
+
+						action_redirect_found = true;
+						break;
+					}
+				}
+			}
+
+			if(!action_redirect_found) {
+
+				// If response is invalid or form is being saved, force unlock it
+				var form_post_unlock_force = (
+
+					(typeof response.data === 'undefined') ||
+					(post_mode === 'save') ||
+					error_validation ||
+					errors
+				);
+
+				// Unlock form
+				ws_this.form_post_unlock('progress', !form_post_unlock_force, form_post_unlock_force, true);
+
+				// Hide loader
+				if(typeof ws_this.form_loader_hide === 'function') { ws_this.form_loader_hide(!form_post_unlock_force); }
+			}
+
+			// Trigger error event
+			if(errors || error_validation) {
+
+				// Trigger error
+				ws_this.trigger(post_mode + '-error');
+				ws_this.trigger('error');
+
+			} else {
+
+				// Trigger success
+				ws_this.trigger(post_mode + '-success');
+				ws_this.trigger('success');
+			}
+
+			// Check for form reload on submit
+			if(
+				submit &&
+				!error_validation &&
+				!errors
+			) {
 
 				// Clear hash
 				ws_this.form_hash_clear();
 
- 				// Reload
- 				ws_this.form_reload();
-	 		}
+				if(
+					ws_this.get_object_meta_value(ws_this.form, 'submit_reload', true) &&
+					!action_redirect_found
+				) {
 
-	 		// Show error messages
-	 		if(errors && ws_this.get_object_meta_value(ws_this.form, 'submit_show_errors', true)) {
+					// Reload
+					ws_this.form_reload();
+				}
+			}
 
-		 		for(var error_index in response.data.errors) {
+			// Show error messages
+			if(errors && ws_this.get_object_meta_value(ws_this.form, 'submit_show_errors', true)) {
+
+				for(var error_index in response.data.errors) {
 
 					if(!response.data.errors.hasOwnProperty(error_index)) { continue; }
 
-		 			var error_message = response.data.errors[error_index];
-		 			ws_this.action_message(error_message, 'danger', 'after', 4000, false, false, false, false, true);
-		 		}
-		 	}
+					var error_message = response.data.errors[error_index];
+					ws_this.action_message(error_message);
+				}
+			}
 
-			// Trigger post most complete event
 			ws_this.trigger(post_mode + '-complete');
+			ws_this.trigger('complete');
 
-	 		return !errors;
+			return !errors;
 
- 		}, function(response) {
+		}, function(response) {
 
- 			// Error
-			ws_this.form_post_unlock();
+			// Error
 
+			// Unlock form
+			ws_this.form_post_unlock('progress', true, true, true);
 
-	 		// Show error message
-	 		if(typeof(response.error_message) !== 'undefined') {
+			// Hide loader
+			if(typeof ws_this.form_loader_hide === 'function') { ws_this.form_loader_hide(true); }
 
-	 			ws_this.action_message(response.error_message, 'danger', 'after', 4000, false, false, false, false, true);
-	 		}
+			// Reset reCAPTCHA
+			if(typeof ws_this.recaptcha_reset === 'function') { ws_this.recaptcha_reset(); }
+
+			// Reset hCaptcha
+			if(typeof ws_this.hcaptcha_reset === 'function') { ws_this.hcaptcha_reset(); }
+
+			// Reset Turnstile
+			if(typeof ws_this.turnstile_reset === 'function') { ws_this.turnstile_reset(); }
+
+			// Reset CaptchaFox
+			if(typeof ws_this.captchafox_reset === 'function') { ws_this.captchafox_reset(); }
+
+			// Show error message
+			if(typeof response.error_message !== 'undefined') {
+
+				ws_this.action_message(response.error_message);
+			}
 
 			// Trigger post most complete event
 			ws_this.trigger(post_mode + '-error');
- 		});
+			ws_this.trigger('error');
+
+		}, (row_id_filter > 0) || !submit);
 	}
 
 	// Form lock
-	$.WS_Form.prototype.form_post_lock = function() {
+	$.WS_Form.prototype.form_post_lock = function(cursor, force, ecommerce_calculate_disable, button_selector) {
 
-		// Trigger rendered event
-		this.trigger('lock');
+		if(typeof cursor === 'undefined') { cursor = 'progress'; }
+		if(typeof force === 'undefined') { force = false; }
+		if(typeof ecommerce_calculate_disable === 'undefined') { ecommerce_calculate_disable = false; }
+		if(typeof button_selector === 'undefined') { button_selector = false; }
 
-		if(this.get_object_meta_value(this.form, 'submit_lock', false)) {
+		// Start lock timer
+		this.form_post_lock_start = new Date();
 
-			// Disable post buttons
-			this.form_post_locked = true;
+		// Get lock class
+		var class_lock = this.get_form_post_lock_class(button_selector);
+
+		// If already locked, skip
+		if(this.form_obj.hasClass(class_lock)) { return; }
+
+		if(force || this.get_object_meta_value(this.form, 'submit_lock', false)) {
+
+			// Stop further calculations
+			if(ecommerce_calculate_disable) {
+
+				this.form_ecommerce_calculate_enabled = false;
+			}
+
+			// Get buttons
+			var button_objs = this.get_form_post_lock_button_objs(button_selector);
+
+			// Check if already disabled
+			button_objs.each(function() {
+
+				if($(this).prop('disabled')) {
+
+					$(this).attr('data-form-lock-disabled-bypass', '');
+
+				} else {
+
+					$(this).prop('disabled', true);
+				}
+			})
 
 			// Add locked class to form
-			this.form_obj.addClass('wsf-form-post-lock')
+			this.form_obj.addClass(class_lock + (cursor ? ' wsf-form-post-lock-' + cursor : ''));
+
+			// Lock form
+			this.form_post_locked = true;
+
+			// Trigger lock event
+			this.trigger('lock');
 
 		}
 	}
 
 	// Form unlock
-	$.WS_Form.prototype.form_post_unlock = function() {
+	$.WS_Form.prototype.form_post_unlock = function(cursor, timeout, force, button_selector) {
+
+		if(typeof cursor === 'undefined') { cursor = 'progress'; }
+		if(typeof timeout === 'undefined') { timeout = true; }
+		if(typeof force === 'undefined') { force = false; }
+		if(typeof button_selector === 'undefined') { button_selector = false; }
+
+		var class_lock = this.get_form_post_lock_class(button_selector);
+
+		if(!this.form_obj.hasClass(class_lock)) { return; }
 
 		var ws_this = this;
 
-		if(this.get_object_meta_value(this.form, 'submit_lock', false)) {
+		var unlock_fn = function() {
+
+			// Re-enable cart calculations
+			ws_this.form_ecommerce_calculate_enabled = true;
+
+			// Remove locked class from form
+			ws_this.form_obj.removeClass(class_lock + (cursor ? ' wsf-form-post-lock-' + cursor : ''));
+
+			// Get buttons
+			var button_objs = ws_this.get_form_post_lock_button_objs(button_selector);
+
+			// Enable buttons
+			button_objs.each(function() {
+
+				if(typeof $(this).attr('data-form-lock-disabled-bypass') !== 'undefined') {
+
+					$(this).removeAttr('data-form-lock-disabled-bypass');
+
+				} else {
+
+					$(this).prop('disabled', false);
+				}
+			});
+
+			// Unlock form
+			ws_this.form_post_locked = false;
+
+			// Reset post upload progress indicators
+			if(typeof ws_this.form_progress_api_call_reset === 'function') { ws_this.form_progress_api_call_reset(); }
+
+			// Trigger unlock event
+			ws_this.trigger('unlock');
+
+
+			// Run form validation
+			ws_this.form_validate_real_time_process(false, false);
+		}
+
+		if(force || this.get_object_meta_value(this.form, 'submit_unlock', false)) {
+
+			// Calculate timeout. Form will not be locked longer than form_post_lock_duration_max.
+			var form_post_lock_duration = new Date() - this.form_post_lock_start;
+			var timeout_duration = Math.max(this.form_post_lock_duration_max - form_post_lock_duration, 0);
 
 			// Enable post buttons
-			setTimeout(function() {
-
-				ws_this.form_post_locked = false;
-
-				// Add locked class to form
-				ws_this.form_obj.removeClass('wsf-form-post-lock')
-
-
-				// Trigger rendered event
-				ws_this.trigger('unlock');
-
-			}, 1000);
+			timeout ? setTimeout(function() { unlock_fn(); }, timeout_duration) : unlock_fn();
 		}
 	}
 
+	// Get button objects
+	$.WS_Form.prototype.get_form_post_lock_button_objs = function(button_selector) {
+
+		// Custom button selector
+		if(typeof button_selector === 'string') {
+
+			return $(button_selector, this.form_canvas_obj);
+		}
+
+		// Build button selector
+		var button_selector = 'button[type="submit"].wsf-button, input[type="submit"].wsf-button, button[data-action="wsf-save"].wsf-button, button[data-ecommerce-payment].wsf-button, [data-post-lock]' + (button_selector ? ', button[type="button"].wsf-button' : '');
+
+		// If button selector is not a string, include custom buttons and navigation if button_selector === true
+		return $(button_selector, this.form_canvas_obj);
+	}
+
+	// Get lock class
+	$.WS_Form.prototype.get_form_post_lock_class = function(button_selector) {
+
+		var class_lock = 'wsf-form-post-lock';
+
+		if(typeof button_selector === 'string') { class_lock += '-custom-selector'; }
+
+		return class_lock;
+	}
+
 	// API Call
-	$.WS_Form.prototype.api_call = function(ajax_path, method, params, success_callback, error_callback) {
+	$.WS_Form.prototype.api_call = function(ajax_path, method, params, success_callback, error_callback, force_ajax_path) {
+
+		// Defaults
+		if(typeof method === 'undefined') { method = 'POST'; }
+		if(!params) { params = new FormData(); }
+		if(typeof force_ajax_path === 'undefined') { force_ajax_path = false; }
 
 		var ws_this = this;
 
+		// Timer - Start
+		var timer_start = new Date();
+
+		// Check permalinks
+		if(ws_form_settings.use_rest_route) {
+
+			var ajax_path_parts = ajax_path.split('?');
+			ajax_path = encodeURIComponent(ajax_path_parts[0]) + (ajax_path_parts[1] ? '&' + ajax_path_parts[1] : '');
+		}
 
 		// Make AJAX request
-		var url = (ajax_path == 'submit') ? this.form_obj.attr('action') : (ws_form_settings.url + ajax_path);
+		var url = force_ajax_path ? (ws_form_settings.url_ajax + ajax_path) : ((ajax_path === 'submit') ? this.form_obj.attr('action') : (ws_form_settings.url_ajax + ajax_path));
 
 		// Check for custom action URL
 		if(
+			!force_ajax_path &&
 			this.form_action_custom &&
-			((ajax_path == 'submit') || (ajax_path == 'save'))
+			(ajax_path === 'submit')
 		) {
 
 			// Custom action submit
 			this.form_obj.off('submit');
-			this.form_obj.submit();
+			this.form_obj.trigger('submit');
 			return true;
 		}
 
-		// Defaults
-		if(typeof method === 'undefined') { var method = 'POST'; }
-		if(typeof params === 'undefined') { var params = false; }
+		// NONCE
+		if(
+			(
+				(typeof params.get === 'undefined') || // Do it anyway for IE 11
+				(params.get(ws_form_settings.wsf_nonce_field_name) === null)
+			) &&
+			(ws_form_settings.wsf_nonce)
+		) {
+			params.append(ws_form_settings.wsf_nonce_field_name, ws_form_settings.wsf_nonce);
+		}
 
-		// Check for AJAX HTTP method override
-		var ajax_http_method_override = ($.WS_Form.settings_plugin.ajax_http_method_override === true);
+		// Convert FormData to object if making GET request (IE11 friendly code so not that elegant)
+		if(method === 'GET') {
+
+			var params_object = {};
+
+			var form_data_entries = params.entries();
+			var form_data_entry = form_data_entries.next();
+
+			while (!form_data_entry.done) {
+
+				var pair = form_data_entry.value;
+				params_object[pair[0]] = pair[1];
+				form_data_entry = form_data_entries.next();
+			}
+
+			params = params_object;
+		}
+
+		// Process validation focus
+		this.action_js_process_validation_focus = true;
 
 		// Call AJAX
-		$.ajax({
+		var ajax_request = {
 
-			method: ajax_http_method_override ? 'POST' : method,
+			method: method,
 			url: url,
+			contentType: false,
+			processData: (method === 'GET'),
+
 			beforeSend: function(xhr) {
 
-				// Nonce
-				if(typeof(ws_form_settings.nonce) !== 'undefined') { xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.nonce); }
+				// Nonce (X-WP-Nonce)
+				if(ws_form_settings.x_wp_nonce) {
 
-				// HTTP method override
-				if(ajax_http_method_override) { xhr.setRequestHeader('X-HTTP-Method-Override', method); }
-			},
-			data: params,
-			contentType: false,
-			processData: false,
-  			statusCode: {
-
-				// Success
-				200: function(response) {
-
-					// Handle hash response
-					var hash_ok = ws_this.api_call_hash(response);
-
-					// Call success function
-					var success_callback_result = (typeof(success_callback) !== 'undefined') ? success_callback(response) : true;
-
-					// Check for data to process
-					if(
-						(typeof(response.data) !== 'undefined') &&
-						success_callback_result
-					) {
-
-						// Check for nonce
-						if(typeof(response.data.nonce) !== 'undefined') { ws_form_settings.nonce = response.data.nonce; }
-
-						// Check for action_js (These are returned from the action system to tell the browser to do something)
-						if(typeof(response.data.js) === 'object') { ws_this.action_js_init(response.data.js); }
-					}
-				},
-
-				// Bad request (Error from API)
-				400: function(response) {
-
-					var data = response.responseJSON;
-
-
-					if(typeof error_callback !== 'undefined') { error_callback(data); }
-				},
-
-				// Forbidden (Error from API)
-				403: function(response) {
-
-					var data = response.responseJSON;
-
-
-					if(typeof error_callback !== 'undefined') { error_callback(data); }
-				},
-
-				// Not found (Error from API)
-				404: function(response) {
-
-					var data = response.responseJSON;
-
-
-					if(typeof error_callback !== 'undefined') { error_callback(data); }
-				},
-
-				// Server error
-				500: function(response) {
-
-					var data = response.responseJSON;
-
-
-					if(typeof error_callback !== 'undefined') { error_callback(data); }
+					xhr.setRequestHeader('X-WP-Nonce', ws_form_settings.x_wp_nonce);
 				}
-			}
-		});
+			},
 
-		return this;
-	};
+			success: function(response) {
+
+				ws_this.api_call_handler_success(response, success_callback, timer_start);
+			},
+
+			error: function(jq_xhr, text_status, error_thrown) {
+
+				ws_this.api_call_handler_error(jq_xhr, text_status, error_thrown, success_callback, error_callback, timer_start, url);
+			}
+		};
+
+		// Data
+		if(params !== false) { ajax_request.data = params; }
+
+		// Progress
+		var progress_objs = $('[data-source="post_progress"]', this.form_canvas_obj);
+		if(
+			progress_objs.length &&
+			(typeof ws_this.form_progress_api_call === 'function')
+		) {
+
+			ajax_request.xhr = function() {
+
+				var xhr = new window.XMLHttpRequest();
+				xhr.upload.addEventListener("progress", function(e) { ws_this.form_progress_api_call(progress_objs, e); }, false);
+				xhr.addEventListener("progress", function(e) { ws_this.form_progress_api_call(progress_objs, e); }, false);
+				return xhr;
+			}
+		}
+
+		return $.ajax(ajax_request);
+	}
+
+	// API call - Success
+	$.WS_Form.prototype.api_call_handler_success = function(response, success_callback, timer_start) {
+
+		// Handle hash response
+		var hash_ok = this.api_call_hash(response);
+
+		// Check for new nonce values
+		if(typeof response.x_wp_nonce !== 'undefined') { ws_form_settings.x_wp_nonce = response.x_wp_nonce; }
+		if(typeof response.wsf_nonce !== 'undefined') { ws_form_settings.wsf_nonce = response.wsf_nonce; }
+
+		// Call success function
+		var success_callback_result = (typeof success_callback === 'function') ? success_callback(response) : true;
+
+		// Check for data to process
+		if(
+			(typeof response.data !== 'undefined') &&
+			success_callback_result
+		) {
+
+			// Check for action_js (These are returned from the action system to tell the browser to do something)
+			if(typeof response.data.js === 'object') { this.action_js_init(response.data.js); }
+		}
+
+		return true;
+	}
+
+	// API call - Process AJAX error
+	$.WS_Form.prototype.api_call_handler_error = function(jq_xhr, text_status, error_thrown, success_callback, error_callback, timer_start, url) {
+
+		// Get response JSON
+		var response_json = (typeof jq_xhr.responseJSON !== 'undefined') ? jq_xhr.responseJSON : false;
+
+		// Get status
+		var status = jq_xhr.status;
+
+		// Error message
+		var error_message = this.language('error_api_call_unknown');
+
+		// Process by status code
+		switch(status) {
+
+			case 200:
+
+				// Process error thrown
+				if(typeof error_thrown === 'string') {
+
+					error_message = this.error('error_api_call_response_error', error_thrown);
+
+				} else if(error_thrown instanceof Error) {
+
+					error_message = this.error('error_api_call_response_error', error_thrown.message);
+
+				} else {
+
+					try {
+
+						error_message = this.error('error_api_call_response_error', JSON.stringify(error_thrown));
+
+					} catch (e) {
+
+						error_message = this.error('error_api_call_response_error', this.language('error_api_call_unknown'));
+					}
+				}
+
+				// Log response text
+				this.error('error_api_call_response_text', this.esc_html(jq_xhr.responseText));
+
+				// Build response
+				response_json = {
+
+					error: true,
+					error_message: error_message
+				};
+
+				break;
+
+			case 400:
+			case 401:
+			case 403:
+			case 404:
+			case 500:
+
+				// Process WS Form API error message
+				if(response_json && response_json.error) {
+
+					if(response_json.error_message) {
+
+						error_message = this.error('error_api_call_' + status, response_json.error_message);
+
+					} else {
+
+						error_message = this.error('error_api_call_' + status, url);
+					}
+
+				} else {
+
+					// Fallback
+					error_message = this.error('error_api_call_' + status, url);
+
+					// Build response
+					response_json = {
+
+						error: true,
+						error_message: error_message
+					};
+				}
+
+				break;
+		}
+
+		// Call error callback
+		if(typeof error_callback === 'function') {
+
+			// Run error callback
+			error_callback(response_json);
+		}
+	}
+
+	// API Call
+	$.WS_Form.prototype.api_call_hash = function(response) {
+
+		// Check if hash exists in response
+		if(typeof response.hash !== 'string') { return false; }
+
+		// Get hash
+		var hash = response.hash;
+
+		// Check for a hash clear that is returned if a hash cannot be read from the DB
+		if(hash === 'clear') {
+
+			// Clear hash
+			this.form_hash_clear();
+
+			return false;
+		}
+
+		// Check hash length
+		if(hash.length !== 32) { return false; }
+
+		// Check hash with regex
+		var hash_regex = /^[a-fA-F0-9]{32}$/gi;
+		if(!hash_regex.test(hash)) { return false; }
+
+		// Set hash
+		this.hash_set(hash);
+
+		return true;
+	}
+
+	// Hash - Set
+	$.WS_Form.prototype.hash_set = function(hash, token, cookie_set) {
+
+		if(typeof token === 'undefined') { token = false; }
+		if(typeof cookie_set === 'undefined') { cookie_set = false; }
+
+		if(hash !== this.hash) {
+
+			// Set hash
+			this.hash = hash;
+
+			// Set hash cookie
+			cookie_set = true;
+
+		}
+
+		if(token) {
+
+			// Set token
+			this.token = token;
+
+		}
+
+		if(cookie_set) {
+
+			var cookie_hash = this.get_object_value($.WS_Form.settings_plugin, 'cookie_hash');
+
+			if(cookie_hash) {
+
+				this.cookie_set('hash', this.hash);
+			}
+		}
+	}
 
 	// JS Actions - Init
 	$.WS_Form.prototype.action_js_init = function(action_js) {
 
-		// Trigger rendered event
+		// Trigger actions start event
 		this.trigger('actions-start');
 
 		this.action_js = action_js;
 
 		this.action_js_process_next();
-	};
+	}
 
 	$.WS_Form.prototype.action_js_process_next = function() {
 
-		if(this.action_js.length == 0) {
+		if(this.action_js.length === 0) {
 
-		 	// Trigger rendered event
+			// Trigger actions finish event
 			this.trigger('actions-finish');
 
 			return false;
@@ -1788,7 +3502,6 @@
 		var js_action = this.action_js.shift();
 
 		var action = this.js_action_get_parameter(js_action, 'action');
-		var duration = this.js_action_get_parameter(js_action, 'duration');
 
 		switch(action) {
 
@@ -1796,11 +3509,10 @@
 			case 'redirect' :
 
 				var url = this.js_action_get_parameter(js_action, 'url');
-				if(url !== false) { location.href = js_action['url']; }
+				if(url !== false) { location.href = js_action.url; }
 
 				// Actions end at this point because of the redirect
-
-				break;
+				return true;
 
 			// Message
 			case 'message' :
@@ -1812,116 +3524,432 @@
 				var form_hide = this.js_action_get_parameter(js_action, 'form_hide');
 				var clear = this.js_action_get_parameter(js_action, 'clear');
 				var scroll_top = this.js_action_get_parameter(js_action, 'scroll_top');
+				var scroll_top_offset = this.js_action_get_parameter(js_action, 'scroll_top_offset');
+				var scroll_top_duration = this.js_action_get_parameter(js_action, 'scroll_top_duration');
 				var form_show = this.js_action_get_parameter(js_action, 'form_show');
 				var message_hide = this.js_action_get_parameter(js_action, 'message_hide');
 
-				this.action_message(message, type, method, duration, form_hide, clear, scroll_top, form_show, message_hide);
+				this.action_message(message, type, method, duration, form_hide, clear, scroll_top, scroll_top_offset, scroll_top_duration, form_show, message_hide);
 
 				break;
 			// Field invalid feedback
 			case 'field_invalid_feedback' :
 
-				var field_id = this.js_action_get_parameter(js_action, 'field_id');
-				var invalid_feedback = this.js_action_get_parameter(js_action, 'invalid_feedback');
+				var field_id = parseInt(this.js_action_get_parameter(js_action, 'field_id'), 10);
+				var section_repeatable_index = parseInt(this.js_action_get_parameter(js_action, 'section_repeatable_index'), 10);
+				var section_repeatable_suffix = section_repeatable_index ? '-repeat-' + section_repeatable_index : '';
+				var message = this.js_action_get_parameter(js_action, 'message');
 
 				// Field object
-				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id);
-
-				// Custom invalid feedback text
-				var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + field_id);
+				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
 
 				// Set invalid feedback
-				this.set_invalid_feedback(field_obj, invalid_feedback_obj, invalid_feedback, field_id);
+				this.set_invalid_feedback(field_obj, message);
 
+				// Log event
 				var ws_this = this;
 
 				// Reset if field modified
-				field_obj.one('change input keyup', function() {
-
-					var field_id = $(this).closest('[data-id]').attr('[data-id]');
-
-					// Custom invalid feedback text
-					var invalid_feedback_obj = $('#' + ws_this.form_id_prefix + 'invalid-feedback-' + field_id);
+				field_obj.one('change input', function() {
 
 					// Reset invalid feedback
-					ws_this.set_invalid_feedback($(this), invalid_feedback_obj, '', field_id);
-				})
+					ws_this.set_invalid_feedback($(this), '');
+				});
+
+				// Process focus?
+				if(
+					this.get_object_meta_value(this.form, 'invalid_field_focus', true) &&
+					this.action_js_process_validation_focus
+				) {
+
+					// Get group index
+					var group_index_focus = this.get_group_index(field_obj);
+
+					// Focus object
+					if(group_index_focus !== false) { 
+
+						this.object_focus = field_obj;
+
+					} else {
+
+						field_obj.trigger('focus');
+					}
+
+					// Focus tab
+					if(
+						(typeof this.form_tab_group_index_set === 'function') &&
+						(group_index_focus !== false)
+					) {
+						this.form_tab_group_index_set(group_index_focus);
+					}
+
+					// Prevent further focus
+					this.action_js_process_validation_focus = false;
+				}
+
+				// Mark form as validated
+				this.form_canvas_obj.addClass(this.class_validated);
+
+				// Process accessibility
+				this.form_accessibility();
+
+				// Process next action
+				this.action_js_process_next();
 
 				break;
 
-			// Unknown
-			default :
+			// Field value
+			case 'field_value' :
+
+				var field_id = parseInt(this.js_action_get_parameter(js_action, 'field_id'), 10);
+				var section_repeatable_index = parseInt(this.js_action_get_parameter(js_action, 'section_repeatable_index'), 10);
+				var section_repeatable_suffix = section_repeatable_index ? '-repeat-' + section_repeatable_index : '';
+				var value = this.js_action_get_parameter(js_action, 'value');
+				var check = this.js_action_get_parameter(js_action, 'check', true);
+				var append = this.js_action_get_parameter(js_action, 'append');
+				var prepend = this.js_action_get_parameter(js_action, 'prepend');
+
+				// Field wrapper object
+				var obj_wrapper = $('#' + this.form_id_prefix + 'field-wrapper-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+
+				// Field object
+				var obj = $('#' + this.form_id_prefix + 'field-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+
+				// Set value
+				this.field_value_set(obj_wrapper, obj, value, check, append, prepend);
+
+				// Log event
+				// Process next action
+				this.action_js_process_next();
+
+				break;
+
+			// Populate file field with dropzonejs
+			case 'field_dropzonejs_file_objects' :
+
+				var field_id = parseInt(this.js_action_get_parameter(js_action, 'field_id'), 10);
+				var section_repeatable_index = parseInt(this.js_action_get_parameter(js_action, 'section_repeatable_index'), 10);
+				var section_repeatable_suffix = section_repeatable_index ? '-repeat-' + section_repeatable_index : '';
+				var file_objects = this.js_action_get_parameter(js_action, 'file_objects');
+
+				// Field object
+				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id + section_repeatable_suffix, this.form_canvas_obj);
+
+				field_obj.attr('data-default-value', JSON.stringify(file_objects));
+
+				// Populate DropzoneJS field
+				if(typeof this.form_file_dropzonejs_populate === 'function') {
+
+					this.form_file_dropzonejs_populate(field_obj);
+				}
+
+				// Log event
+				// Process next action
+				this.action_js_process_next();
+
+				break;
+
+			case 'trigger' :
+
+				var event = this.js_action_get_parameter(js_action, 'event');
+				var params = this.js_action_get_parameter(js_action, 'params');
+
+				$(document).trigger(event, params);
 
 				this.action_js_process_next();
+
+				break;
+		}
+	}
+
+	// Field value set
+	$.WS_Form.prototype.field_value_set = function(obj_wrapper, obj, value, check, append, prepend) {
+
+		// Check field wrapper exists
+		if(!obj_wrapper.length) {
+
+			// Check for fields without a wrapper
+			if(obj.length) {
+
+				switch(obj.attr('type')) {
+
+					case 'hidden' :
+
+						var field_type = 'hidden';
+						break;
+
+					default :
+
+						return;
+				}
+
+			} else {
+
+				return;
+			}
+
+		} else {
+
+			// Get object wrapper field type (We use this as the primary way of determining a field type because some wrapper don't contain child elements, e.g. Text Editor and HTML)
+			var field_type = obj_wrapper.attr('data-type');
+		}
+
+		// Check inputs
+		if(typeof check === 'undefined') { check = true; }
+		if(typeof append === 'undefined') { append = false; }
+		if(typeof prepend === 'undefined') { prepend = false; }
+
+		// Get object node name
+		var field_node_name = ((obj.length) ? obj[0].nodeName : false);
+
+		// Process by node name
+		if(typeof field_node_name === 'string') {
+
+			switch(field_node_name.toLowerCase()) {
+
+				case 'button' :
+
+					// This is done for all buttons to ensure add-ons that copy buttons are included in this function
+					field_type = 'button';
+					break;
+			}
+		}
+
+		// Process by field wrapper type
+		switch(field_type) {
+
+			case 'select' :
+			case 'price_select' :
+
+				var trigger = ($('option[value="' + this.esc_selector(value) + '"]', obj).prop('selected') !== check);
+				$('option[value="' + this.esc_selector(value) + '"]', obj).prop('selected', check);
+				if(trigger) { obj.trigger('change'); }
+
+				break;
+
+			case 'checkbox' :
+			case 'price_checkbox' :
+			case 'radio' :
+			case 'price_radio' :
+
+				var trigger = ($('input[value="' + this.esc_selector(value) + '"]', obj_wrapper).prop('checked') !== check);
+				$('input[value="' + this.esc_selector(value) + '"]', obj_wrapper).prop('checked', check);
+				if(trigger) { $('input[value="' + this.esc_selector(value) + '"]', obj_wrapper).trigger('change'); }
+
+				break;
+
+			case 'button' :
+
+				obj.html(value);
+				break;
+
+			case 'html' :
+			case 'texteditor' :
+			case 'message' :
+
+				// Append
+				if(append) {
+
+					$('[data-html],[data-text-editor]', obj_wrapper).append(value);
+
+				// Prepend
+				} else if(prepend) { 
+
+					$('[data-html],[data-text-editor]', obj_wrapper).prepend(value);
+
+				} else {
+
+					$('[data-html],[data-text-editor]', obj_wrapper).html(value);
+				}
+
+				break;
+
+			case 'color' :
+
+				obj.attr('data-value-old', function() { return $(this).val(); }).val(value).filter(function() { return $(this).val() !== $(this).attr('data-value-old') }).trigger('change').removeAttr('data-value-old');
+
+				if(typeof Coloris !== 'undefined') {
+
+					obj[0].dispatchEvent(new Event('input', { bubbles: true }));
+				}
+
+				break;
+
+			case 'price' :
+			case 'cart_price' :
+
+				// Price formatting (Ensure correctly foratted price is injected into price fields for the currency input mask)
+
+				// Check for blank values
+				if(value !== '') {
+
+					// Check if value is a number, if not, try to convert it using current website currency format
+					if(isNaN(value)) { 
+
+						var value = this.get_number(value);
+					}
+
+					// We set the value as follows to ensure the input mask currency is set correctly
+					// - No currency symbol
+					// - Decimal and thousand separator characters are correct
+					value = this.get_price(value, this.get_currency(), false);
+				}
+
+				// Set value
+				obj.attr('data-value-old', function() { return $(this).val(); }).val(value).filter(function() { return $(this).val() !== $(this).attr('data-value-old') }).trigger('change').removeAttr('data-value-old');
+
+				break;
+
+			default :
+
+				// Append
+				if(append) {
+
+					value = obj.val() + value;
+
+				// Prepend
+				} else if(prepend) { 
+
+					value = value + obj.val();
+				}
+
+				// Set value
+				obj.attr('data-value-old', function() { return $(this).val(); }).val(value).filter(function() { return $(this).val() !== $(this).attr('data-value-old') }).trigger('change').removeAttr('data-value-old');
+
+				// If textareaa then set value (provides support for CodeMirror and TinyMCE)
+				if(
+					(field_type === 'textarea') &&
+					(typeof this.textarea_set_value === 'function')
+				) {
+
+					this.textarea_set_value(obj, value);
+				}
 		}
 	}
 
 	// JS Actions - Get js_action config parameter from AJAX return
-	$.WS_Form.prototype.js_action_get_parameter = function(js_action_parameters, meta_key) {
+	$.WS_Form.prototype.js_action_get_parameter = function(js_action_parameters, meta_key, default_value = false) {
 
-		return typeof(js_action_parameters[meta_key]) !== 'undefined' ? js_action_parameters[meta_key] : false;
+		return (typeof js_action_parameters[meta_key] !== 'undefined') ? js_action_parameters[meta_key] : default_value;
 	}
 
 	// JS Actions - Get framework config value
 	$.WS_Form.prototype.get_framework_config_value = function(object, meta_key) {
 
-		if(typeof(this.framework[object]) === 'undefined') {
+		if(typeof this.framework[object] === 'undefined') {
 			return false;
 		}
-		if(typeof(this.framework[object]['public']) === 'undefined') {
+		if(typeof this.framework[object].public === 'undefined') {
 			return false;
 		}
-		if(typeof(this.framework[object]['public'][meta_key]) === 'undefined') { return false; }
+		if(typeof this.framework[object].public[meta_key] === 'undefined') { return false; }
 
-		return this.framework[object]['public'][meta_key];
+		return this.framework[object].public[meta_key];
 	}
 
 	// JS Action - Message
-	$.WS_Form.prototype.action_message = function(message, type, method, duration, form_hide, clear, scroll_top, form_show, message_hide) {
+	$.WS_Form.prototype.action_message = function(message, type, method, duration, form_hide, clear, scroll_top, scroll_top_offset, scroll_top_duration, form_show, message_hide) {
 
-		if(typeof(type) === 'undefined') { var type = 'information'; }
-		if(typeof(method) === 'undefined') { var method = 'before'; }
-		if(typeof(duration) === 'undefined') { var duration = 0; }
-		if(typeof(form_hide) === 'undefined') { var form_hide = false; }
-		if(typeof(clear) === 'undefined') { var clear = true; }
-		if(typeof(scroll_top) === 'undefined') { var scroll_top = false; }
-		if(typeof(form_show) === 'undefined') { var form_show = false; }
-		if(typeof(message_hide) === 'undefined') { var message_hide = false; }
+		// Check error message
+		if(!message) { return; }
+
+		// Error message setting defaults
+		if(typeof type === 'undefined') { type = this.get_object_meta_value(this.form, 'error_type', 'danger'); }
+		if(typeof method === 'undefined') { method = this.get_object_meta_value(this.form, 'error_method', 'after'); }
+		if(typeof duration === 'undefined') { duration = parseInt(this.get_object_meta_value(this.form, 'error_duration', '4000'), 10); }
+		if(typeof form_hide === 'undefined') { form_hide = (this.get_object_meta_value(this.form, 'error_form_hide', '') === 'on'); }
+		if(typeof clear === 'undefined') { clear = (this.get_object_meta_value(this.form, 'error_clear', '') === 'on'); }
+		if(typeof scroll_top === 'undefined') { scroll_top = (this.get_object_meta_value(this.form, 'error_scroll_top', '') === 'on'); }
+		if(typeof scroll_top_offset === 'undefined') { scroll_top_offset = parseInt(this.get_object_meta_value(this.form, 'error_scroll_top_offset', '0'), 10); }
+		scroll_top_offset = (scroll_top_offset === '') ? 0 : parseInt(scroll_top_offset, 10);
+		if(typeof scroll_top_duration === 'undefined') { scroll_top_duration = parseInt(this.get_object_meta_value(this.form, 'error_scroll_top_duration', '400'), 10); }
+		if(typeof form_show === 'undefined') { form_show = (this.get_object_meta_value(this.form, 'error_form_show', '') === 'on'); }
+		if(typeof message_hide === 'undefined') { message_hide = (this.get_object_meta_value(this.form, 'error_message_hide', 'on') === 'on'); }
+
+		var scroll_position = this.form_canvas_obj.offset().top - scroll_top_offset;
 
 		// Parse duration
-		duration = parseInt(duration);
+		duration = parseInt(duration, 10);
 		if(duration < 0) { duration = 0; }
 
 		// Get config
 		var mask_wrapper = this.get_framework_config_value('message', 'mask_wrapper');
 		var types = this.get_framework_config_value('message', 'types');
 
-		var type = (typeof(types[type]) !== 'undefined') ? types[type] : false;
-		var mask_wrapper_class = (typeof(type['mask_wrapper_class']) !== 'undefined') ? type['mask_wrapper_class'] : false;
+		// Keep the type key; type is replaced with the framework config below
+		var message_type = type;
+		var type = (typeof types[type] !== 'undefined') ? types[type] : false;
+		var mask_wrapper_class = (typeof type.mask_wrapper_class !== 'undefined') ? type.mask_wrapper_class : '';
 
 		// Clear other messages
 		if(clear) {
 
-			$('[data-wsf-message]').remove();
+			$('[data-wsf-message][data-wsf-instance-id="' + this.form_instance_id + '"]').remove();
 		}
 
 		// Scroll top
-		if(scroll_top) {
+		switch(scroll_top) {
 
-			$('body, html').scrollTop(this.form_obj.offset().top);
+			case 'instant' :
+			case 'on' :			// Legacy
+
+				$('html,body').scrollTop(scroll_position);
+
+				break;
+
+			// Smooth
+			case 'smooth' :
+
+				scroll_top_duration = (scroll_top_duration === '') ? 0 : parseInt(scroll_top_duration, 10);
+
+				$('html,body').animate({
+
+					scrollTop: scroll_position
+
+				}, scroll_top_duration);
+
+				break;
 		}
 
 		var mask_wrapper_values = {
 
-			'message': 				message,
-			'mask_wrapper_class': 	mask_wrapper_class 
+			'message':            message,
+			'mask_wrapper_class': mask_wrapper_class
 		};
 
+		// Add style ID
+		var style_id = (typeof this.form_canvas_obj.attr('data-wsf-style-id') !== 'undefined') ? this.form_canvas_obj.attr('data-wsf-style-id') : false;
+
+		if(style_id) {
+
+			mask_wrapper_values.style_id = style_id;
+		}
+
 		var message_div = $('<div/>', { html: this.mask_parse(mask_wrapper, mask_wrapper_values) });
+		var message_role = ((message_type === 'warning') || (message_type === 'danger')) ? 'alert' : 'status';
+		message_div.attr('role', message_role);
+		if(message_role === 'status') { message_div.attr('aria-atomic', 'true'); }
 		message_div.attr('data-wsf-message', '');
+		message_div.attr('data-wsf-instance-id', this.form_instance_id);
+
+		// Add style ID
+		if(style_id) {
+
+			// Check if styler is present
+			if($('#wsf-styler').length) {
+
+				// Inherit modified styles
+				message_div.attr('style', this.form_canvas_obj.attr('style'));
+			}
+		}
 
 		// Hide form?
-		if(form_hide) { this.form_obj.hide(); }
+		if(form_hide) {
+
+			// Hide form
+			this.form_obj.hide();
+
+		}
 
 		// Render message
 		switch(method) {
@@ -1933,33 +3961,53 @@
 				break;
 
 			// After
-			case 'after' :
+			default :
 
 				message_div.insertAfter(this.form_obj);
 				break;
 		}
 
+		// Conversational adjustment
+		if(this.conversational && $('.wsf-form-conversational-nav').length) {
+
+			message_div.css('bottom', $('.wsf-form-conversational-nav').outerHeight() + 'px');
+		}
+
 		// Process next action
 		var ws_this = this;
 
-		setTimeout(function() {
+		duration = parseInt(duration, 10);
 
-			// Should this message be removed?
-			if(message_hide) { message_div.remove(); }
+		if(duration > 0) {
 
-			// Should the form be shown?
-			if(form_show) { ws_this.form_obj.show(); }
+			setTimeout(function() {
+
+				// Should this message be removed?
+				if(message_hide) { message_div.remove(); }
+
+				// Should the form be shown?
+				if(form_show) {
+
+					// Show form
+					ws_this.form_obj.show();
+				}
+
+				// Process next js_action
+				ws_this.action_js_process_next();
+
+			}, duration);
+
+		} else {
 
 			// Process next js_action
 			ws_this.action_js_process_next();
-
-		}, parseInt(duration));
+		}
 	}
 	// Text input and textarea character and word count
 	$.WS_Form.prototype.form_character_word_count = function(obj) {
 
 		var ws_this = this;
-		if(typeof(obj) === 'undefined') { var obj = this.form_obj; }
+		if(typeof obj === 'undefined') { obj = this.form_canvas_obj; }
 
 		// Run through each input that accepts text
 		for(var field_id in this.field_data_cache) {
@@ -1989,12 +4037,18 @@
 
 				// Process count functionality on field
 				var field_obj = $('#' + this.form_id_prefix + 'field-' + field_id, obj);
-				if(!field_obj.length) { continue; }
+				if(!field_obj.length) { field_obj = $('[id^="' + this.form_id_prefix + 'field-' + field_id + '-"]:not([data-init-char-word-count]):not(iframe)', obj); }
 
-				if(this.form_character_word_count_process(field_obj)) {
+				field_obj.each(function() {
 
-					field_obj.on('keyup change focus blur paste', function() { ws_this.form_character_word_count_process($(this)); });
-				}
+					// Flag so it only initializes once
+					$(this).attr('data-init-char-word-count', '');
+
+					if(ws_this.form_character_word_count_process($(this))) {
+
+						$(this).on('change input', function() { ws_this.form_character_word_count_process($(this)); });
+					}
+				});
 			}
 		}
 	}
@@ -2002,29 +4056,27 @@
 	// Text input and textarea character and word count - Process
 	$.WS_Form.prototype.form_character_word_count_process = function(obj) {
 
-		// Get help text
-		var field_wrapper_obj = obj.closest('[data-type]');
-		var field_id = field_wrapper_obj.attr('data-id');
-		var field = this.field_data_cache[field_id];
-
-		// Process invalid feedback
-
 		// Get minimum and maximum character count
+		var field = this.get_field(obj);
+
 		var min_length = this.get_object_meta_value(field, 'min_length', '');
-		min_length = (parseInt(min_length) > 0) ? parseInt(min_length) : false;
+		min_length = (parseInt(min_length, 10) > 0) ? parseInt(min_length, 10) : false;
 
 		var max_length = this.get_object_meta_value(field, 'max_length', '');
-		max_length = (parseInt(max_length) > 0) ? parseInt(max_length) : false;
+		max_length = (parseInt(max_length, 10) > 0) ? parseInt(max_length, 10) : false;
 
 		// Get minimum and maximum word length
 		var min_length_words = this.get_object_meta_value(field, 'min_length_words', '');
-		min_length_words = (parseInt(min_length_words) > 0) ? parseInt(min_length_words) : false;
+		min_length_words = (parseInt(min_length_words, 10) > 0) ? parseInt(min_length_words, 10) : false;
 
 		var max_length_words = this.get_object_meta_value(field, 'max_length_words', '');
-		max_length_words = (parseInt(max_length_words) > 0) ? parseInt(max_length_words) : false;
+		max_length_words = (parseInt(max_length_words, 10) > 0) ? parseInt(max_length_words, 10) : false;
 
 		// Calculate sizes
 		var val = obj.val();
+
+		// Check value is a string
+		if(typeof val !== 'string') { return; }
 
 		var character_count = val.length;
 		var character_remaining = (max_length !== false) ? max_length - character_count : false;
@@ -2059,15 +4111,9 @@
 			count_invalid = true;
 		}
 
-		// Get object ID
-		var object_id = obj.closest('[data-id]').attr('data-id');
-
-		// Custom invalid feedback text
-		var invalid_feedback_obj = $('#' + this.form_id_prefix + 'invalid-feedback-' + object_id);
-
 		// Check if required
 		if(
-			(typeof(obj.attr('required')) !== 'undefined') ||
+			(obj.prop('required')) ||
 			(val.length > 0)
 		) {
 
@@ -2075,19 +4121,22 @@
 			if(count_invalid) {
 
 				// Set invalid feedback
-				this.set_invalid_feedback(obj, invalid_feedback_obj, count_invalid_message_array.join(' / '), object_id);
+				this.set_invalid_feedback(obj, count_invalid_message_array.join(' / '));
 
 			} else {
 
 				// Reset invalid feedback
-				this.set_invalid_feedback(obj, invalid_feedback_obj, '', object_id);
+				this.set_invalid_feedback(obj, '');
 			}
 
 		} else {
 
 			// Reset invalid feedback
-			this.set_invalid_feedback(obj, invalid_feedback_obj, '', object_id);
+			this.set_invalid_feedback(obj, '');
 		}
+
+		// Process form bypass
+		this.form_bypass();
 
 		// Process help
 		var help = this.get_object_meta_value(field, 'help', '', false, true);
@@ -2110,32 +4159,32 @@
 		var mask_values_help = {
 
 			// Characters
-			'character_count': 				character_count,
-			'character_count_label': 		(character_count == 1 ? character_singular : character_plural),
-			'character_remaining': 			(character_remaining !== false) ? character_remaining : '',
-			'character_remaining_label': 	(character_remaining == 1 ? character_singular : character_plural),
-			'character_min': 				(min_length !== false) ? min_length : '',
-			'character_min_label': 			(min_length !== false) ? (min_length == 1 ? character_singular : character_plural) : '',
-			'character_max': 				(max_length !== false) ? max_length : '',
-			'character_max_label': 			(max_length !== false) ? (max_length == 1 ? character_singular : character_plural) : '',
+			'character_count':				character_count,
+			'character_count_label':		(character_count === 1 ? character_singular : character_plural),
+			'character_remaining':			(character_remaining !== false) ? character_remaining : '',
+			'character_remaining_label':	(character_remaining === 1 ? character_singular : character_plural),
+			'character_min':				(min_length !== false) ? min_length : '',
+			'character_min_label':			(min_length !== false) ? (min_length === 1 ? character_singular : character_plural) : '',
+			'character_max':				(max_length !== false) ? max_length : '',
+			'character_max_label':			(max_length !== false) ? (max_length === 1 ? character_singular : character_plural) : '',
 
 			// Words
-			'word_count': 			word_count,
-			'word_count_label': 	(word_count == 1 ? word_singular : word_plural),
-			'word_remaining': 		(word_remaining !== false) ? word_remaining : '',
-			'word_remaining_label': (word_remaining == 1 ? word_singular : word_plural),
-			'word_min': 			(min_length_words !== false) ? min_length_words : '',
-			'word_min_label': 		(min_length_words !== false) ? (min_length_words == 1 ? word_singular : word_plural) : '',
-			'word_max': 			(max_length_words !== false) ? max_length_words : '',
-			'word_max_label': 		(max_length_words !== false) ? (max_length_words == 1 ? word_singular : word_plural) : ''
+			'word_count':			word_count,
+			'word_count_label':		(word_count === 1 ? word_singular : word_plural),
+			'word_remaining':		(word_remaining !== false) ? word_remaining : '',
+			'word_remaining_label': (word_remaining === 1 ? word_singular : word_plural),
+			'word_min':				(min_length_words !== false) ? min_length_words : '',
+			'word_min_label':		(min_length_words !== false) ? (min_length_words === 1 ? word_singular : word_plural) : '',
+			'word_max':				(max_length_words !== false) ? max_length_words : '',
+			'word_max_label':		(max_length_words !== false) ? (max_length_words === 1 ? word_singular : word_plural) : ''
 		};
 
 		// Parse help mask
 		var help_parsed = this.mask_parse(help, mask_values_help);
 
 		// Update help HTML
-		var help_id = this.form_id_prefix + 'help-' + field.id;
-		$('#' + help_id).html(help_parsed);
+		var help_obj = this.get_help_obj(obj);
+		help_obj.html(help_parsed);
 
 		return true;
 	}
@@ -2147,86 +4196,108 @@
 		input_string = input_string.trim();
 
 		// If string is empty, return 0
-		if(input_string.length == 0) { return 0; }
+		if(input_string.length === 0) { return 0; }
 
 		// Return word count
 		return input_string.trim().replace(/\s+/gi, ' ').split(' ').length;
 	}
 
-	// API Call
-	$.WS_Form.prototype.api_call_hash = function(response) {
 
-		var hash_ok = true;
-		if(typeof response.hash === 'undefined') { hash_ok = false; }
-		if(hash_ok && (response.hash.length != 32)) { hash_ok = false; }
-		if(hash_ok) {
+	// Initialize forms function
+	window.wsf_form_instances = [];
 
-			// Set hash
-			this.hash_set(response.hash)
+	window.wsf_form_init = function(force_reload, reset_events, container) {
+
+		if(typeof force_reload === 'undefined') { force_reload = false; }
+		if(typeof reset_events === 'undefined') { reset_events = false; }
+		if(typeof container === 'undefined') {
+
+			var forms = $('.wsf-form');
+
+		} else {
+
+			var forms = $('.wsf-form', container);
 		}
 
-		return hash_ok;
-	}
+		if(!forms.length) { return; }
 
-	// Hash - Set
-	$.WS_Form.prototype.hash_set = function(hash, cookie_set) {
+		// Get highest instance ID
+		var set_instance_id = 0;
+		var instance_id_array = [];
 
-		if(typeof cookie_set === 'undefined') { cookie_set = false; }
+		$('.wsf-form').each(function() {
 
-		if(hash != this.hash) {
+			if(typeof $(this).attr('data-instance-id') === 'undefined') { return; }
 
-			// Set hash
-			this.hash = hash;
+			// Get instance ID
+			var instance_id_single = parseInt($(this).attr('data-instance-id'), 10);
 
-			// Set hash cookie
-			cookie_set = true;
+			// Check for duplicate instance ID
+			if(instance_id_array.indexOf(instance_id_single) !== -1) {
 
+				// If duplicate, remove the data-instance-id so it is reset
+				$(this).removeAttr('data-instance-id');
 
-			// Session session on form tag
-			this.form_obj.attr('hash', this.hash);
-		}
+			} else {
 
-		if(cookie_set) {
+				// Check if this is the highest instance ID
+				if(instance_id_single > set_instance_id) { set_instance_id = instance_id_single; }
+			}
 
-			this.cookie_set('hash', this.hash);
-		}
-	}
+			instance_id_array.push(instance_id_single);
+		});
 
-	// Generate password
-	$.WS_Form.prototype.generate_password = function(length) {
+		// Increment to next instance ID
+		set_instance_id++;
 
-		var password = '';
-		var characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~`|}{[]\\:;?><,./-=';
-		
-		for(var i = 0; i < length; ++i) { password += characters.charAt(Math.floor(Math.random() * characters.length)); }
+		// Render each form
+		forms.each(function() {
 
-		return password;
+			// Skip forms already initialized
+			if(!force_reload && (typeof $(this).attr('data-wsf-rendered') !== 'undefined')) { return; }
+
+			// Reset events
+			if(reset_events) { $(this).off(); }
+
+			// Set instance ID
+			if(typeof $(this).attr('data-instance-id') === 'undefined') {
+
+				// Set ID (Only if custom ID not set)
+				if(typeof $(this).attr('data-wsf-custom-id') === 'undefined') {
+
+					$(this).attr('id', 'ws-form-' + set_instance_id);
+				}
+
+				// Set instance ID
+				$(this).attr('data-instance-id', set_instance_id);
+
+				set_instance_id++;
+			}
+
+			// Get attributes
+			var id = $(this).attr('id');
+			var form_id = $(this).attr('data-id');
+			var instance_id = $(this).attr('data-instance-id');
+
+			if(id && form_id && instance_id) {
+
+				// Initiate new WS Form object
+				var ws_form = new $.WS_Form();
+
+				// Save to wsf_form_instances array
+				window.wsf_form_instances[instance_id] = ws_form;
+
+				// Render
+				ws_form.render({
+
+					'obj' :			$(this),
+					'form_id':		form_id
+				});
+			}
+		});
 	}
 
 	// On load
-	$(function() {
-
-		window.wsf_form_instances = [];
-
-		// Render each form
-		$('.wsf-form').each(function() {
-
-			var id = $(this).attr('id');
-			var instance_id = $(this).attr('data-instance-id');
-			var form_id = $(this).attr('data-id');
-			var form_index = $(this).attr('data-index');
-
-			var ws_form = new $.WS_Form();
-			window.wsf_form_instances[instance_id] = ws_form;
-
-			ws_form.render({
-
-				'obj' : 		'#' + id,
-				'form_id':		form_id
-			});
-		});
-	});
+	$(function() { wsf_form_init(); });
 
 })(jQuery);
-
-

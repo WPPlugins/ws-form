@@ -1,430 +1,406 @@
-=== WS Form - Build Better WordPress Forms ===
+=== WS Form LITE - Drag & Drop Contact Form Builder ===
 Contributors: westguard
-Tags: contact form, contact form plugin, responsive form, gutenberg form, forms, form builder, custom form, contact button, contact me, custom contact form, form manager, form, forms builder, forms creator, captcha, recaptcha, Akismet, email form, web form, feedback form, payment form, survey form, donation form, email submit form, message form, dotmailer, dotmailer form, mailchimp, mailchimp form, aweber, aweber form, paypal, paypal form, stripe, stripe form, drip, drip form, slack, slack form, getresponse, getresponse form, constant contact, constant contact form, email subscription, contact form widget, user registration form, wordpress registration, wordpress login form, data encryption
-Requires at least: 4.4
-Tested up to: 5.1
-Stable tag: 1.3.15
-Requires PHP: 5.2.4
-License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Tags: contact-form, form-builder, forms, custom-form, gdpr
+Requires at least: 5.5
+Tested up to: 7.1
+Stable tag: 1.12.23
+Requires PHP: 7.2
+License: GPLv3 or later
+License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-WS Form allows you to build faster, effective, user friendly WordPress forms. Build forms in a single click or use the unique drag and drop editor to create forms in seconds.
+Contact form builder for WordPress. Create professional, accessible, mobile-friendly forms in minutes without coding.
 
 == Description ==
 
-= Build Better WordPress Forms =
+= Create Professional, Mobile-Friendly, Accessible Forms for WordPress – For Free! =
 
-WS Form lets you build every type of form from simple contact us and newsletter sign up forms to complex multi-page application forms. This free version stores all submissions in WordPress. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to unlock all of the features.
+WS Form LITE is a powerful, feature-rich form builder that lets you create fully styled, responsive, and accessible forms. Unlike other plugins, WS Form LITE includes premium-quality features at no cost, such as unlimited forms, customizable styling, submission exporting, and robust anti-spam protection. Perfect for websites of all sizes, WS Form LITE empowers you to build smarter forms with ease.
 
-https://vimeo.com/286301718
+Choose from single-click templates or build your own form for WordPress using the unique drag and drop form editor.
 
-Choose from single click templates or build your own form using the unique drag and drop form editor on your desktop or mobile device.
+= Create Beautiful Forms with Ease =
 
-> WS Form is loaded with features out of the box that you often have to pay for with other form builder plugins.
+WS Form LITE includes an incredibly powerful and intuitive [form styler](https://wsform.com/knowledgebase/styler/?utm_source=wp_plugins&utm_medium=readme), enabling you to design stunning forms directly within WordPress. Whether you're matching your site’s branding or building custom layouts from scratch, WS Form’s Styler gives you full control over the appearance of your forms, no coding required.
 
-Add forms to your pages or posts using the simple 'Add Form' button in the WordPress visual editor or use a shortcode, widget or page block (available in the new WordPress Gutenberg editor).
+https://youtu.be/ZsTBBsdQxFQ
 
 = Included Features =
 
-* [One Click Forms](https://wsform.com/knowledgebase/building-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
-* [Layout Editor](https://wsform.com/knowledgebase/building-your-first-form/?utm_source=wp_plugins&utm_medium=readme)
-* [Style Editor](https://wsform.com/knowledgebase/customize-appearance/?utm_source=wp_plugins&utm_medium=readme)
-* [Multiple Tab Forms](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
-* [Variables](https://wsform.com/knowledgebase/variables/?utm_source=wp_plugins&utm_medium=readme)
+* [Unlimited Forms](https://wsform.com/knowledgebase/creating-a-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Unlimited Submissions](https://wsform.com/knowledgebase/submissions/?utm_source=wp_plugins&utm_medium=readme)
+* [Unlimited Styles](https://wsform.com/knowledgebase/styles/?utm_source=wp_plugins&utm_medium=readme)
+* [Accessibility Friendly](https://wsform.com/knowledgebase/accessibility-and-web-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [CaptchaFox](https://wsform.com/knowledgebase/captchafox/?utm_source=wp_plugins&utm_medium=readme)
+* [Clean HTML 5 Code](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [Cloudflare Turnstile Captcha](https://wsform.com/knowledgebase/turnstile/?utm_source=wp_plugins&utm_medium=readme)
+* [Data Sources](https://wsform.com/knowledgebase/data-sources/?utm_source=wp_plugins&utm_medium=readme)
+* [Drag and Drop Layout Editor](https://wsform.com/knowledgebase/the-layout-editor/?utm_source=wp_plugins&utm_medium=readme)
+* [Elementor Angie Integration](https://wsform.com/angie-agentic-ai-meets-ws-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Framework Friendly (Bootstrap, Foundation)](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
 * [GDPR Ready](https://wsform.com/knowledgebase/what-is-gdpr/?utm_source=wp_plugins&utm_medium=readme)
+* [Google reCAPTCHA](https://wsform.com/knowledgebase/recaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [hCaptcha](https://wsform.com/knowledgebase/hcaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [MCP Server](https://wsform.com/knowledgebase/mcp-server/?utm_source=wp_plugins&utm_medium=readme)
+* [Mobile Friendly](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [Multiple Tab Forms](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
+* [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [Section Library](https://wsform.com/knowledgebase/section-library/?utm_source=wp_plugins&utm_medium=readme)
 * [Send Unlimited Emails](https://wsform.com/knowledgebase/send-email/?utm_source=wp_plugins&utm_medium=readme)
-* Mobile Friendly
-* Clean HTML 5 Code
-* Gutenberg Ready
-* Framework Friendly (Bootstrap, Foundation)
-* Accessibility Friendly
+* [Single Click Templates](https://wsform.com/templates/?utm_source=wp_plugins&utm_medium=readme)
+* [Styler](https://wsform.com/knowledgebase/styler/?utm_source=wp_plugins&utm_medium=readme)
+* [Translation](https://wsform.com/knowledgebase/translate-forms/?utm_source=wp_plugins&utm_medium=readme)
+* [Variables](https://wsform.com/knowledgebase/variables/?utm_source=wp_plugins&utm_medium=readme)
+
+= How to Create a Form in WordPress =
+
+1. Go to WS Form > Add New.
+2. Choose a template or start from a blank form.
+3. Use the drag-and-drop editor to add fields.
+4. Click "Publish" and embed the form using your preferred page builder.
+
+= Page Builders =
+
+Add forms to your website using your favorite WordPress page builder:
+
+* [Beaver Builder](https://wsform.com/knowledgebase/beaver-builder-module/?utm_source=wp_plugins&utm_medium=readme)
+* [Block Editor (Gutenberg)](https://wsform.com/knowledgebase/wordpress-block/?utm_source=wp_plugins&utm_medium=readme)
+* [Breakdance](https://wsform.com/knowledgebase/breakdance-website-builder-form-element/?utm_source=wp_plugins&utm_medium=readme)
+* [Bricks](https://wsform.com/knowledgebase/bricks-visual-site-builder-form-element/?utm_source=wp_plugins&utm_medium=readme)
+* [Classic Editor](https://wsform.com/knowledgebase/adding-forms-to-your-website/?utm_source=wp_plugins&utm_medium=readme)
+* [Divi 4](https://wsform.com/knowledgebase/divi-visual-builder-module/?utm_source=wp_plugins&utm_medium=readme)
+* [Divi 5](https://wsform.com/knowledgebase/divi-5-visual-builder-module/?utm_source=wp_plugins&utm_medium=readme)
+* [Elementor](https://wsform.com/knowledgebase/elementor-widget/?utm_source=wp_plugins&utm_medium=readme)
+* [Etch](https://wsform.com/knowledgebase/etch/?utm_source=wp_plugins&utm_medium=readme)
+* [Oxygen](https://wsform.com/knowledgebase/oxygen-visual-site-builder-form-element/?utm_source=wp_plugins&utm_medium=readme)
+* [WPBakery](https://wsform.com/knowledgebase/wpbakery-element/?utm_source=wp_plugins&utm_medium=readme)
+
+For other builders simply use the WS Form [shortcode](https://wsform.com/knowledgebase/the-ws-form-shortcode/?utm_source=wp_plugins&utm_medium=readme)!
+
+= Spam Protection =
+
+WS Form includes a powerful, multi-layer spam protection system to block unwanted submissions automatically. You get both built-in defenses and integrations with leading anti-spam services.
+
+== Built-in Defenses ==
+* Honeypot to silently trap bots
+* WordPress NONCE validation
+* Field validation (client-side and server-side)
+* [Duplicate submission detection and blocking](https://wsform.com/knowledgebase/deduplicating-form-submissions/?utm_source=wp_plugins&utm_medium=readme)
+* IP rate limiting and throttling
+* [Keyword](https://wsform.com/knowledgebase/how-to-block-form-submissions-by-keyword/?utm_source=wp_plugins&utm_medium=readme), [domain](https://wsform.com/knowledgebase/how-to-allow-form-submissions-by-domain-name/?utm_source=wp_plugins&utm_medium=readme), [user agent](https://wsform.com/knowledgebase/how-to-block-form-submissions-by-user-agent/?utm_source=wp_plugins&utm_medium=readme), and [IP blocking](https://wsform.com/knowledgebase/how-to-block-form-submissions-by-ip/?utm_source=wp_plugins&utm_medium=readme) rules
+* Optional [server-side custom validation hooks](https://wsform.com/knowledgebase/wsf_submit_field_validate/)
+
+== Anti-Spam Fields and Integrations ==
+* [AbuseIPDB](https://wsform.com/knowledgebase/abuseipdb/?utm_source=wp_plugins&utm_medium=readme)
+* [Akismet](https://wsform.com/knowledgebase/spam-check-with-akismet/?utm_source=wp_plugins&utm_medium=readme)
+* [CaptchaFox](https://wsform.com/knowledgebase/captchafox/?utm_source=wp_plugins&utm_medium=readme)
+* [Clearout](https://wsform.com/knowledgebase/spam-check-with-clearout/?utm_source=wp_plugins&utm_medium=readme)
+* [Cloudflare Turnstile](https://wsform.com/knowledgebase/turnstile/?utm_source=wp_plugins&utm_medium=readme)
+* [Google reCAPTCHA](https://wsform.com/knowledgebase/recaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [hCaptcha](https://wsform.com/knowledgebase/hcaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* Works alongside third-party services such as CleanTalk and OOPSpam
+
+= Multilingual Forms and Translation =
+
+Translate your forms using your favorite multilingual plugin, or create different forms per language:
+
+* [Polylang](https://wsform.com/knowledgebase/translate-forms-with-polylang/?utm_source=wp_plugins&utm_medium=readme)
+* [TranslatePress](https://wsform.com/knowledgebase/translate-forms-with-translatepress/?utm_source=wp_plugins&utm_medium=readme)
+* [Weglot](https://wsform.com/knowledgebase/translate-forms-with-weglot/?utm_source=wp_plugins&utm_medium=readme)
+* [WPML](https://wsform.com/knowledgebase/translate-forms-with-wpml/?utm_source=wp_plugins&utm_medium=readme)
+* [Manual translation](https://wsform.com/knowledgebase/translate-forms-manually/?utm_source=wp_plugins&utm_medium=readme)
 
 = Upgrade to PRO =
 
-This plugin is the basic, free edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme). The PRO edition comes with more features:
+This plugin is the free LITE edition of [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme).
 
-* [All Field Types](https://wsform.com/knowledgebase_category/field-types/?utm_source=wp_plugins&utm_medium=readme)
-* [E-Commerce](https://wsform.com/knowledgebase_category/e-commerce/?utm_source=wp_plugins&utm_medium=readme)
-* [Responsive Forms](https://wsform.com/knowledgebase/responsive-forms/?utm_source=wp_plugins&utm_medium=readme)
-* [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
-* [Expand And Integrate With Add-Ons](https://wsform.com/add-ons/?utm_source=wp_plugins&utm_medium=readme) (MailChimp, Constant Contact, HubSpot and more!)
-* [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
-* [Save Progress](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
-* [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
+https://youtu.be/T9A98c9WHNE
+
+The PRO edition comes with unrivaled additional features:
+
+* [65+ Feature Rich Field Types](https://wsform.com/knowledgebase_category/field-types/?utm_source=wp_plugins&utm_medium=readme)
+* [Calculated Fields](https://wsform.com/knowledgebase/calculated-fields/?utm_source=wp_plugins&utm_medium=readme)
+* [Cascading Select, Checkbox and Radio Fields](https://wsform.com/knowledgebase/cascade-select-and-radio-fields/?utm_source=wp_plugins&utm_medium=readme)
+* [Conditional Logic](https://wsform.com/knowledgebase/conditional-logic/?utm_source=wp_plugins&utm_medium=readme)
+* [Conversational Forms](https://wsform.com/knowledgebase/conversational-forms/?utm_source=wp_plugins&utm_medium=readme)
 * [Data Encryption](https://wsform.com/knowledgebase/data-encryption/?utm_source=wp_plugins&utm_medium=readme)
+* [Debug Console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme)
+* [E-Commerce](https://wsform.com/knowledgebase_category/e-commerce/?utm_source=wp_plugins&utm_medium=readme)
+* [Repeatable Sections](https://wsform.com/knowledgebase/repeatable-sections/?utm_source=wp_plugins&utm_medium=readme)
+* [Save Progress](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
+* [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
+* [Statistics](https://wsform.com/knowledgebase/statistics/?utm_source=wp_plugins&utm_medium=readme)
+* [Track Visitors](https://wsform.com/knowledgebase/tracking/?utm_source=wp_plugins&utm_medium=readme)
 
-... and more!
+... [and more](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme)!
 
-To upgrade to WS Form PRO, [click here](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme).
+[Upgrade to WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme).
 
-= Mobile Friendly =
+= PRO Integrations =
 
-WS Form forms are mobile friendly and scale to fit different device sizes. By upgrading to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) you can take advantage of the responsive feature that enables you to create different form layouts for different device sizes (breakpoints).
+* [Airtable](https://wsform.com/knowledgebase/airtable/?utm_source=wp_plugins&utm_medium=readme)
+* [Akismet](https://wsform.com/knowledgebase/spam-check-with-akismet/?utm_source=wp_plugins&utm_medium=readme)
+* [Amazon S3](https://wsform.com/knowledgebase/amazon-s3/?utm_source=wp_plugins&utm_medium=readme)
+* [AutomatorWP](https://automatorwp.com/add-ons/ws-form/?utm_source=wp_plugins&utm_medium=readme)
+* [ActiveCampaign](https://wsform.com/knowledgebase/activecampaign/?utm_source=wp_plugins&utm_medium=readme)
+* [Authorize.Net Accept](https://wsform.com/knowledgebase/auth_checkout/?utm_source=wp_plugins&utm_medium=readme)
+* [AWeber](https://wsform.com/knowledgebase/aweber/?utm_source=wp_plugins&utm_medium=readme)
+* [Bento](https://wsform.com/knowledgebase/bento/?utm_source=wp_plugins&utm_medium=readme)
+* [Brevo (Sendinblue)](https://wsform.com/knowledgebase/brevo/?utm_source=wp_plugins&utm_medium=readme)
+* [Campaign Monitor](https://wsform.com/knowledgebase/campaign-monitor/?utm_source=wp_plugins&utm_medium=readme)
+* [Clearout](https://wsform.com/knowledgebase/spam-check-with-clearout/?utm_source=wp_plugins&utm_medium=readme)
+* [Constant Contact](https://wsform.com/knowledgebase/constant-contact/?utm_source=wp_plugins&utm_medium=readme)
+* [ConvertKit](https://wsform.com/knowledgebase/convertkit/?utm_source=wp_plugins&utm_medium=readme)
+* [dotdigital](https://wsform.com/knowledgebase/dotdigital/?utm_source=wp_plugins&utm_medium=readme)
+* [Drip](https://wsform.com/knowledgebase/drip/?utm_source=wp_plugins&utm_medium=readme)
+* [Dropbox](https://wsform.com/knowledgebase/dropbox/?utm_source=wp_plugins&utm_medium=readme)
+* [FileBird](https://wsform.com/integration/filebird/?utm_source=wp_plugins&utm_medium=readme)
+* [Fluent CRM](https://wsform.com/knowledgebase/fluentcrm/?utm_source=wp_plugins&utm_medium=readme)
+* [Freshdesk](https://wsform.com/knowledgebase/freshdesk/?utm_source=wp_plugins&utm_medium=readme)
+* [GetResponse](https://wsform.com/knowledgebase/getresponse/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Address](https://wsform.com/knowledgebase/google-address/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Drive](https://wsform.com/knowledgebase/google-drive/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Map](https://wsform.com/knowledgebase/google-map/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Sheets](https://wsform.com/knowledgebase/google-sheets/?utm_source=wp_plugins&utm_medium=readme)
+* [Groundhogg](https://wsform.com/knowledgebase/groundhogg/?utm_source=wp_plugins&utm_medium=readme)
+* [HappyFiles](https://wsform.com/integration/happyfiles/?utm_source=wp_plugins&utm_medium=readme)
+* [HighLevel](https://wsform.com/knowledgebase/highlevel/?utm_source=wp_plugins&utm_medium=readme)
+* [HubSpot](https://wsform.com/knowledgebase/hubspot/?utm_source=wp_plugins&utm_medium=readme)
+* [iContact](https://wsform.com/knowledgebase/icontact/?utm_source=wp_plugins&utm_medium=readme)
+* [InstaWP](https://wsform.com/knowledgebase/instawp/?utm_source=wp_plugins&utm_medium=readme)
+* [Klaviyo](https://wsform.com/knowledgebase/klaviyo/?utm_source=wp_plugins&utm_medium=readme)
+* [Laposta](https://wsform.com/knowledgebase/laposta/?utm_source=wp_plugins&utm_medium=readme)
+* [LeadConnector](https://wsform.com/knowledgebase/leadconnector/?utm_source=wp_plugins&utm_medium=readme)
+* [Mailchimp](https://wsform.com/knowledgebase/mailchimp/?utm_source=wp_plugins&utm_medium=readme)
+* [MailerLite](https://wsform.com/knowledgebase/mailerlite/?utm_source=wp_plugins&utm_medium=readme)
+* [MailPoet](https://wsform.com/knowledgebase/mailpoet/?utm_source=wp_plugins&utm_medium=readme)
+* [Mailster](https://wsform.com/knowledgebase/mailster/?utm_source=wp_plugins&utm_medium=readme)
+* [Make](https://wsform.com/knowledgebase/make/?utm_source=wp_plugins&utm_medium=readme)
+* [Modula](https://wsform.com/knowledgebase/modula/?utm_source=wp_plugins&utm_medium=readme)
+* [Mollie](https://wsform.com/knowledgebase/mollie/?utm_source=wp_plugins&utm_medium=readme)
+* [Moosend](https://wsform.com/knowledgebase/moosend/?utm_source=wp_plugins&utm_medium=readme)
+* [Notion](https://wsform.com/knowledgebase/notion/?utm_source=wp_plugins&utm_medium=readme)
+* [OpenAI](https://wsform.com/knowledgebase/openai/?utm_source=wp_plugins&utm_medium=readme)
+* [PayPal Checkout](https://wsform.com/knowledgebase/paypal_checkout/?utm_source=wp_plugins&utm_medium=readme)
+* [PDF](https://wsform.com/knowledgebase/pdf/?utm_source=wp_plugins&utm_medium=readme)
+* [Pipedrive](https://wsform.com/knowledgebase/pipedrive/?utm_source=wp_plugins&utm_medium=readme)
+* [Post Management](https://wsform.com/knowledgebase/post-management/?utm_source=wp_plugins&utm_medium=readme)
+* [Premio Folders](https://wsform.com/integration/folders/?utm_source=wp_plugins&utm_medium=readme)
+* [Salesforce](https://wsform.com/knowledgebase/salesforce/?utm_source=wp_plugins&utm_medium=readme)
+* [Slack](https://wsform.com/knowledgebase/slack/?utm_source=wp_plugins&utm_medium=readme)
+* [Stripe Elements](https://wsform.com/knowledgebase/stripe-elements/?utm_source=wp_plugins&utm_medium=readme)
+* [Twilio](https://wsform.com/knowledgebase/twilio/?utm_source=wp_plugins&utm_medium=readme)
+* [User Management](https://wsform.com/knowledgebase/user-management/?utm_source=wp_plugins&utm_medium=readme)
+* [Webex](https://wsform.com/knowledgebase/webex/?utm_source=wp_plugins&utm_medium=readme)
+* [WooCommerce](https://woocommerce.com/products/ws-form-pro-product-add-ons/?utm_source=wp_plugins&utm_medium=readme)
+* [WP Fusion](https://wpfusion.com/documentation/lead-generation/ws-form/?utm_source=wp_plugins&utm_medium=readme)
+* [Zapier](https://wsform.com/knowledgebase/zapier/?utm_source=wp_plugins&utm_medium=readme)
+* [Zendesk](https://wsform.com/knowledgebase/zendesk/?utm_source=wp_plugins&utm_medium=readme)
+* [Zoho CRM](https://wsform.com/knowledgebase/zoho/?utm_source=wp_plugins&utm_medium=readme)
+
+.... or use the [Webhook](https://wsform.com/knowledgebase/webhook/?utm_source=wp_plugins&utm_medium=readme) action to integrate with your own custom APIs or external systems.
+
+See the full list of [integrations](https://wsform.com/integrations/?utm_source=wp_plugins&utm_medium=readme).
+
+= PRO Custom Field Plugin Compatibility =
+
+* [ACF](https://wsform.com/knowledgebase/how-to-build-a-wordpress-form-with-the-advanced-custom-fields-acf-plugin/?utm_source=wp_plugins&utm_medium=readme)
+* [ACPT](https://wsform.com/knowledgebase/build-a-wordpress-form-with-the-acpt-plugin/?utm_source=wp_plugins&utm_medium=readme)
+* [JetEngine](https://wsform.com/knowledgebase/build-a-wordpress-form-with-the-jetengine-plugin/?utm_source=wp_plugins&utm_medium=readme)
+* [Meta Box](https://wsform.com/knowledgebase/build-a-wordpress-form-with-the-meta-box-plugin/?utm_source=wp_plugins&utm_medium=readme)
+* [Pods](https://wsform.com/knowledgebase/build-a-wordpress-form-with-the-pods-plugin/?utm_source=wp_plugins&utm_medium=readme)
+* [Toolset](https://wsform.com/knowledgebase/build-a-wordpress-form-with-the-toolset-plugin/?utm_source=wp_plugins&utm_medium=readme)
+
+= Theme / Framework Support =
+
+WS Form is compatible with all WordPress themes, and also outputs native HTML for the following front-end frameworks:
+
+* [ACSS](https://automaticcss.com/)
+* [Bootstrap 5+](https://wsform.com/knowledgebase/building-wordpress-forms-for-bootstrap/?utm_source=wp_plugins&utm_medium=readme)
+* [Bootstrap 4.1-4.5.x](https://wsform.com/knowledgebase/building-wordpress-forms-for-bootstrap/?utm_source=wp_plugins&utm_medium=readme)
+* [Bootstrap 4.0](https://wsform.com/knowledgebase/building-wordpress-forms-for-bootstrap/?utm_source=wp_plugins&utm_medium=readme)
+* [Bootstrap 3.x](https://wsform.com/knowledgebase/building-wordpress-forms-for-bootstrap/?utm_source=wp_plugins&utm_medium=readme)
+* [Foundation 6.4+](https://wsform.com/knowledgebase/building-wordpress-forms-for-foundation/?utm_source=wp_plugins&utm_medium=readme)
+* [Foundation 6.0-6.3.1](https://wsform.com/knowledgebase/building-wordpress-forms-for-foundation/?utm_source=wp_plugins&utm_medium=readme)
+* [Foundation 5.x](https://wsform.com/knowledgebase/building-wordpress-forms-for-foundation/?utm_source=wp_plugins&utm_medium=readme)
 
 = Performance =
 
 WS Form was built with enterprise level performance in mind. WS Form does not interfere with the loading of other page or post content on your website and isolates submission records to ensure as your website grows your page load speed is not affected.
 
-All form code is HTML 5 compliant and if your website theme uses a framework such as Bootstrap or Foundation WS Form automatically outputs code to suit that framework. This means your form loads as fast as possible without any unnecessary overhead typically found in other WordPress form plugins.
+All form code is HTML 5 compliant and if your website theme uses a framework such as Bootstrap or Foundation WS Form automatically outputs code to suit that framework. This means your form loads as fast as possible without any unnecessary overhead typically found in other form plugins for WordPress.
 
-[Click here](https://wsform.com/knowledgebase/performance/?utm_source=wp_plugins&utm_medium=readme) to learn more about our performance features.
+[Click here](https://wsform.com/knowledgebase/performance/?utm_source=wp_plugins&utm_medium=readme) to learn more about the WSForm performance features.
 
 = Extensive Field Types =
 
-WS Form comes loaded with all the field types you need to build a form. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to take advantage of all the field types available, including:
+WS Form comes complete with all the field types you need to build a contact form. Upgrade to [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) to take advantage of all the form field types available, including:
 
+* [Color Picker](https://wsform.com/knowledgebase/color/?utm_source=wp_plugins&utm_medium=readme)
 * [Date / Time](https://wsform.com/knowledgebase/datetime/?utm_source=wp_plugins&utm_medium=readme)
 * [File Upload](https://wsform.com/knowledgebase/file/?utm_source=wp_plugins&utm_medium=readme)
-* [Signatures](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
-* [reCAPTCHA](https://wsform.com/knowledgebase/recaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Address](https://wsform.com/knowledgebase/google-address/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Map](https://wsform.com/knowledgebase/google-map/?utm_source=wp_plugins&utm_medium=readme)
+* [Google Routing](https://wsform.com/knowledgebase/google-routing/?utm_source=wp_plugins&utm_medium=readme)
+* [hCaptcha](https://wsform.com/knowledgebase/hcaptcha/?utm_source=wp_plugins&utm_medium=readme)
+* [HTML](https://wsform.com/knowledgebase/html/?utm_source=wp_plugins&utm_medium=readme)
+* [Legal](https://wsform.com/knowledgebase/legal/?utm_source=wp_plugins&utm_medium=readme)
+* [Media Capture](https://wsform.com/knowledgebase/media-capture/?utm_source=wp_plugins&utm_medium=readme) (Includes QR code reader)
+* [Message](https://wsform.com/knowledgebase/message/?utm_source=wp_plugins&utm_medium=readme)
+* [Previous Tab](https://wsform.com/knowledgebase/tab_previous/?utm_source=wp_plugins&utm_medium=readme) / [Next Tab](https://wsform.com/knowledgebase/tab_next/?utm_source=wp_plugins&utm_medium=readme)
+* [Price](https://wsform.com/knowledgebase/price/?utm_source=wp_plugins&utm_medium=readme)
 * [Progress Bar](https://wsform.com/knowledgebase/progress/?utm_source=wp_plugins&utm_medium=readme)
 * [Range Slider](https://wsform.com/knowledgebase/range/?utm_source=wp_plugins&utm_medium=readme)
-* [Color Picker](https://wsform.com/knowledgebase/color/?utm_source=wp_plugins&utm_medium=readme)
 * [Rating](https://wsform.com/knowledgebase/rating/?utm_source=wp_plugins&utm_medium=readme)
-* [HTML](https://wsform.com/knowledgebase/html/?utm_source=wp_plugins&utm_medium=readme)
+* [reCAPTCHA](https://wsform.com/knowledgebase/recaptcha/?utm_source=wp_plugins&utm_medium=readme)
 * [Save](https://wsform.com/knowledgebase/save/?utm_source=wp_plugins&utm_medium=readme)
-* [Previous Tab](https://wsform.com/knowledgebase/tab_previous/?utm_source=wp_plugins&utm_medium=readme) / [Next Tab](https://wsform.com/knowledgebase/tab_next/?utm_source=wp_plugins&utm_medium=readme)
+* [Signature](https://wsform.com/knowledgebase/signature/?utm_source=wp_plugins&utm_medium=readme)
+* [Validation](https://wsform.com/knowledgebase/validation/?utm_source=wp_plugins&utm_medium=readme)
 
-... and more!
+... [and more](https://wsform.com/knowledgebase_category/field-types/?utm_source=wp_plugins&utm_medium=readme)!
 
 = For Developers =
 
 [WS Form PRO](https://wsform.com/?utm_source=wp_plugins&utm_medium=readme) comes with a unique [debug console](https://wsform.com/knowledgebase/debug-console/?utm_source=wp_plugins&utm_medium=readme) that provides you with rapid, form population capabilities (perfect for form testing!), as well as comprehensive event and error logging.
 
-= Third Party Credits =
+= 3rd Party Use =
 
-WS Form references the following third party components:
+WS Form includes the following third party components:
 
-* [Date Format by Jacob Wright](https://github.com/jacwright/date.format) - Used for formatting server and post dates on the public Javascript interface.
-* [CanIUse.com](https://caniuse.com/) - Used for linking to HTML elements to show compatibility.
+* [Date Format by Jacob Wright](https://github.com/jacwright/date.format) - Used for formatting server and post dates on the public JavaScript interface.
+* [Intl-Tel-Input](https://intl-tel-input.com/) - Used for international telephone input
+* [Select2](https://select2.org) - Used for AJAX select dropdowns
+* [CanIUse.com](https://caniuse.com) - Used for linking to field and field attribute compatibility pages
+* [Coloris](https://coloris.js.org/) - Used for the color picker in the styler
+
+= External Services =
+
+WS Form uses the following API endpoints to provide services within the plugin:
+
+* AbuseIPDB
+https://api.abuseipdb.com/api/v2/
+This endpoint is called when AbuseIPDB spam protection is enabled to check the submitter IP address, and optionally to report an IP when a submission is marked as spam.
+[Terms of Use](https://www.abuseipdb.com/legal) / [Privacy Policy](https://www.abuseipdb.com/privacy)
+
+* CaptchaFox
+https://api.captchafox.com/siteverify
+This endpoint is called when a form is submitted to validate a CaptchaFox field.
+[Terms of Use](https://captchafox.com/terms) / [Privacy Policy](https://captchafox.com/privacy)
+
+* Google reCaptcha
+https://www.google.com/recaptcha/api/siteverify
+This endpoint is called when a form is submitted to validate a reCaptcha field.
+[Terms of Use](https://policies.google.com/terms) / [Privacy Policy](https://policies.google.com/privacy)
+
+* hCaptcha
+https://hcaptcha.com/siteverify
+This endpoint is called when a form is submitted to validate an hCaptcha field.
+[Terms of Use](https://www.hcaptcha.com/terms) / [Privacy Policy](https://www.hcaptcha.com/privacy)
+
+* Turnstile
+https://challenges.cloudflare.com/turnstile/v0/siteverify
+This endpoint is called when a form is submitted to validate a Turnstile field.
+[Terms of Use](https://www.cloudflare.com/website-terms/) / [Privacy Policy](https://www.cloudflare.com/privacypolicy/)
+
+* WS Form - Knowledge base popular articles
+https://wsform.com/plugin-support/knowledgebase_content.php
+This endpoint is called when the support sidebar is opened to show popular knowledge base articles.
+[Terms of Use](https://wsform.com/terms-of-use/) / [Privacy Policy](https://wsform.com/privacy-policy/)
+
+* WS Form - Knowledge base search
+https://wsform.com/plugin-support/knowledgebase_search.php
+This endpoint is called when a knowledge base search is performed in the support sidebar to return knowledge article results.
+[Terms of Use](https://wsform.com/terms-of-use/) / [Privacy Policy](https://wsform.com/privacy-policy/)
+
+* WS Form - Support ticket requests
+https://wsform.com/plugin-support/contact.php
+This endpoint is called when a support ticket request is submitted in the support sidebar to create the support ticket and return the ticket ID.
+[Terms of Use](https://wsform.com/terms-of-use/) / [Privacy Policy](https://wsform.com/privacy-policy/)
+
+* WS Form - Deactivation feedback requests
+https://wsform.com/plugin-support/deactivate_feedback.php
+This endpoint is called when deactivation feedback is submitted to provide your feedback to WS Form.
+[Terms of Use](https://wsform.com/terms-of-use/) / [Privacy Policy](https://wsform.com/privacy-policy/)
+
+* WS Form - Select, checkbox and radio presets
+https://cdn.wsform.com/plugin-support/preset.json
+This endpoint is called when the preset option is selected for a select, checkbox or radio field to return the available presets and preset data (e.g. List of countries).
+[Terms of Use](https://wsform.com/terms-of-use/) / [Privacy Policy](https://wsform.com/privacy-policy/)
 
 == Screenshots ==
 
-1. Installation wizard
-2. Adding a form
-3. Form builder
-4. Submissions
+1. Drag-and-drop form layout editor
+2. Simple onboarding process
+3. Contact form submissions in WordPress admin
+4. Form Styler for customizing design without code
 
 == Installation ==
 
-For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation?utm_source=wp_plugins&utm_medium=readme) knowledgebase article.
+For help installing WS Form, please see our [Installation](https://wsform.com/knowledgebase/installation/?utm_source=wp_plugins&utm_medium=readme) knowledge base article.
+
+== FAQ ==
+
+= How do I add a contact form to a page? =
+Use the WS Form block in the WordPress Block Editor (Gutenberg) or your preferred page builder.
+
+= Does WS Form support spam protection? =
+Yes. WS Form includes multiple layers of spam protection including honeypots, nonce validation, IP rate limiting, keyword and domain blocking, and built-in integrations with AbuseIPDB, Akismet, CaptchaFox, Cloudflare Turnstile, hCaptcha, and Google reCAPTCHA. [Learn more](https://wsform.com/knowledgebase/preventing-form-spam/?utm_source=wp_plugins&utm_medium=readme)
+
+= Can I export form submissions? =
+Yes, you can export submissions in CSV format directly from the admin area. [Learn more](https://wsform.com/knowledgebase/submissions/?utm_source=wp_plugins&utm_medium=readme)
+
+= Is WS Form compatible with Page Builders? =
+Yes, WS Form integrates with all major WordPress page builders including Elementor, Divi, Bricks, and Beaver Builder. [Learn more](https://wsform.com/knowledgebase/adding-forms-to-your-website/?utm_source=wp_plugins&utm_medium=readme)
+
+= Can I style my forms to match my website? =
+Yes, the built-in Styler lets you design fully custom forms without coding. [Learn more](https://wsform.com/knowledgebase/styler/?utm_source=wp_plugins&utm_medium=readme)
+
+= Is WS Form accessible? =
+Absolutely. WS Form meets modern accessibility standards and includes tools for creating accessible forms. [Learn more](https://wsform.com/knowledgebase/accessibility/?utm_source=wp_plugins&utm_medium=readme)
+
+= Can I upgrade to PRO later? =
+Yes, you can upgrade anytime to unlock all field types, integrations, and advanced features. None of your data will be lost.
+
+= Can I translate my forms in the free version? =
+Yes. WS Form LITE includes per-form translation settings and integrations with Polylang, TranslatePress, Weglot, and WPML, plus a manual workflow. [Learn more](https://wsform.com/knowledgebase/translate-forms/?utm_source=wp_plugins&utm_medium=readme)
+
+= Is WS Form GDPR compliant? =
+Yes, WS Form includes GDPR-friendly features such as explicit consent and data export tools. [Learn more](https://wsform.com/knowledgebase/what-is-gdpr/?utm_source=wp_plugins&utm_medium=readme)
+
+= Does WS Form work with multi-page forms? =
+Yes, you can create multi-tab or multi-step forms using the drag-and-drop editor. [Learn more](https://wsform.com/knowledgebase/tabs/?utm_source=wp_plugins&utm_medium=readme)
+
+= Where can I get help or documentation? =
+Visit the [WS Form Knowledge Base](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme) or the [Support Forum](https://wordpress.org/support/plugin/ws-form/).
+
+= How can I report security bugs? =
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/ws-form)
+
+== Support ==
+
+Need help? Check out our extensive [knowledge base](https://wsform.com/knowledgebase/?utm_source=wp_plugins&utm_medium=readme).
+
+For support, please visit the WS Form LITE [support forum](https://wordpress.org/support/plugin/ws-form/).
 
 == Changelog ==
 
-= 1.3.15 =
-* Change: Improved next/previous functionality
-* Bug fix: Validation on hidden fields with min / max values
-
-= 1.3.14 =
-* Bug Fix: Windows incorrectly reports MIME types for CSV files. Changed file format detection.
-
-= 1.3.13 =
-* Added: #user_meta variables
-
-= 1.3.12 =
-* Bug Fix: Multiple calls to shortcode in wp_head caused rendering errors in preview mode
-
-= 1.3.11 =
-* Added: Locate feature now checks posts as well as pages and widgets
-* Change: Preview template reset to automatic on theme change
-* Bug Fix: Submit button width on free version
-
-= 1.3.10 =
-* Bug Fix: Date time picker loading improvement
-
-= 1.3.9 =
-* Change: Optimized form config on public side
-* Change: Improved nonce handling
-* Change: Improve password security script handling
-
-= 1.3.8 =
-* Bug Fix: Icon
-
-= 1.3.7 =
-* WordPress 5.1 testing
-* Change: Improved API error handling
-
-= 1.3.6 =
-* Added: HKDF-SHA256 AES-256-CTR encryption of submission data (PRO)
-
-= 1.3.5 =
-* Bug Fix: Honeypot field Abide validation in Foundation
-* Bug Fix: Removed dependency on mime_content_type()
-* Bug Fix: Hidden required field fixes
-
-= 1.3.4 =
-* Bug Fix: # encoding in URL data
-* Bug Fix: Password field language data
-* Bug Fix: Preview wp_query posts_per_page attribute override
-
-= 1.3.3 =
-* Added: Dashboard for submission statistics widget
-* Changed: Added ID's to submissions list
-* Bug Fix: Screen options
-* Bug Fix: Form & submission status links 
-
-= 1.3.2 =
-* Added: Locate where forms are embedded in pages and widgets
-
-= 1.3.1 =
-
-* Added: WPForms migration tool (PRO)
-* Added: Deduplication option on fields
-* Added: Various WS Form framework styling improvements
-* Bug Fix: Improvements to migration import engine
-
-= 1.3.0 =
-
-* Added: Gravity Forms and Visual Form Builder Pro migration tool (PRO)
-* Added: Rating field type (PRO)
-* Added: Form stats capturing and display on form list (PRO)
-* Added: Submission starred states
-* Added: Submission viewed states
-* Added: Submission count limiting (PRO)
-* Added: Form scheduling (PRO)
-* Added: Form only show if user logged in (PRO)
-* Added: Visual editor and HTML editor options for textarea field types (PRO)
-* Added: Ability to hide fields
-* Added: Spam filter level selector
-* Added: Ability to set value of text editor fields using conditional logic (PRO)
-* Added: Select All on checkbox fields
-* Changed: Improved visual editor and HTML editor rendering
-* Changed: Improved database indexing
-* Changed: ID's and/or submission counts added for form lists
-* Bug Fix: Default color value
-* Bug Fix: Sentence population
-* Bug Fix: Improved form reload handling
-* Bug Fix: Submit duration
-
-= 1.2.20 =
-
-* Bug fix: Support for websites using MooTools
-
-= 1.2.19 =
-
-* Added: Custom Endpoint action (PRO)
-
-= 1.2.18 =
-
-* Added: New functions and filters for manipulating forms prior to rendering (PRO)
-* Added: Form, tab and section ID's added to sidebars
-* Added: Custom form action
-
-= 1.2.17 =
-
-* Bug fix: Full width class fix on buttons
-
-= 1.2.16 =
-
-* Added: Ability to remove full width class on buttons
-* Bug fix: Removed currency symbols from default price select, radio and checkbox fields (PRO)
-
-= 1.2.15 =
-
-* Added: Form import / export on form list page
-* Added: E-Commerce price range field type (PRO)
-* Added: E-Commerce form examples (PRO)
-* Changed: Improved email field validation for progress bars (PRO)
-* Bug fix: Form trash
-
-= 1.2.14 =
-
-* Added: Custom field attributes
-* Changed: Password field added to core (PRO)
-* Bug fix: Improved field dependency adjustments on delete
-* Bug fix: Margin on text editor fields
-
-= 1.2.13 =
-
-* Added: Various improvements to mobile / wordpress.com styling and layout
-* Added: New loader style
-
-= 1.2.12 =
-
-* Added: Improved admin styling for WordPress websites hosted on wordpress.com
-* Added: New functionality for supporting Authorize.Net Accept payments (PRO)
-* Added: Improved population of phone numbers (PRO) and IP addresses
-* Bug fix: Various bug fixes for improved stability
-
-= 1.2.11 =
-
-* Added: New JavaScript trigger events
-
-= 1.2.10 =
-
-* Bug fix: Save form state (PRO)
-
-= 1.2.9 =
-
-* Changed: Improved detection of page templates for previewing
-
-= 1.2.8 =
-
-* Added: Option to show action misconfiguration errors client side
-* Bug fix: Multi-site debug console (PRO)
-* Bug fix: Removed dependency on pluggable.php
-
-= 1.2.7 =
-
-* Changed: Improved debugger fonts
-* Bug fix: Chrome draggable bug
-* Bug fix: DataGrid rows per page bug
-
-= 1.2.6 =
-
-* Changed: Improved framework detection script
-* Added: E-Commerce price field alignment (PRO)
-* Bug fix: Divider and spacer field types for Foundation
-
-= 1.2.5 =
-
-* Added: Image setting for sidebar
-* Changed: Action updated ready for new payment add-ons (PRO)
-
-= 1.2.4 =
-
-* Changed: Improved text alignment for e-commerce fields (PRO)
-
-= 1.2.3 =
-
-* Changed: Improved debug population for checkbox and radio fields (PRO)
-* Bug fix: Price text justified on cart detail fields
-* Bug fix: Bootstrap 3 radio and checkbox fixes
-
-= 1.2.2 =
-
-* Added: Ability to run any action via conditional logic (PRO)
-* Changed: Improved variables help
-* Bug fix: One time use fields no longer copied
-* Bug fix: Server side action handler
-
-= 1.2.1 =
-* Bug fix: Form validation
-
-= 1.2.0 =
-* Added: New form level conditional logic, including 'On validated'
-* Added: New progress bar conditional logic
-* Added: Improved notifications for required field settings
-* Added: E-Commerce functionality (PRO)
-* Added: Support for e-commerce payment methods (PRO)
-* Changed: Improved conditional logic event firing
-* Changed: Improved upgrade and add-on functionality
-* Changed: Additions to CSS to fix problems caused by third CSS implementations
-* Bug fix: Submission tab labels
-* Bug fix: JQuery UI CSS overrides
-* Bug fix: Improved form preview functionality and permalink detection for API calls
-* Bug fix: Data grid labels for groups rendering
-* Bug fix: Submit meta data overwrite
-* Bug fix: Bootstrap wrappers
-* Bug fix: Foundation 6.4+ tabs
-* Bug fix: Tab and section copying now excludes single use fields (e.g. reCaptcha)
-
-= 1.1.11 =
-* Added: Disabled icon on sections
-* Changed: Additions to CSS to fix problems caused by third CSS implementations
-* Bug fix: DB inserts for form and field
-* Bug fix: Sidebar conditions
-
-= 1.1.10 =
-* Changed: Improved admin CSS to fix problems caused by third CSS implementations
-
-= 1.1.9 =
-* Changed: Submit save now retains actions
-* Bug fix: Progress bar and data grid rows
-* Bug fix: Conditional logic auto page add
-
-= 1.1.8 =
-* Bug Fix: Color picker CDN path
-* Bug Fix: Signature progress bar
-* Bug Fix: File download API paths for permalinks not using postname
-
-= 1.1.7 =
-* Added: Gutenberg support for forthcoming Wordpress 5
-* Added: Keyboard shortcuts in submissions editor
-* Bug fix: Word and character count validation
-
-= 1.1.6 =
-* Added: Support for new PDF add on
-* Changed: Improved email template
-
-= 1.1.5 =
-* Bug Fix: Akismet header return
-
-= 1.1.4 =
-* Added: Option to include file and signature fields in emails (PRO)
-* Added: Image optimization and MIME type selector in file field type (PRO)
-* Bug Fix: Blank signature detection (PRO)
-* Bug Fix: Publish button fix on JSON form upload
-
-= 1.1.3 =
-* Added: Signature cropping, JPG background colors and inline embedding in emails (PRO)
-* Added: Option to exclude empty fields in email submissions
-* Changed: Improved built in email template
-* Bug Fix: Improved variable parsing
-
-= 1.1.2 =
-* Added: Client side date variables
-* Added: Automatic handling of hidden required fields
-
-= 1.1.1 =
-* Changed: Optimized client side JavaScript
-* Bug Fix: reCaptcha field (PRO)
-* Bug Fix: Signature components loaded via CDN and hidden with conditional logic (PRO)
-
-= 1.1.0 =
-* Added: Email action to basic edition
-* Added: Data Export Request action to basic edition
-* Added: Data Erasure Request action to basic edition
-* Changed: Activation script improvements
-
-= 1.0.9 =
-* Added: Link to support tickets in support sidebar
-* Bug Fix: Tab deletion
-
-= 1.0.8 =
-* Added: Support for Campaign Monitor plugin (PRO)
-* Added: Visible field ID's in advanced mode
-* Bug Fix: Field API
-
-= 1.0.7 =
-* Added: Support for Zapier plugin (PRO)
-* Bug Fix: Improved API security
-
-= 1.0.6 =
-* Added: Input masks
-* Added: CDN / Local options for external jquery libraries (PRO)
-* Bug Fix: Select conditional was not firing on 'Is Selected' (PRO)
-
-= 1.0.5 =
-* Added: More variables that reference customize appearance values
-* Added: Improved Welcome screen error detection to ensure WordPress is installed correctly
-* Added: Run hook function now supports firing a message or redirect on complete (PRO)
-* Added: Support for new Slack add-on (PRO)
-* Bug Fix: Error handling bug fix on public script
-
-= 1.0.4 =
-* Added: Conversion Tracking action for Google and Facebook (PRO)
-* Added: Run JavaScript action allows JS to be fired on form save and submit (PRO)
-* Bug Fix: Section legend custom masks
-
-= 1.0.3 =
-* Added: New preview options in settings
-* Bug Fix: Improved Gutenberg support
-* Bug Fix: Support for sub-domain websites
-
-= 1.0.2 =
-* Added: Progress bar field type and variable functionality (PRO)
-* Added: reCAPTCHA Version 3 support integrated with WS Form spam system (PRO)
-* Added: Additional user variables
-* Changed: Performance improvements
-* Changed: Improved mobile version of form builder
-* Bug Fix: Message action clear function
-* Bug Fix: WordPress editor integration
-
-= 1.0.1 =
-* Added: Gutenberg support
-* Added: Integrated knowledgebase search
-* Changed: Performance improvements
-
-= 1.0.0 =
-* Initial release.
+= 1.12.23 - 12/01/2026 =
+* Added: Improved security of calculation expressions
+* Bug Fix: Variables in select, checkbox, and radio options, including HTML fields and image checkboxes
+
+= 1.12.22 - 11/30/2026 =
+* Added: Improved security of post variables when loading the config
+* Bug Fix: Date/time field type and left/right label column widths
+* Bug Fix: Select, checkbox, and radio values that do not match a field option are escaped in HTML emails and messages
+
+= 1.12.21 - 11/24/2026 =
+* Added: WordPress 7.2 compatibility
+* Added: Improved unpublished form card
+* Added: Improved UI on fields when editing label and moving
+* Added: Change a field to a different field type https://wsform.com/knowledgebase/how-to-change-a-field-type-in-ws-form/
+* Bug Fix: Mask parsing now runs in a single pass so replaced values are not parsed again
+* Bug Fix: Restoring HTTP filters after license checks
+* Bug Fix: Visual Form Builder migration keeps file names and field values as they were stored
+* Bug Fix: Private file downloads when the uploads directory is not a local folder
+* Bug Fix: Google Address placeholder and inside label position
+
+[View full changelog](https://wsform.com/changelog/?utm_source=wp_plugins&utm_medium=readme)

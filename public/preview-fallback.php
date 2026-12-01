@@ -1,21 +1,65 @@
 <?php
 
-	get_header();
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
 ?>
-<section id="content" role="main">
-<?php if ( have_posts() ) : while ( have_posts() ) : the_post(); ?>
-<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-<header class="header">
-<h1 class="entry-title"><?php the_title(); ?></h1>
-</header>
-<section class="entry-content">
-<?php the_content(); ?>
-</section>
-</article>
-<?php endwhile; endif; ?>
-</section>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+
+	<head>
 <?php
 
-	get_sidebar();
+	wp_head();
+?>
+		<style>
 
-	get_footer();
+			.wsf-preview {
+
+				padding: 20px;
+			}
+
+			.wsf-preview-header h1 {
+
+				font-size: 30px !important;
+				font-weight: normal !important;
+				margin-top: 0 !important;
+				margin-left: 0 !important;
+				margin-bottom: 20px !important;
+				padding: 0 !important;
+			}
+
+		</style>
+
+	</head>
+
+	<body class="wsf-preview">
+
+		<header class="wsf-preview-header">
+
+			<h1><?php the_title(); ?></h1>
+
+		</header>
+<?php
+
+	if(have_posts()) {
+
+		while(have_posts()) {
+
+			the_post();
+?>
+		<section class="wsf-preview-content">
+
+			<?php the_content(); ?>
+
+		</section>
+<?php
+		}
+	}
+
+	wp_footer();
+?>
+	</body>
+
+</html>

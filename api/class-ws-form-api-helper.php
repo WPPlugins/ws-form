@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_API_Helper extends WS_Form_API {
 
 		public function __construct() {
@@ -11,74 +16,104 @@
 		// API - Detect framework
 		public function api_framework_detect($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
-
 			// Get file path if provided
-			$path = WS_Form_Common::get_query_var('path', '', $parameters);
+			$path = WS_Form_Common::get_query_var_nonce('path', '', $parameters);
 
 			// Get framework auto detect configuration
 			$frameworks = WS_Form_Config::get_frameworks(false);
-			if(!isset($frameworks['auto_detect'])) { self::api_throw_error(__('Framework detect configuration not found', 'ws-form')); }
+			if(!isset($frameworks['auto_detect'])) { self::api_framework_detect_error(); }
 
 			$auto_detect = $frameworks['auto_detect'];
 
 			// Get framework type lookups
 			$types = (isset($auto_detect['types'])) ? $auto_detect['types'] : false;
-			if($types === false) { self::api_throw_error(__('Framework detect types configuration not found', 'ws-form')); }
+			if($types === false) { self::api_framework_detect_error(); }
 
 			// Get framework filename exclusions
 			$exclude_filenames = (isset($auto_detect['exclude_filenames'])) ? $auto_detect['exclude_filenames'] : false;
 
-			// Get website URL
+			// Get framework filename inclusions
+			$include_filenames = (isset($auto_detect['include_filenames'])) ? $auto_detect['include_filenames'] : false;
+
+			// Pass cookies
+			$cookies = array();
+			foreach($_COOKIE as $name => $value) {
+
+				$cookies[] = new WP_Http_Cookie(array('name' => $name, 'value' => $value));
+			}
+
+			// Build URL
 			$url = site_url($path);
 			if(!$url) { return false; }
 
-			// Make HTTP request to get URL
-			$response = wp_remote_get($url);
-			if(!is_array($response)) { self::api_throw_error(__('Framework detect HTTP request error', 'ws-form')); }
-			if(!isset($response['body'])) { self::api_throw_error(__('Framework detect HTTP request error', 'ws-form')); }
+			// Build args
+			$args = array(
 
-			// Read body resposne
-			$http_body = $response['body']; // use the content
-			if($http_body == '') { self::api_throw_error(__('Framework detect HTTP body blank', 'ws-form')); }
-			if((strpos($http_body, 'css') === false) && (strpos($http_body, 'CSS') === false)) { self::api_throw_error(__('Framework detect HTTP body does not contain CSS references', 'ws-form')); }
+				'headers' => array(
+
+					'X-WP-Nonce' => wp_create_nonce('wp_rest'),
+				),
+
+				'user-agent'	=> WS_Form_Common::get_request_user_agent(),
+				'timeout'		=> WS_Form_Common::get_request_timeout(),
+				'sslverify'		=> WS_Form_Common::get_request_sslverify(),
+				'cookies'		=> $cookies
+			);
+
+			// Make HTTP request to get URL
+			$wp_remote_get_response = wp_remote_get($url, $args);
+
+			if(is_wp_error($wp_remote_get_response)) { self::api_framework_detect_error(); }
+
+			// Read body response
+			$http_body = wp_remote_retrieve_body($wp_remote_get_response); // use the content
+			if($http_body == '') { self::api_framework_detect_error(); }
+			if((strpos($http_body, 'css') === false) && (strpos($http_body, 'CSS') === false)) { self::api_framework_detect_error(); }
 
 			// Start DOM document
 			$dom_doc = new DOMDocument();
 
 			// Load HTML into DOM document (diseregard parse errors)
 			libxml_use_internal_errors(true);
-			if(!$dom_doc->loadHTML($http_body)) { self::api_throw_error(__('Framework detect HTML load error', 'ws-form')); }
+			if(!$dom_doc->loadHTML($http_body)) { self::api_framework_detect_error(); }
 			libxml_use_internal_errors(false);
 
 			// Look for link tags
-			$domcss = $dom_doc->getElementsByTagName('link');
-			foreach($domcss as $links) {
+			$links = $dom_doc->getElementsByTagName('link');
+			foreach($links as $link) {
 
 				// Look for rel attributes
-				if(!strtolower($links->getAttribute('rel')) == "stylesheet") { continue; }
+				if(strtolower($link->getAttribute('rel')) != "stylesheet") { continue; }
 
 				// Get href attribute
-				$css_url = $links->getAttribute('href');
+				$url = $link->getAttribute('href');
 
 				// Do we recognize the file name?
+				$exclude = false;
 				if($exclude_filenames !== false) {
 
 					foreach($exclude_filenames as $exclude_filename) {
 
-						if(strpos($css_url, $exclude_filename) !== false) { continue; }
+						if(strpos($url, $exclude_filename) !== false) { $exclude = true; break; }
 					}
 				}
+				if($include_filenames !== false) {
+
+					foreach($include_filenames as $include_filename) {
+
+						if(strpos($url, $include_filename) !== false) { $exclude = false; break; }
+					}
+				}
+				if($exclude) { continue; }
 
 				// Request CSS document
-				$css_response = wp_remote_get($css_url);
+				$wp_remote_get_response = wp_remote_get($url, $args);
 
-				// Get wp_remote_get
-				if(!is_array($css_response)) { continue; }
+				// Check for error
+				if(is_wp_error($wp_remote_get_response)) { continue; }
 
 				// Load response body into string
-				$css_body = $css_response['body'];
+				$css_body = wp_remote_retrieve_body($wp_remote_get_response);
 
 				// Run through each framework type
 				foreach($types as $type => $type_strings) {
@@ -109,166 +144,97 @@
 			}
 
 			// Unable to find a framework
-			self::api_throw_error(__('Framework detection failed', 'ws-form'));
+			self::api_framework_detect_error();
 		}
 
-		// API - Push setup
-		public function api_setup_push($parameters) {
+		// API - Detect framework - Error
+		public function api_framework_detect_error() {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
-
-			// Get framework
-			$framework = WS_Form_Common::get_query_var('framework', '', $parameters);
-			if($framework == '') { self::api_throw_error(__('Framework not specified', 'ws-form')); }
-
-			// Check framework
-			$frameworks = WS_Form_Config::get_frameworks(false);
-			if(!isset($frameworks['types'][$framework])) { self::api_throw_error(__('Invalid framework specified', 'ws-form')); }
-
-			// Get mode
-			$mode = WS_Form_Common::get_query_var('mode', '', $parameters);
-			if($mode == '') { $mode = WS_FORM_DEFAULT_MODE; }
-
-			// Check mode
-			$modes = explode(',', WS_FORM_MODES);
-			if(!in_array($mode, $modes)) { self::api_throw_error(__('Invalid mode specified', 'ws-form')); }
-
-			// Set framework
-			WS_Form_Common::option_set('framework', $framework);
-
-			// Set mode
-			WS_Form_Common::option_set('mode', $mode);
-
-			// Configure settings according to mode selected
-			$options = WS_Form_Config::get_options();
-			foreach($options as $tab => $data) {
-
-				if(isset($data['fields'])) {
-
-					$fields = $data['fields'];
-				}
-
-				if(isset($data['groups'])) {
-
-					$groups = $data['groups'];
-
-					foreach($groups as $group) {
-
-						$fields = $group['fields'];
-
-						self::api_set_push_options($mode, $fields);
-					}
-				}
-			}
-
-			// Set setup (true = complete)
-			WS_Form_Common::option_set('setup', true);
-
-			// Success
-			self::api_json_response([], 0, false);
+			// Return framework data
+			$return_array = array();
+			$return_array['type'] = false;
+			$return_array['framework'] = false;
+			self::api_json_response($return_array, 0, false);
 		}
 
-		// API - Push setup - Set options
-		public function api_set_push_options($mode, $fields) {
-
-			foreach($fields as $key => $attributes) {
-
-				if(
-					isset($attributes['type']) && 
-					($attributes['type'] != 'static') && 
-					isset($attributes['mode']) &&
-					isset($attributes['mode'][$mode])
-				) {
-
-					$value = $attributes['mode'][$mode];
-
-					WS_Form_Common::option_set($key, $value);
-				}
-			}
-		}
 
 		// API - Support contact submit
 		public function api_support_contact_submit() {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
-
 			// Read support inquiry fields
 			$data = array(
 
-				'contact_first_name'	=> WS_Form_Common::get_query_var('contact_first_name'),
-				'contact_last_name'		=> WS_Form_Common::get_query_var('contact_last_name'),
-				'contact_email'			=> WS_Form_Common::get_query_var('contact_email'),
-				'contact_inquiry'		=> WS_Form_Common::get_query_var('contact_inquiry')
+				'contact_first_name'	=> WS_Form_Common::get_query_var_nonce('contact_first_name'),
+				'contact_last_name'		=> WS_Form_Common::get_query_var_nonce('contact_last_name'),
+				'contact_email'			=> WS_Form_Common::get_query_var_nonce('contact_email'),
+				'contact_inquiry'		=> WS_Form_Common::get_query_var_nonce('contact_inquiry')
 			);
 
 			// Push form
-			$contact_push_form = WS_Form_Common::get_query_var('contact_push_form');
-			$form_id = absint(WS_Form_Common::get_query_var('form_id'));
+			$contact_push_form = WS_Form_Common::get_query_var_nonce('contact_push_form');
+			$form_id = absint(WS_Form_Common::get_query_var_nonce('id'));
 			if($contact_push_form && ($form_id > 0)) {
 
 				// Create form file attachment
 				$ws_form_form = new WS_Form_Form();
 				$ws_form_form->id = $form_id;
 
-				// Get form
-				$form = $ws_form_form->db_read(true, true);
+				try {
 
-				// Convert to object
-				$form = json_decode(json_encode($form));
+					// Get form
+					$form_object = $ws_form_form->db_read(true, true);
+
+				} catch (Exception $e) {
+
+					parent::api_throw_error($e->getMessage());
+				}
 
 				// Clean form
-				unset($form->checksum);
-				unset($form->published_checksum);
+				unset($form_object->checksum);
+				unset($form_object->published_checksum);
 
 				// Stamp form data
-				$form->identifier = WS_FORM_IDENTIFIER;
-				$form->version = WS_FORM_VERSION;
-				$form->time = time();
+				$form_object->identifier = WS_FORM_IDENTIFIER;
+				$form_object->version = WS_FORM_VERSION;
+				$form_object->time = time();
 
 				// Add checksum
-				$form->checksum = md5(json_encode($form));
+				$form_object->checksum = md5(wp_json_encode($form_object));
 
-				$form_json = json_encode($form);
+				$form_json = wp_json_encode($form_object);
 
 				// Add to data
 				$data['contact_form'] = $form_json;
 			}
 
 			// Push system
-			$contact_push_system = WS_Form_Common::get_query_var('contact_push_system');
+			$contact_push_system = WS_Form_Common::get_query_var_nonce('contact_push_system');
 			if($contact_push_system) {
 
 				// Add to data
-				$data['contact_system'] = json_encode(WS_Form_Config::get_system());
+				$data['contact_system'] = wp_json_encode(WS_Form_Config::get_system());
 			}
 
-			// Filters
-			$timeout = apply_filters('wsf_api_call_timeout', WS_FORM_API_CALL_TIMEOUT);
-			$sslverify = apply_filters('wsf_api_call_verify_ssl',WS_FORM_API_CALL_VERIFY_SSL);
+			// Build URL
+			$url = 'https://wsform.com/plugin-support/contact.php';
 
 			// Build args
 			$args = array(
 
-				'method'		=>	'POST',
-				'body'			=>	http_build_query($data),
-				'user-agent'	=>	'WSForm/' . WS_FORM_VERSION . ' (wsform.com)',
-				'timeout'		=>	$timeout,
-				'sslverify'		=>	$sslverify
+				'body'			=> http_build_query($data),
+				'user-agent'	=> WS_Form_Common::get_request_user_agent(),
+				'timeout'		=> WS_Form_Common::get_request_timeout(),
+				'sslverify'		=> WS_Form_Common::get_request_sslverify(),
 			);
 
-			// URL
-			$url = 'https://wsform.com/plugin-support/contact.php';
-
-			// Call using Wordpress wp_remote_get
-			$response = wp_remote_get($url, $args);
+			// Call using Wordpress wp_remote_post
+			$wp_remote_post_response = wp_remote_post($url, $args);
 
 			// Check for error
-			if($api_response_error = is_wp_error($response)) {
+			if($api_response_error = is_wp_error($wp_remote_post_response)) {
 
 				// Handle error
-				$api_response_error_message = $response->get_error_message();;
+				$api_response_error_message = $wp_remote_post_response->get_error_message();
 				$api_response_headers = array();
 				$api_response_body = '';
 				$api_response_http_code = 0;
@@ -277,42 +243,92 @@
 
 				// Handle response
 				$api_response_error_message = '';
-				$api_response_headers = wp_remote_retrieve_headers($response);
-				$api_response_body = wp_remote_retrieve_body($response);
-				$api_response_http_code = wp_remote_retrieve_response_code($response);
+				$api_response_headers = wp_remote_retrieve_headers($wp_remote_post_response);
+				$api_response_body = wp_remote_retrieve_body($wp_remote_post_response);
+				$api_response_http_code = wp_remote_retrieve_response_code($wp_remote_post_response);
 			}
 
 			// Return response
-			echo json_encode(array('error' => $api_response_error, 'error_message' => $api_response_error_message, 'response' => $api_response_body, 'http_code' => $api_response_http_code));
+			return array('error' => $api_response_error, 'error_message' => $api_response_error_message, 'response' => $api_response_body, 'http_code' => $api_response_http_code);
+		}
 
-			exit;
+		// API - Deactivate feedback submit
+		public function api_deactivate_feedback_submit() {
+
+			// Read support inquiry fields
+			$data = array(
+
+				'feedback_reason'						=> WS_Form_Common::get_query_var_nonce('feedback_reason'),
+				'feedback_reason_error'					=> WS_Form_Common::get_query_var_nonce('feedback_reason_error'),
+				'feedback_reason_found_better_plugin'	=> WS_Form_Common::get_query_var_nonce('feedback_reason_found_better_plugin'),
+				'feedback_reason_other'					=> WS_Form_Common::get_query_var_nonce('feedback_reason_other')
+			);
+
+			// Build URL
+			$url = 'https://wsform.com/plugin-support/deactivate_feedback.php';
+
+			// Build args
+			$args = array(
+
+				'body'			=> http_build_query($data),
+				'user-agent'	=> WS_Form_Common::get_request_user_agent(),
+				'timeout'		=> WS_Form_Common::get_request_timeout(),
+				'sslverify'		=> WS_Form_Common::get_request_sslverify(),
+			);
+
+			// Call using Wordpress wp_remote_post
+			$wp_remote_post_response = wp_remote_post($url, $args);
+
+			// Check for error
+			if($api_response_error = is_wp_error($wp_remote_post_response)) {
+
+				// Handle error
+				$api_response_error_message = $wp_remote_post_response->get_error_message();
+				$api_response_headers = array();
+				$api_response_body = '';
+				$api_response_http_code = 0;
+
+			} else {
+
+				// Handle response
+				$api_response_error_message = '';
+				$api_response_headers = wp_remote_retrieve_headers($wp_remote_post_response);
+				$api_response_body = wp_remote_retrieve_body($wp_remote_post_response);
+				$api_response_http_code = wp_remote_retrieve_response_code($wp_remote_post_response);
+			}
+
+			// Return response
+			return array('error' => $api_response_error, 'error_message' => $api_response_error_message, 'response' => $api_response_body, 'http_code' => $api_response_http_code);
 		}
 
 		// API - WS Form Admin CSS
 		public function api_ws_form_css_admin() {
 
 			// Output HTTP header
-			header("Content-type: text/css; charset: UTF-8");
+			parent::api_css_header();
 
 			// Output CSS
 			$ws_form_css = new WS_Form_CSS();
-			$css = $ws_form_css->get_admin();
-
-			echo $css;
-
+			WS_Form_Common::echo_esc_css($ws_form_css->get_admin());
 			exit;
 		}
 
-		// API - WS Form Public CSS
+		// API - WS Form Layout CSS
 		public function api_ws_form_css() {
 
-			header("Content-type: text/css; charset: UTF-8");
+			// Output HTTP header
+			parent::api_css_header();
+
+			// Check for block editor
+			if(WS_Form_Common::is_block_editor()) {
+
+				// Force framework to be ws-form
+				add_filter('wsf_option_get', array('WS_Form_Common', 'option_get_framework_ws_form'), 10, 2);
+			}
 
 			// Output CSS
 			$ws_form_css = new WS_Form_CSS();
-			$css = $ws_form_css->get_public();
-
-			echo $css;
+			WS_Form_Common::echo_esc_css($ws_form_css->get_layout(null, false));
 
 			exit;
 		}
@@ -321,81 +337,159 @@
 		public function api_ws_form_css_skin() {
 
 			// Output HTTP header
-			header("Content-type: text/css; charset: UTF-8");
+			parent::api_css_header();
 
 			// Output CSS
 			$ws_form_css = new WS_Form_CSS();
-			$ws_form_css->render_skin();
+			WS_Form_Common::echo_esc_css($ws_form_css->get_skin(null, false, is_rtl()));
 
+			exit;
+		}
+
+		// API - WS Form Conversational CSS
+		public function api_ws_form_css_conversational() {
+
+			// Output HTTP header
+			parent::api_css_header();
+
+			// Output CSS
+			$ws_form_css = new WS_Form_CSS();
+			WS_Form_Common::echo_esc_css($ws_form_css->get_conversational(null, false, is_rtl()));
+
+			exit;
+		}
+
+		// API - Email CSS
+		public function api_css_email() {
+
+			// Output HTTP header
+			parent::api_css_header();
+
+			// Output CSS
+			$ws_form_css = new WS_Form_CSS();
+			WS_Form_Common::echo_esc_css($ws_form_css->get_email());
+			
 			exit;
 		}
 
 		// API - File download
 		public function api_file_download($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { parent::api_access_denied(); }
-
 			// Get submit hash
-			$hash = WS_Form_Common::get_query_var('hash', '', $parameters);
-			if($hash == '' || (strlen($hash) != 32)) { self::api_throw_error(__('Hash not specified', 'ws-form')); }
+			$hash = WS_Form_Common::get_query_var_nonce('hash', '', $parameters);
+			if(!WS_Form_Common::check_submit_hash($hash)) { wp_die(esc_html__('Hash not specified', 'ws-form')); }
 
 			// Get field ID
-			$field_id = intval(WS_Form_Common::get_query_var('field_id', '', $parameters));
-			if($field_id == 0) { self::api_throw_error(__('Field ID not specified', 'ws-form')); }
+			$field_id = absint(WS_Form_Common::get_query_var_nonce('field_id', '', $parameters));
+			if($field_id == 0) { wp_die(esc_html__('Field ID not specified', 'ws-form')); }
+
+			// Get section repeatable index
+			$section_repeatable_index = absint(WS_Form_Common::get_query_var_nonce('section_repeatable_index', '', $parameters));
 
 			// Get file index
-			$file_index = intval(WS_Form_Common::get_query_var('file_index', '', $parameters));
-			if($file_index < 0) { self::api_throw_error(__('File index invalid', 'ws-form')); }
+			$file_index = absint(WS_Form_Common::get_query_var_nonce('file_index', '', $parameters));
+			if($file_index < 0) { wp_die(esc_html__('File index invalid', 'ws-form')); }
 
 			// Get submit record
 			$ws_form_submit = new WS_Form_Submit();
 			$ws_form_submit->hash = $hash;
-			$submit = $ws_form_submit->db_read_by_hash(true, false, false);
+
+			try {
+
+				$submit = $ws_form_submit->db_read_by_hash(true, false, false);
+
+			} catch (Exception $e) {
+
+				wp_die(esc_html($e->getMessage()));
+			}
 
 			// Get field
-			if(!isset($submit['meta'][WS_FORM_FIELD_PREFIX . $field_id])) { self::api_throw_error(__('Field ID not found', 'ws-form')); }
-			$field = $submit['meta'][WS_FORM_FIELD_PREFIX . $field_id];
+			$meta_key_suffix = (($section_repeatable_index > 0) ? ('_' . $section_repeatable_index) : '');
+			if(!isset($submit->meta[WS_FORM_FIELD_PREFIX . $field_id . $meta_key_suffix])) { self::api_throw_error(esc_html__('Field ID not found', 'ws-form')); }
+			$field = $submit->meta[WS_FORM_FIELD_PREFIX . $field_id . $meta_key_suffix];
 
 			// Get files
-			if(!isset($field['value'])) { self::api_throw_error(__('Field data not found', 'ws-form')); }
+			if(!isset($field['value'])) { wp_die(esc_html__('Field data not found', 'ws-form')); }
 			$files = $field['value'];
 
 			// Get file
-			if(!isset($files[$file_index])) { self::api_throw_error(__('Field data not found', 'ws-form')); }
+			if(!isset($files[$file_index])) { wp_die(esc_html__('Field data not found', 'ws-form')); }
 			$file = $files[$file_index];
 
 			// Get file name
-			if(!isset($file['name'])) { self::api_throw_error(__('File name not found', 'ws-form')); }
+			if(!isset($file['name'])) { wp_die(esc_html__('File name not found', 'ws-form')); }
 			$file_name = $file['name'];
 
-			// Get file type
-			if(!isset($file['type'])) { self::api_throw_error(__('File type not found', 'ws-form')); }
-			$file_type = $file['type'];
-
 			// Get file path
-			if(!isset($file['path'])) { self::api_throw_error(__('File path not found', 'ws-form')); }
+			if(!isset($file['path'])) { wp_die(esc_html__('File path not found', 'ws-form')); }
 			$file_path = $file['path'];
-
-			// Set HTTP headers
-			header('Content-Type: ' . $file_type);
-
-			// Make browser download file instead of viewing it
-			$download = (WS_Form_Common::get_query_var('download', '', $parameters) !== '');
-			if($download) {
-
-				header("Content-Transfer-Encoding: Binary"); 
-				header("Content-disposition: attachment; filename=\"" . $file_name . "\""); 
-			}
 
 			// Get base upload_dir
 			$upload_dir = wp_upload_dir()['basedir'];
 
-			// Build file path
-			$file_path_full = $upload_dir . '/' . $file_path;
+			// realpath() does not resolve stream wrappers. Check the relative path instead.
+			if(wp_is_stream($upload_dir)) {
+
+				$file_path_real = $this->api_file_download_stream_path($upload_dir, $file_path);
+				if($file_path_real === false) { wp_die(esc_html__('File not found', 'ws-form')); }
+
+			} else {
+
+				// Build file path
+				$file_path_full = $upload_dir . '/' . $file_path;
+
+				// Prevent path traversal: ensure the resolved file path stays within the uploads directory.
+				// realpath() resolves '..' and symlinks and returns false if the file does not exist.
+				$upload_dir_real = realpath($upload_dir);
+				$file_path_real = realpath($file_path_full);
+				if(
+					($upload_dir_real === false) ||
+					($file_path_real === false) ||
+					(strpos($file_path_real, $upload_dir_real . DIRECTORY_SEPARATOR) !== 0)
+				) {
+					wp_die(esc_html__('File not found', 'ws-form'));
+				}
+			}
+
+			// Type from the filename and file contents, not the stored client Content-Type
+			$mime = WS_Form_File::file_mime_type($file_path_real, $file_name);
+
+			$inline_types = array(
+
+				'image/gif',
+				'image/jpeg',
+				'image/png',
+				'image/webp',
+				'image/avif',
+				'image/bmp',
+				'image/tiff',
+				'image/heic',
+				'image/heif',
+				'application/pdf'
+			);
+
+			$inline = (false !== $mime) && in_array($mime, $inline_types, true);
+
+			header('X-Content-Type-Options: nosniff');
+			header('Content-Security-Policy: sandbox');
+
+			// Inline only images and PDF. Everything else downloads.
+			if($inline && (WS_Form_Common::get_query_var_nonce('download', '', $parameters) === '')) {
+
+				header('Content-Type: ' . $mime);
+
+			} else {
+
+				header('Content-Type: application/octet-stream');
+				header('Content-Transfer-Encoding: Binary');
+				header('Content-Disposition: attachment; filename="' . str_replace(array("\r", "\n", '"'), '', $file_name) . '"');
+			}
+
+			// Clear output buffer
+			if(ob_get_length()) { ob_clean(); }
 
 			// Push file to browser
-			readfile($file_path_full);
+			WS_Form_File::readfile($file_path_real);
 
 			exit;
 		}
@@ -403,52 +497,140 @@
 		// Hidden columns changed via AJAX request
 		public function api_user_meta_hidden_columns($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('read_submission')) { parent::api_access_denied(); }
-
-			$form_id = intval(WS_Form_Common::get_query_var('form_id', '', $parameters));
+			// Get form ID
+			$form_id = absint(WS_Form_Common::get_query_var_nonce('id', '', $parameters));
 			if($form_id == 0) { exit; }
 
 			// Get hidden columns
-			$form_hidden_columns_string = WS_Form_Common::get_query_var('hidden', '', $parameters);
+			$form_hidden_columns_string = WS_Form_Common::get_query_var_nonce('hidden', '', $parameters);
 			$form_hidden_columns = explode(',', $form_hidden_columns_string);
 
 			// Write hidden columns back to user meta for current form
-			update_user_option(get_current_user_id(), 'managews-form_page_ws-form-submitcolumnshidden-' . $form_id, $form_hidden_columns, true);
+			update_user_option(get_current_user_id(), 'managews-form_page_ws-form-submitcolumnshidden-' . $form_id, $form_hidden_columns, !is_multisite());
 
 			self::api_json_response();
 		}
 
-		// Get variables for help
-		public function api_variables($parameters) {
+		// API - Review nag dismiss
+		public function api_review_nag_dismiss($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { parent::api_access_denied(); }
+			WS_Form_Common::option_set('review_nag', true);
 
-			// Get form ID
-			$form_id = intval(WS_Form_Common::get_query_var('form_id', 0, $parameters));
-			if($form_id == 0) { exit; }
-
-			$variables = WS_Form_Config::get_parse_variable_help($form_id, false);
-
-			echo json_encode($variables);
-			exit;
+			return array('error' => false);
 		}
 
 		// API - Test API is working
 		public function api_test($parameters) {
 
-			echo json_encode(array('error' => false));
-			exit;
+			// REST API test
+			wp_set_current_user(0);
+			setup_userdata(0);
+
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core filter hook
+			$access = apply_filters('rest_authentication_errors', true);
+
+			if(is_wp_error($access)) {
+
+				return array('error' => true, 'error_message' => $access->get_error_message());
+
+			} else {
+
+				return array('error' => false, 'version' => WS_FORM_VERSION, 'edition' => WS_FORM_EDITION, 'license' => WS_Form_Common::get_license_key_obscured());
+			}
 		}
 
 		// API - System
 		public function api_system($parameters) {
 
-			// User capability check
-			if(!WS_Form_Common::can_user('manage_options_wsform')) { parent::api_access_denied(); }
+			return WS_Form_Config::get_system();
+		}
 
-			echo json_encode(WS_Form_Config::get_system());
-			exit;
+		// Get count submit unread total
+		public function api_count_submit_unread($parameters) {
+
+			// Prevent browsers/CDNs caching this GET (stale 0 after mark-as-read)
+			self::api_no_cache();
+
+			$ws_form_form = new WS_Form_Form();
+
+			try {
+
+				$count_submit_unread_total = $ws_form_form->db_get_count_submit_unread_total();
+
+			} catch (Exception $e) {
+
+				parent::api_throw_error($e->getMessage());
+			}
+
+			return array('count_submit_unread_total' => $count_submit_unread_total);
+		}
+
+
+		// API - Styler
+		public function api_styler($parameters) {
+
+			// Check supplied debug styler state
+			if(
+				!isset($parameters['helper_styler']) ||
+				!in_array($parameters['helper_styler'], array('off', 'administrator', 'on'))
+			) {
+				return array('error' => true, 'error_message' => __('Invalid styler state', 'ws-form'));
+			}
+
+			// Set styler console state
+			WS_Form_Common::option_set('helper_styler', $parameters['helper_styler']);
+
+			return array('error' => false);
+		}
+
+		// Full stream path for a private upload, or false if the relative path is not safe.
+		private function api_file_download_stream_path($upload_dir, $file_path) {
+
+			if(!is_string($file_path) || ($file_path === '')) { return false; }
+
+			// Check the stored path, then one and two URL-decodes. Open the stored path only.
+			$check = $file_path;
+
+			for($pass = 0; $pass < 3; $pass++) {
+
+				if($pass > 0) { $check = rawurldecode($check); }
+
+				if(!$this->api_file_download_stream_path_valid($check)) { return false; }
+			}
+
+			$file_path_full = $upload_dir . '/' . $file_path;
+
+			if(!WS_Form_File::file_exists($file_path_full)) { return false; }
+
+			return $file_path_full;
+		}
+
+		// Relative private-upload path: under ws-form/, no traversal.
+		private function api_file_download_stream_path_valid($file_path) {
+
+			if(
+				!is_string($file_path) ||
+				($file_path === '') ||
+				(strpos($file_path, "\0") !== false) ||
+				($file_path[0] === '/') ||
+				($file_path[0] === '\\') ||
+				(strpos($file_path, '\\') !== false) ||
+				(strpos($file_path, '://') !== false) ||
+				(validate_file($file_path) !== 0)
+			) {
+				return false;
+			}
+
+			$prefix = WS_FORM_UPLOAD_DIR . '/';
+
+			if((strpos($file_path, $prefix) !== 0) || (strlen($file_path) <= strlen($prefix))) { return false; }
+
+			// validate_file() misses a trailing '..' segment.
+			foreach(explode('/', $file_path) as $segment) {
+
+				if(($segment === '') || ($segment === '.') || ($segment === '..')) { return false; }
+			}
+
+			return true;
 		}
 	}

@@ -1,0 +1,56 @@
+<?php
+
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Third party class
+	class FLWSFormModule extends FLBuilderModule {
+
+		/** 
+		 * Constructor function for the module. You must pass the
+		 * name, description, dir and url in an array to the parent class.
+		 *
+		 * @method __construct
+		 */  
+		public function __construct()
+		{
+			parent::__construct(array(
+				'name'          => WS_FORM_NAME_GENERIC,
+				'description'   => __('Add a form.', 'ws-form'),
+				'category'		=> __('Basic', 'ws-form'),
+				'dir'           => WS_FORM_BEAVER_BUILDER_DIR . 'modules/ws-form/',
+				'url'           => WS_FORM_BEAVER_BUILDER_URL . 'modules/ws-form/',
+				'editor_export' => true, // Defaults to true and can be omitted.
+				'enabled'       => true, // Defaults to true and can be omitted.
+				'icon'          => 'icon.svg'
+			));
+		}
+	}
+
+	/**
+	 * Register the module and its form settings.
+	 */
+	FLBuilder::register_module('FLWSFormModule', array(
+		'general'       => array( // Tab
+			'title'         => __('General', 'ws-form'), // Tab title
+			'sections'      => array( // Tab Sections
+				'general'       => array( // Section
+					'title'         => __('Form', 'ws-form'), // Section Title
+					'fields'        => array( // Section Fields
+						'form_id'     => array(
+							'type'          => 'select',
+							'label'         => __('Form', 'ws-form'),
+							'default'       => '',
+							'options'       => WS_Form_Common::get_forms_array(),
+							'help'         	=> 'Choose the form you want to show in this module.',
+							'preview'         => array(
+								'type' => 'none'
+							)
+						),
+					)
+				)
+			)
+		)
+	));

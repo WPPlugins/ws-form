@@ -1,7 +1,0 @@
-*** #email_subject ***
-
-#email_message
-
----
-
-#email_promo

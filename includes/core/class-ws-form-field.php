@@ -1,5 +1,11 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
+	#[AllowDynamicProperties]
 	class WS_Form_Field extends WS_Form_Core {
 
 		public $id;
@@ -8,12 +14,16 @@
 		public $section_id_from;
 		public $new_lookup;
 		public $type;
+		public $label;
+		public $meta;
 
 		public $table_name;
 
+ 		public $field_type_config_cache;
+
 		const DB_INSERT = 'label,type,user_id,date_added,date_updated,sort_index,section_id';
-		const DB_UPDATE = 'label,user_id,date_updated';
-		const DB_SELECT = 'label,type,sort_index,id';
+		const DB_UPDATE = 'label,user_id,date_updated,sort_index';
+		const DB_SELECT = 'label,type,date_updated,sort_index,id';
 
 		public function __construct() {
 
@@ -25,15 +35,21 @@
 			$this->new_lookup = array();
 			$this->new_lookup['field'] = array();
 			$this->type = '';
+			$this->label = '';
+			$this->meta = array();
 
-			$this->table_name = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'field';
+			$this->field_type_config_cache = array();
+
+			$this->table_name = sprintf('%s%sfield', $wpdb->prefix, WS_FORM_DB_TABLE_PREFIX);
 		}
 
 		// Create field
 		public function db_create($next_sibling_id = 0) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
+
+			self::db_guard_form_unlocked();
 
 			// Check section ID
 			self::db_check_section_id();
@@ -44,46 +60,92 @@
 			// Get sort_index
 			$sort_index = self::db_object_sort_index_get($this->table_name, 'section_id', $this->section_id, $next_sibling_id);
 
-			// Build field label
-			$meta_data = self::db_check_type();
-			if(isset($meta_data['label_default'])) {
+			// Process label
+			if($this->label === '') {
 
-				// Use label configured in config
-				$field_label = $meta_data['label_default'];
+				$field_type_config = self::db_field_type_config($this->type);
+				if(isset($field_type_config['label_default'])) {
 
-			} else {
+					// Use label configured in config
+					$this->label = $field_type_config['label_default'];
 
-				// Use fallback label (in case label_default is not specified in the config data)
-				$field_label = WS_FORM_DEFAULT_FIELD_NAME;
+				} else {
+
+					// Use fallback label (in case label_default is not specified in the config data)
+					$this->label = __('Field', 'ws-form');
+				}
 			}
+
+			// Sanitize label
+			self::sanitize_label($this->label);
 
 			global $wpdb;
 
 			// Add field
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($field_label), esc_sql($this->type), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $sort_index, $this->section_id);
-			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error adding field', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom database table
+			$insert_result = $wpdb->insert(
+				"{$wpdb->prefix}wsf_field",
+				array(
+					'label' => $this->label,
+					'type' => $this->type,
+					'user_id' => get_current_user_id(),
+					'date_added' => WS_Form_Common::get_mysql_date(),
+					'date_updated' => WS_Form_Common::get_mysql_date(),
+					'sort_index' => $sort_index,
+					'section_id' => $this->section_id,
+				),
+				array( '%s', '%s', '%d', '%s', '%s', '%d', '%d' )
+			);
+
+			if($insert_result === false) { 
+				parent::db_wpdb_handle_error(__('Error adding field', 'ws-form')); 
+			}
 
 			// Get inserted ID
 			$this->id = $wpdb->insert_id;
 
 			// Build meta data array
 			$meta_keys = WS_Form_Config::get_meta_keys();
-			$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$meta_keys = apply_filters('wsf_form_create_meta_keys', $meta_keys);
+			$meta_values = array(
+
+				'section_id' => $this->section_id
+			);
+			$meta_data = self::build_meta_data($field_type_config, $meta_keys, $meta_values);
+			$meta_data = (object) array_merge($meta_data, (array) $this->meta);
+
+			// Check for section_repeatable_section_id
+			if(isset($meta_data->section_repeatable_section_id)) {
+
+				// Read section
+				$ws_form_section = new WS_Form_Section();
+				$ws_form_section->id = $this->section_id;
+				$section = $ws_form_section->db_read();
+
+				$section_repeatable = WS_Form_Common::get_object_meta_value($section, 'section_repeatable', false);
+
+				// If it is not enabled, we should not assign this field to that section
+				if(!$section_repeatable) {
+
+					$meta_data->section_repeatable_section_id = '';
+				}
+			}
 
 			// Build meta data
-			$field_meta = New WS_Form_Meta();
+			$field_meta = new WS_Form_Meta();
 			$field_meta->object = 'field';
 			$field_meta->parent_id = $this->id;
-			$field_meta->db_update_from_array($meta_data_array);
+			$field_meta->db_update_from_object($meta_data);
 
 			return $this->id;
 		}
 
-		// Read record to array
+		// Read record to object
 		public function db_read($get_meta = true, $bypass_user_capability_check = false) {
 
 			// User capability check
-			if(!$bypass_user_capability_check && !WS_Form_Common::can_user('read_form')) { return false; }
+			WS_Form_Common::user_must('read_form', $bypass_user_capability_check);
 
 			self::db_check_id();
 
@@ -92,16 +154,19 @@
 			// Get field types
 			$field_types = WS_Form_Config::get_field_types_flat();
 
-			// Add fields
-			$sql = sprintf("SELECT %s FROM %s WHERE id = %u LIMIT 1;", self::DB_SELECT, $this->table_name, $this->id);
-			$return_array = $wpdb->get_row($sql, 'ARRAY_A');
+			// Get row
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$field_array = $wpdb->get_row($wpdb->prepare(
 
-			if($return_array === null) { return false; }
+				"SELECT label,type,date_updated,sort_index,id FROM {$wpdb->prefix}wsf_field WHERE id = %d LIMIT 1;",
+				$this->id
+			), 'ARRAY_A');
+			if(is_null($field_array)) { return false; }
 
 			// Skip unlicensed field types
-			if(!isset($field_types[$return_array['type']])) { return false; }
+			if(!isset($field_types[$field_array['type']])) { return false; }
 
-			foreach($return_array as $key => $value) {
+			foreach($field_array as $key => $value) {
 
 				$this->{$key} = $value;
 			}
@@ -109,49 +174,85 @@
 			if($get_meta) {
 
 				// Read meta
-				$field_meta = New WS_Form_Meta();
+				$field_meta = new WS_Form_Meta();
 				$field_meta->object = 'field';
 				$field_meta->parent_id = $this->id;
-				$metas = $field_meta->db_read_all();
-				$return_array['meta'] = $metas;
-				$this->meta = $metas;
+				$metas = $field_meta->db_read_all($bypass_user_capability_check);
+				$field_array['meta'] = $this->meta = $metas;
 			}
 
+			// Convert into object
+			$field_object = json_decode(wp_json_encode($field_array));
+
 			// Return array
-			return $return_array;
+			return $field_object;
+		}
+
+		// Read record to object (Published)
+		public function db_read_published($bypass_user_capability_check = false) {
+
+			// User capability check
+			WS_Form_Common::user_must('read_form', $bypass_user_capability_check);
+
+			self::db_check_id();
+			self::db_check_form_id();
+
+			$ws_form_form = new WS_Form_Form();
+			$ws_form_form->id = $this->form_id;
+			$form_object = $ws_form_form->db_read_published();
+
+ 			// Form fields
+			$fields = WS_Form_Common::get_fields_from_form($form_object, true);
+
+			// Get field
+			if(isset($fields[$this->id])) {
+
+				return $fields[$this->id];
+
+			} else {
+
+				parent::db_throw_error(__('Invalid field ID', 'ws-form'));
+			}
 		}
 
 		// Check if record exists
 		public function db_check() {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			WS_Form_Common::user_must('read_form');
 
 			global $wpdb;
 
-			$sql = sprintf("SELECT id FROM %s WHERE id = %u LIMIT 1;", $this->table_name, $this->id);
-			$return_array = $wpdb->get_row($sql, 'ARRAY_A');
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$return_array = $wpdb->get_row($wpdb->prepare(
 
-			if($return_array === null) { return false; } else { return true; }
+				"SELECT id FROM {$wpdb->prefix}wsf_field WHERE id = %d LIMIT 1;",
+				$this->id
+			), 'ARRAY_A');
+			return !is_null($return_array);
 		}
 
-		// Read record and all children to array
-		public function db_read_all($get_meta) {
+		// Read records
+		public function db_read_all($get_meta = true, $checksum = false, $bypass_user_capability_check = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			WS_Form_Common::user_must('read_form', $bypass_user_capability_check);
 
 			self::db_check_section_id();
 
 			global $wpdb;
 
-			// Get field types
-			$field_types = WS_Form_Config::get_field_types_flat();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$fields = $wpdb->get_results($wpdb->prepare(
 
-			$sql = sprintf("SELECT %s FROM %s WHERE section_id = %u ORDER BY sort_index", self::DB_SELECT, $this->table_name, $this->section_id);
-			$fields = $wpdb->get_results($sql, 'ARRAY_A');
+				"SELECT label,type,date_updated,sort_index,id FROM {$wpdb->prefix}wsf_field WHERE section_id = %d ORDER BY sort_index",
+				$this->section_id
+			), 'ARRAY_A');
 
 			if($fields) {
+
+				// Get field types
+				$field_types = WS_Form_Config::get_field_types_flat();
 
 				foreach($fields as $key => $field) {
 
@@ -161,11 +262,18 @@
 					// Get meta data for each field
 					if($get_meta) {
 
-						$field_meta = New WS_Form_Meta();
+						$field_meta = new WS_Form_Meta();
 						$field_meta->object = 'field';
 						$field_meta->parent_id = $field['id'];
-						$metas = $field_meta->db_read_all();
+						$metas = $field_meta->db_read_all($bypass_user_capability_check);
 						$fields[$key]['meta'] = $metas;
+
+						// Checksum - Exclude data from checksum calculation
+						if($checksum) {
+
+							if(isset($fields[$key]['date_updated'])) { unset($fields[$key]['date_updated']); }
+							if(isset($fields[$key]['meta']->data_source_last_api_error)) { unset($fields[$key]['meta']->data_source_last_api_error); }
+						}
 					}
 				}
 
@@ -180,22 +288,120 @@
 			}
 		}
 
+		// Data source processing
+		public function data_source_process(&$field) {
+
+			// Field types
+			$field_types = WS_Form_Config::get_field_types_flat();
+
+			// Skip unlicensed field types
+			if(!isset($field_types[$field->type])) { return false; }
+
+			// Get field_config
+			$field_config = $field_types[$field->type];
+
+			$data_source = isset($field_config['data_source']) ? $field_config['data_source'] : false;
+			if(
+				($data_source === false) ||
+				!isset($data_source['id'])
+			) {
+
+				return false;
+			}
+
+			// Get meta key
+			$meta_key = $data_source['id'];
+
+			// Get meta keys if not set
+			$meta_keys = WS_Form_Config::get_meta_keys();
+
+			if(!isset($meta_keys[$meta_key])) { return false; }
+
+			$meta_key_config = $meta_keys[$meta_key];
+
+			// Check if data source enabled
+			$data_source_enabled = isset($meta_key_config['data_source']) ? $meta_key_config['data_source'] : false;
+
+			if(!$data_source_enabled) { return false; }
+
+			// Check if data source ID is set
+			$data_source_id = WS_Form_Common::get_object_meta_value($field, 'data_source_id', '');
+
+			if(
+				($data_source_id === '') ||
+				!isset(WS_Form_Data_Source::$data_sources[$data_source_id]) ||
+				!method_exists(WS_Form_Data_Source::$data_sources[$data_source_id], 'get_data_source_meta_keys')
+			) {
+				return false;
+			}
+
+			$data_source = WS_Form_Data_Source::$data_sources[$data_source_id];
+
+			// Get meta keys
+			$meta_keys = $data_source->config_meta_keys();
+
+			// Get data source meta keys
+			$data_source_meta_keys = $data_source->get_data_source_meta_keys();
+
+			// Configure
+			foreach($data_source_meta_keys as $data_source_meta_key) {
+
+				$meta_value_default = isset($meta_keys[$data_source_meta_key]['default']) ? $meta_keys[$data_source_meta_key]['default'] : false;
+
+				$data_source->{$data_source_meta_key} = WS_Form_Common::get_object_meta_value($field, $data_source_meta_key, $meta_value_default);
+			}
+
+			// Get existing meta_value
+			$meta_value = WS_Form_Common::get_object_meta_value($field, $meta_key, false);
+
+			// Get replacement meta_value
+			$get_return = $data_source->get(false, $field->id, 1, $meta_key, $meta_value, true);	// true = form_parse to ignore paging
+
+			// Error checking
+			if(!(isset($get_return['error']) && $get_return['error'])) {
+
+				// Set meta_key
+				$field->meta->{$meta_key} = $get_return['meta_value'];
+
+				// Check if data source ID is set
+				$data_source_last_api_error = WS_Form_Common::get_object_meta_value($field, 'data_source_last_api_error', '');
+
+				// Clear last_api_error
+				if($data_source_last_api_error !== '') {
+
+					$ws_form_field = new WS_Form_Field();
+					$ws_form_field->id = $field->id;
+					$ws_form_field->db_last_api_error_clear();
+				}
+			}
+		}
+
 		// Delete
 		public function db_delete($repair = true) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
+
+			if($repair) { self::db_guard_form_unlocked(); }
 
 			self::db_check_id();
 
 			global $wpdb;
 
 			// Delete field
-			$sql = sprintf("DELETE FROM %s WHERE id = %u;", $this->table_name, $this->id);
-			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error deleting field', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$delete_result = $wpdb->delete(
+				"{$wpdb->prefix}wsf_field",
+				array( 'id' => $this->id ),
+				array( '%d' )
+			);
+
+			if($delete_result === false) { 
+				parent::db_wpdb_handle_error(__('Error deleting field', 'ws-form')); 
+			}
 
 			// Delete meta
-			$ws_form_meta = New WS_Form_Meta();
+			$ws_form_meta = new WS_Form_Meta();
 			$ws_form_meta->object = 'field';
 			$ws_form_meta->parent_id = $this->id;
 			$ws_form_meta->db_delete_by_object();
@@ -203,10 +409,11 @@
 			// Repair conditional, actions and meta data to remove references to this deleted field
 			if($repair) {
 
-				$ws_form_form = New WS_Form_Form();
+				self::db_check_form_id();
+
+				$ws_form_form = new WS_Form_Form();
 				$ws_form_form->id = $this->form_id;
 				$ws_form_form->new_lookup['field'][$this->id] = '';
-				$ws_form_form->db_conditional_repair();
 				$ws_form_form->db_action_repair();
 				$ws_form_form->db_meta_repair();
 			}
@@ -218,7 +425,7 @@
 		public function db_delete_by_section($repair = true) {
 			
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
 
 			self::db_check_section_id();
 
@@ -226,12 +433,18 @@
 
 			if($repair) {
 
-				$ws_form_form = New WS_Form_Form();
+				self::db_check_form_id();
+
+				$ws_form_form = new WS_Form_Form();
 				$ws_form_form->id = $this->form_id;
 			}
 
-			$sql = sprintf("SELECT %s FROM %s WHERE section_id = %u", self::DB_SELECT, $this->table_name, $this->section_id);
-			$fields = $wpdb->get_results($sql, 'ARRAY_A');
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$fields = $wpdb->get_results($wpdb->prepare(
+
+				"SELECT label,type,date_updated,sort_index,id FROM {$wpdb->prefix}wsf_field WHERE section_id = %d",
+				$this->section_id
+			), 'ARRAY_A');
 
 			if($fields) {
 
@@ -241,14 +454,16 @@
 					$this->id = $field['id'];
 					self::db_delete(false);
 
-					$ws_form_form->new_lookup['field'][$this->id] = '';
+					if($repair) {
+
+						$ws_form_form->new_lookup['field'][$this->id] = '';
+					}
 				}
 			}
 
 			// Repair conditional, actions and meta data to remove references to these deleted fields
 			if($repair) {
 
-				$ws_form_form->db_conditional_repair();
 				$ws_form_form->db_action_repair();
 				$ws_form_form->db_meta_repair();
 			}
@@ -260,15 +475,19 @@
 		public function db_clone_all($section_id_copy_to) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
 
 			global $wpdb;
 
 			// Get field types
 			$field_types = WS_Form_Config::get_field_types_flat();
 
-			$sql = sprintf("SELECT %s FROM %s WHERE section_id = %u ORDER BY sort_index", self::DB_SELECT, $this->table_name, $this->section_id);
-			$fields = $wpdb->get_results($sql, 'ARRAY_A');
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$fields = $wpdb->get_results($wpdb->prepare(
+
+				"SELECT label,type,date_updated,sort_index,id FROM {$wpdb->prefix}wsf_field WHERE section_id = %d ORDER BY sort_index",
+				$this->section_id
+			), 'ARRAY_A');
 
 			if($fields) {
 
@@ -286,31 +505,58 @@
 					$multiple = (isset($field_types[$this->type]['multiple'])) ? $field_types[$this->type]['multiple'] : true;
 					if(!$multiple) { continue; }
 
-					self::db_clone();
+					self::db_clone(false);
 				}
 			}
+
+			// Repair new section
+			$ws_form_form = new WS_Form_Form();
+			$ws_form_form->id = $this->form_id;
+			$ws_form_form->new_lookup['field'] = $this->new_lookup['field'];
+			$ws_form_form->db_meta_repair(false, array($section_id_copy_to));
 		}
 
 		// Clone
-		public function db_clone() {
+		public function db_clone($single_field_clone = true) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
+
+			self::db_guard_form_unlocked();
 
 			global $wpdb;
 
 			// Clone field
-			$sql = sprintf("INSERT INTO %s (%s) VALUES ('%s', '%s', %u, '%s', '%s', %u, %u);", $this->table_name, self::DB_INSERT, esc_sql($this->label), esc_sql($this->type), WS_Form_Common::get_user_id(), WS_Form_Common::get_mysql_date(), WS_Form_Common::get_mysql_date(), $this->sort_index, $this->section_id);
-			if($wpdb->query($sql) === false) { parent::db_throw_error(__('Error cloning field', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom database table
+			$insert_result = $wpdb->insert(
+				"{$wpdb->prefix}wsf_field",
+				array(
+					'label' => $this->label,
+					'type' => $this->type,
+					'user_id' => get_current_user_id(),
+					'date_added' => WS_Form_Common::get_mysql_date(),
+					'date_updated' => WS_Form_Common::get_mysql_date(),
+					'sort_index' => $this->sort_index,
+					'section_id' => $this->section_id,
+				),
+				array( '%s', '%s', '%d', '%s', '%s', '%d', '%d' )
+			);
+
+			if($insert_result === false) { 
+				parent::db_wpdb_handle_error(__('Error cloning field', 'ws-form')); 
+			}
 
 			// Get new field ID
 			$field_id_new = $wpdb->insert_id;
 
 			// Clone meta data
-			$ws_form_meta = New WS_Form_Meta();
+			$ws_form_meta = new WS_Form_Meta();
 			$ws_form_meta->object = 'field';
 			$ws_form_meta->parent_id = $this->id;
-			$ws_form_meta->db_clone_all($field_id_new);
+			$ws_form_meta->db_clone_all($field_id_new, $single_field_clone);
+
+			// Add to lookup
+			$this->new_lookup['field'][$this->id] = $field_id_new;
 
 			return $field_id_new;
 		}
@@ -322,7 +568,7 @@
 			self::db_check_form_id();
 
 			// Calculate new form checksum
-			$ws_form_form = New WS_Form_Form();
+			$ws_form_form = new WS_Form_Form();
 			$ws_form_form->id = $this->form_id;
 			$checksum = $ws_form_form->db_checksum();
 
@@ -330,86 +576,127 @@
 		}
 
 		// Push field from array
-		public function db_update_from_object($field, $new = false) {
+		public function db_update_from_object($field_object, $new = false, $replace_meta = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
 
-			// Check for field ID in $field
-			if(isset($field['id']) && !$new) { $this->id = absint($field['id']); }
+			if(!$new) { self::db_guard_form_unlocked(); }
+
+			// Check field type is licensed
+			if(!isset($field_object->type)) { return false; }
+			if(!self::db_check_licensed($field_object->type)) { return false; }
+
+			// Check for field ID in $field_object
+			if(isset($field_object->id) && !$new) {
+
+				// Set field ID
+				$this->id = absint($field_object->id);
+
+				// Set section ID of field object (Required in case field moves)
+				if(!empty($this->section_id)) {
+
+					$field_object->section_id = $this->section_id;
+				}
+			}
 			if($new) {
 
 				$this->id = 0;
-				$field_id_old = (isset($field['id'])) ? $field['id'] : 0;		// Do not convert to in, some imported forms require strings for keys (e.g. '1.3')
-				if(isset($field['id'])) { unset($field['id']); }
+				$field_object_id_old = (isset($field_object->id)) ? $field_object->id : 0;		// Do not convert to in, some imported forms require strings for keys (e.g. '1.3')
+				if(isset($field_object->id)) { unset($field_object->id); }
 			}
 
 			// Check for label
-			if(!isset($field['label'])) {
+			if(!isset($field_object->label)) {
 
 				self::db_read();
-				$field['label'] = $this->label;
+				$field_object->label = $this->label;
 			}
-			if($field['label'] == '') { parent::db_throw_error(__('Blank label', 'ws-form')); }
+			if($field_object->label === '') {
+
+				$field_type_config = self::db_field_type_config($field_object->type);
+				if(isset($field_type_config['label_default'])) {
+
+					// Use label configured in config
+					$field_object->label = $field_type_config['label_default'];
+
+				} else {
+
+					// Use fallback label (in case label_default is not specified in the config data)
+					$field_object->label = __('Field', 'ws-form');
+				}
+			}
+
+			// Get DB_UPDATE
+			$db_update = self::DB_UPDATE;
+
+			// Add section ID if it needs to be updated
+			if(!empty($field_object->section_id)) {
+
+				$db_update .= ',section_id';
+			}
 
 			// Update / Insert
-			$this->id = parent::db_update_insert($this->table_name, self::DB_UPDATE, self::DB_INSERT, $field, 'field', $this->id);
+			$this->id = parent::db_update_insert($this->table_name, $db_update, self::DB_INSERT, $field_object, 'field', $this->id);
 			if($new) {
 
-				if($field_id_old) { $this->new_lookup['field'][$field_id_old] = $this->id; }
+				if($field_object_id_old) { $this->new_lookup['field'][$field_object_id_old] = $this->id; }
 				if(
-					isset($field['meta']) &&
-					isset($field['meta']['parent_id']) &&
-					$field['meta']['parent_id'] &&
-					!isset($this->new_lookup['field'][$field['meta']['parent_id']])
+					isset($field_object->meta) &&
+					isset($field_object->meta->parent_id) &&
+					$field_object->meta->parent_id &&
+					!isset($this->new_lookup['field'][$field_object->meta->parent_id])
 				) {
 
-					$this->new_lookup['field'][$field['meta']['parent_id']] = $this->id;
+					$this->new_lookup['field'][$field_object->meta->parent_id] = $this->id;
 				}
 			}
 
 			// Base meta for new records
-			if(!isset($field['meta']) || !is_array($field['meta'])) { $field['meta'] = array(); }
+			if(!isset($field_object->meta) || !is_object($field_object->meta)) { $field_object->meta = new stdClass(); }
 			if($new) {
 
-				$this->type = $field['type'];
-				$meta_data = self::db_check_type();
+				$field_type_config = self::db_field_type_config($field_object->type);
 				$meta_keys = WS_Form_Config::get_meta_keys();
-				$meta_data_array = self::build_meta_data($meta_data, $meta_keys);
-				$field['meta'] = array_merge($meta_data_array, $field['meta']);
+				$meta_data_array = self::build_meta_data($field_type_config, $meta_keys);
+				$field_object->meta = (object) array_merge($meta_data_array, (array) $field_object->meta);
 			}
 
 			// Update meta
-			if(isset($field['meta'])) {
+			if(isset($field_object->meta)) {
 
-				$ws_form_meta = New WS_Form_Meta();
+				$ws_form_meta = new WS_Form_Meta();
 				$ws_form_meta->object = 'field';
 				$ws_form_meta->parent_id = $this->id;
-				$ws_form_meta->db_update_from_array($field['meta'], $this->new_lookup['field']);
+				$ws_form_meta->db_update_from_object($field_object->meta, $this->new_lookup['field'], false, $replace_meta);
 			}
 
 			$this->previous_id = $this->id;
+
+			return $this->id;
 		}
 
 		// Push all fields from array
-		public function db_update_from_array($fields, $new) {
+		public function db_update_from_array($fields, $new, $replace_meta = false) {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('edit_form')) { return false; }
+			WS_Form_Common::user_must('edit_form');
 
 			self::db_check_section_id();
 
 			global $wpdb;
 
 			// Change date_updated to null for all records
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
 			$wpdb->update($this->table_name, array('date_updated' => null), array('section_id' => $this->section_id));
 
 			foreach($fields as $field) {
 
-				self::db_update_from_object($field, $new);
+				self::db_update_from_object($field, $new, $replace_meta);
 			}
 
 			// Delete any fields that were not updated
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
 			$wpdb->delete($this->table_name, array('date_updated' => null, 'section_id' => $this->section_id));
 
 			return true;
@@ -419,15 +706,19 @@
 		public function db_get_section_id() {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			WS_Form_Common::user_must('read_form');
 
 			if($this->id == 0) { parent::db_throw_error(__('Field ID is zero, cannot get section ID', 'ws-form')); }
 
 			global $wpdb;
 
-			$sql = sprintf("SELECT section_id FROM %s WHERE id = %u LIMIT 1;", $this->table_name, $this->id);
-			$section_id = $wpdb->get_var($sql);
-			if($section_id === false) { parent::db_throw_error(__('Error getting section ID', 'ws-form')); }
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$section_id = $wpdb->get_var($wpdb->prepare(
+
+				"SELECT section_id FROM {$wpdb->prefix}wsf_field WHERE id = %d LIMIT 1;",
+				$this->id
+			));
+			if(is_null($section_id)) { parent::db_wpdb_handle_error(__('Error getting section ID', 'ws-form')); }
 
 			return $section_id;
 		}
@@ -435,40 +726,51 @@
 		// Check form_id
 		public function db_check_form_id() {
 
-			if($this->form_id <= 0) { parent::db_throw_error(__('Invalid form ID', 'ws-form')); }
+			if(absint($this->form_id) === 0) { parent::db_throw_error(__('Invalid form ID (WS_Form_Field | db_check_form_id)', 'ws-form')); }
 			return true;
 		}
 
 		// Check section_id
 		public function db_check_section_id() {
 
-			if($this->section_id <= 0) { parent::db_throw_error(__('Invalid section ID', 'ws-form')); }
+			if(absint($this->section_id) === 0) { parent::db_throw_error(__('Invalid section ID (WS_Form_Field | db_check_section_id)', 'ws-form')); }
 			return true;
 		}
 
 		// Check section_id from
 		public function db_check_section_id_from() {
 
-			if($this->section_id_from <= 0) { parent::db_throw_error(__('Invalid section ID (From)', 'ws-form')); }
+			if(absint($this->section_id_from) === 0) { parent::db_throw_error(__('Invalid section ID (WS_Form_Field | db_check_section_id_from)', 'ws-form')); }
 			return true;
 		}
 
 		// Check id
 		public function db_check_id() {
 
-			if($this->id <= 0) { parent::db_throw_error(__('Invalid field ID', 'ws-form')); }
-			return true;
+			if(absint($this->id) === 0) { parent::db_throw_error(__('Invalid field ID (WS_Form_Field | db_check_id)', 'ws-form')); }
 		}
 
 		// Check type
-		public function db_check_type() {
+		public function db_field_type_config($field_type) {
+
+			if(isset($this->field_type_config_cache[$field_type])) {
+
+				// Retrieve field type config from cache
+				return $this->field_type_config_cache[$field_type];
+			}
 
 			$field_types = WS_Form_Config::get_field_types();
-			foreach($field_types as $section => $types) {
+			foreach($field_types as $field_group => $types) {
 
-				if(isset($types['types'][$this->type])) { return $types['types'][$this->type]; }
+				if(isset($types['types'][$field_type])) {
+
+					// Cache field type config
+					$this->field_type_config_cache[$field_type] = $types['types'][$field_type];
+
+					return $types['types'][$field_type];
+				}
 			}
-			parent::db_throw_error(sprintf(__('Invalid field type: %s', 'ws-form'), $this->type));
+			return false;
 		}
 
 		// Check licensed
@@ -496,8 +798,60 @@
 		public function db_get_label() {
 
 			// User capability check
-			if(!WS_Form_Common::can_user('read_form')) { return false; }
+			WS_Form_Common::user_must('read_form');
 
 			return parent::db_object_get_label($this->table_name, $this->id);
+		}
+
+		// Clear last API error meta data
+		public function db_last_api_error_clear() {
+
+			// Build new meta array
+			$meta_array = array('data_source_last_api_error' => '');
+
+			// Save new meta value
+			$ws_form_meta = new WS_Form_Meta();
+			$ws_form_meta->parent_id = $this->id;
+			$ws_form_meta->object = 'field';
+			$ws_form_meta->db_update_from_array($meta_array, false, true);
+		}
+
+		public function db_guard_form_unlocked() {
+
+			$form_ids = array();
+
+			// Row's form, not the form ID sent with the request
+			if($this->id) {
+
+				$form_ids[] = WS_Form_Form::db_form_id_from_field($this->id);
+			}
+
+			// Form that owns the destination section
+			if($this->section_id) {
+
+				$form_ids[] = WS_Form_Form::db_form_id_from_section($this->section_id);
+			}
+
+			// Destination form on create and sort
+			$form_id = absint($this->form_id);
+			if($form_id) { $form_ids[] = $form_id; }
+
+			foreach(array_unique($form_ids) as $form_id) {
+
+				WS_Form_Form::db_throw_if_locked($form_id);
+			}
+		}
+
+		// Is valid
+		public function is_valid($field_object) {
+
+			return (
+
+				is_object($field_object) &&
+				property_exists($field_object, 'id') &&
+				property_exists($field_object, 'label') &&
+				property_exists($field_object, 'type') &&
+				property_exists($field_object, 'meta')
+			);
 		}
 	}

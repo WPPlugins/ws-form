@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_Action_Message extends WS_Form_Action {
 
 		public $id = 'message';
@@ -9,9 +14,10 @@
 		public $events;
 		public $multiple = true;
 		public $configured = true;
-		public $priority = 75;
+		public $priority = 150;
 		public $can_repost = false;
 		public $form_add = true;
+		public $woocommerce_bypass = true;
 
 		// Config
 		public $message;
@@ -21,10 +27,24 @@
 		public $form_hide;
 		public $clear;
 		public $scroll_top;
+		public $scroll_top_offset;
+		public $scroll_top_duration;
 		public $form_show;
 		public $message_hide;
 
 		public function __construct() {
+
+			// Events
+			$this->events = array('submit');
+
+			// Register config filters
+			add_filter('wsf_config_meta_keys', array($this, 'config_meta_keys'), 10, 2);
+
+			// Register init action
+			add_action('init', array($this, 'init'));
+		}
+
+		public function init() {
 
 			// Set label
 			$this->label = __('Message', 'ws-form');
@@ -32,14 +52,8 @@
 			// Set label for actions pull down
 			$this->label_action = __('Show Message', 'ws-form');
 
-			// Events
-			$this->events = array('submit');
-
 			// Register action
 			parent::register($this);
-
-			// Register config filters
-			add_filter('wsf_config_meta_keys', array($this, 'config_meta_keys'), 10, 2);
 		}
 
 		public function post($form, &$submit, $config) {
@@ -50,19 +64,30 @@
 			// Check message
 			if(!empty($this->message)) {
 
+				// Process shortcodes on message
+				$message = WS_Form_Common::do_shortcode($this->message);
+
 				// Show the message
-				parent::success(sprintf(__('Message added to queue: %s', 'ws-form'), $this->message), array(
+				parent::success(sprintf(
+
+					/* translators: %s: Message */
+					__('Message added to queue: %s', 'ws-form'),
+					$this->message
+
+				), array(
 
 					array(
 
 						'action' => $this->id,
-						'message' => $this->message,
+						'message' => wpautop(WS_Form_Common::parse_variables_process($message, $form, $submit, 'text/html')),
 						'type' => $this->type,
 						'method' => $this->method,
 						'duration' => $this->duration,
 						'form_hide' => $this->form_hide,
 						'clear' => $this->clear,
 						'scroll_top' => $this->scroll_top,
+						'scroll_top_offset' => $this->scroll_top_offset,
+						'scroll_top_duration' => $this->scroll_top_duration,
 						'form_show' => $this->form_show,
 						'message_hide' => $this->message_hide
 					)
@@ -70,10 +95,9 @@
 
 			} else {
 
-				// Invalud message
+				// Invalid message
 				parent::error(__('Invalid message', 'ws-form'));
 			}
-
 		}
 
 		public function load_config($config) {
@@ -84,6 +108,8 @@
 			$this->method = parent::get_config($config, 'action_' . $this->id . '_method');
 			$this->clear = parent::get_config($config, 'action_' . $this->id . '_clear');
 			$this->scroll_top = parent::get_config($config, 'action_' . $this->id . '_scroll_top');
+			$this->scroll_top_offset = parent::get_config($config, 'action_' . $this->id . '_scroll_top_offset');
+			$this->scroll_top_duration = parent::get_config($config, 'action_' . $this->id . '_scroll_top_duration');
 			$this->form_hide = parent::get_config($config, 'action_' . $this->id . '_form_hide');
 			$this->duration = parent::get_config($config, 'action_' . $this->id . '_duration');
 			$this->message_hide = parent::get_config($config, 'action_' . $this->id . '_message_hide');
@@ -97,12 +123,14 @@
 
 				'meta_keys'		=> array(
 
-					'action_' . $this->id . '_message',
 					'action_' . $this->id . '_type',
+					'action_' . $this->id . '_message',
 					'action_' . $this->id . '_method',
 					'action_' . $this->id . '_form_hide',
 					'action_' . $this->id . '_clear',
 					'action_' . $this->id . '_scroll_top',
+					'action_' . $this->id . '_scroll_top_offset',
+					'action_' . $this->id . '_scroll_top_duration',
 					'action_' . $this->id . '_duration',
 					'action_' . $this->id . '_message_hide',
 					'action_' . $this->id . '_form_show',
@@ -126,7 +154,8 @@
 			$settings->can_repost = $this->can_repost;
 
 			// Apply filter
-			$settings = apply_filters('wsf_action_' . $this->id . '_settings', $settings);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$settings = apply_filters('wsf_action_message_settings', $settings);
 
 			return $settings;
 		}
@@ -140,10 +169,12 @@
 				// Message
 				'action_' . $this->id . '_message'	=> array(
 
-					'label'						=>	__('Message', 'ws-form'),
+					'label'						=>	__('Content', 'ws-form'),
 					'type'						=>	'text_editor',
+					'translate'					=>	true,
 					'help'						=>	__('Message shown on the form', 'ws-form'),
-					'default'					=>	__('Thank you for your inquiry', 'ws-form')
+					'default'					=>	__('Thank you for your submission.', 'ws-form'),
+					'variable_helper'			=>	true
 				),
 
 				// Type
@@ -157,7 +188,8 @@
 						array('value' => 'success', 'text' => __('Success', 'ws-form')),
 						array('value' => 'information', 'text' => __('Information', 'ws-form')),
 						array('value' => 'warning', 'text' => __('Warning', 'ws-form')),
-						array('value' => 'danger', 'text' => __('Danger', 'ws-form'))
+						array('value' => 'danger', 'text' => __('Danger', 'ws-form')),
+						array('value' => 'none', 'text' => __('None', 'ws-form'))
 					),
 					'default'					=>	'success'
 				),
@@ -186,12 +218,55 @@
 				),
 
 				// Form - Scroll to top
-				'action_' . $this->id . '_scroll_top'	=> array(
+				'action_' . $this->id . '_scroll_top'				=> array(
 
 					'label'						=>	__('Scroll To Top', 'ws-form'),
-					'type'						=>	'checkbox',
-					'help'						=>	__('Scroll to top of page when shown?', 'ws-form'),
-					'default'					=>	''
+					'type'						=>	'select',
+					'default'					=>	'',
+					'options'					=>	array(
+
+						array('value' => '', 'text' => __('None', 'ws-form')),
+						array('value' => 'instant', 'text' => __('Instant', 'ws-form')),
+						array('value' => 'smooth', 'text' => __('Smooth', 'ws-form'))
+					)
+				),
+
+				'action_' . $this->id . '_scroll_top_offset'		=> array(
+
+					'label'						=>	__('Scroll Offset (Pixels)', 'ws-form'),
+					'type'						=>	'number',
+					'default'					=>	'0',
+					'help'						=>	__('Number of pixels to offset the final scroll position by. Useful for sticky headers, e.g. if your header is 100 pixels tall, enter 100 into this setting.', 'ws-form'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'!=',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+							'meta_key'			=>	'action_' . $this->id . '_scroll_top',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+							'meta_value'		=>	''
+						)
+					)
+				),
+
+				'action_' . $this->id . '_scroll_top_duration'	=> array(
+
+					'label'						=>	__('Scroll Duration (ms)', 'ws-form'),
+					'type'						=>	'number',
+					'default'					=>	'400',
+					'help'						=>	__('Duration of the smooth scroll in ms.', 'ws-form'),
+					'condition'					=>	array(
+
+						array(
+
+							'logic'				=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+							'meta_key'			=>	'action_' . $this->id . '_scroll_top',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+							'meta_value'		=>	'smooth'
+						)
+					)
 				),
 
 				// Form - Hide
@@ -224,7 +299,9 @@
 						array(
 
 							'logic'			=>	'!=',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'		=>	'action_' . $this->id . '_duration',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'	=>	''
 						)
 					)
@@ -242,7 +319,9 @@
 						array(
 
 							'logic'			=>	'==',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'		=>	'action_' . $this->id . '_form_hide',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'	=>	'on',
 							'logic_previous'	=>	'&&'
 						),
@@ -250,7 +329,9 @@
 						array(
 
 							'logic'			=>	'!=',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 							'meta_key'		=>	'action_' . $this->id . '_duration',
+							// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 							'meta_value'	=>	'',
 							'logic_previous'	=>	'&&'
 						)

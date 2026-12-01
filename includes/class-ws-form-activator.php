@@ -1,13 +1,21 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	// Fired during plugin activation
 	class WS_Form_Activator {
+
+		// Same-request re-entry guard. Version is saved only after the schema upgrade.
+		private static $activating = false;
 
 		public static function activate() {
 
 			// These are set here to avoid problems if someone has both plugins installed and migrates from basic to PRO without de-activating the basic edition first. This ensures the PRO options are set up.
 			$ws_form_edition = 'basic';
-			$ws_form_version = '1.3.15';
+			$ws_form_version = '1.12.23';
 
 			$run_version_check = true;
 
@@ -24,32 +32,67 @@
 			}
 
 			// Get current plug-in version
-			$version = WS_Form_Common::option_get('version');
+			$version = $version_old = WS_Form_Common::option_get('version');
+
+			// Is this a fresh install?
+			$fresh_install = empty($version_old);
+
+			// Set initial install timestamp if one does not exist
+			WS_Form_Common::option_get('install_timestamp', time(), true);
+
+			// Check capabilities
+			self::capabilities_check();
 
 			// Debug - Uncomment this to force activation scripts to run
-//			$run_version_check = false;
+			// $run_version_check = false;
 
 			// Check version numbers
-			if($run_version_check && ($version !== false) && ($version !== '')) {
+			if(
+				$run_version_check &&
+				($version !== false) &&
+				($version !== '') &&
 
 				// Installed value is current, so do not run install script
-				if(version_compare($version, $ws_form_version) >= 0) { return true; }
+				(WS_Form_Common::version_compare($version, $ws_form_version) == 0)
+			) {
+				return true;
 			}
 
-			// Set version
-			WS_Form_Common::option_set('version', $ws_form_version);
+			// Avoid a second run while the schema upgrade is in progress
+			if(self::$activating) { return; }
 
-			// Initialize database
-			self::database_init();
+			self::$activating = true;
 
-			// Initialize wizards
-			self::wizards_init();
+			try {
 
-			// Initialize options
-			self::options_init();
+				// Schema and setup before version so a failed upgrade retries
+				self::database_init();
 
-			// Initialize roles and capabilities
-			self::capabilities_init();
+				self::upgrade_init($version_old);
+
+				// Set options initialization
+				WS_Form_Common::option_set('options_init', true);
+
+				// Set styler initialization
+				WS_Form_Common::option_set('styler_init', $fresh_install ? 'fresh_install' : 'existing_install');
+
+				// Set CSS initialization
+				WS_Form_Common::option_set('css_init', true);
+
+				// Flush cache
+				wp_cache_flush();
+
+				// Set version last
+				WS_Form_Common::option_set('version', $ws_form_version);
+
+				// Run action
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+				do_action('wsf_activate');
+
+			} finally {
+
+				self::$activating = false;
+			}
 		}
 
 		private static function database_init() {
@@ -68,338 +111,434 @@
 			// Table: Form
 			$table_name = $table_prefix . 'form';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				user_id mediumint(9) NOT NULL,
-				label varchar(256) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				label varchar(1024) NOT NULL,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_publish datetime,
 				status varchar(16) DEFAULT 'draft' NOT NULL,
-				count_stat_view mediumint(9) DEFAULT 0 NOT NULL,
-				count_stat_save mediumint(9) DEFAULT 0 NOT NULL,
-				count_stat_submit mediumint(9) DEFAULT 0 NOT NULL,
-				count_submit mediumint(9) DEFAULT 0 NOT NULL,
-				published longtext DEFAULT '' NOT NULL,
+				count_stat_view bigint(20) unsigned DEFAULT 0 NOT NULL,
+				count_stat_save bigint(20) unsigned DEFAULT 0 NOT NULL,
+				count_stat_submit bigint(20) unsigned DEFAULT 0 NOT NULL,
+				count_submit bigint(20) unsigned DEFAULT 0 NOT NULL,
+				count_submit_unread bigint(20) unsigned DEFAULT 0 NOT NULL,
+				folder_id bigint(20) unsigned DEFAULT 0 NOT NULL,
+				locked tinyint(1) DEFAULT 0 NOT NULL,
+				published longtext NOT NULL,
 				published_checksum varchar(32) DEFAULT '' NOT NULL,
 				checksum varchar(32) DEFAULT '' NOT NULL,
 				version varchar(32) DEFAULT '' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY label (label),
-				KEY date_added (date_added),
-				KEY status (status),
-				KEY count_stat_view (count_stat_view),
-				KEY count_stat_save (count_stat_save),
-				KEY count_stat_submit (count_stat_submit),
-				KEY count_submit (count_submit)
+				KEY  label (label(191)),
+				KEY  date_added (date_added),
+				KEY  status (status),
+				KEY  count_stat_view (count_stat_view),
+				KEY  count_stat_save (count_stat_save),
+				KEY  count_stat_submit (count_stat_submit),
+				KEY  count_submit (count_submit),
+				KEY  count_submit_unread (count_submit_unread),
+				KEY  folder_id (folder_id)
+			) $charset_collate;";
+			dbDelta($table_sql);
+
+			// Table: Form folder
+			$table_name = $table_prefix . 'form_folder';
+			$table_sql = "CREATE TABLE $table_name (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				label varchar(191) NOT NULL,
+				parent_id bigint(20) unsigned DEFAULT 0 NOT NULL,
+				sort_index bigint(20) unsigned DEFAULT 0 NOT NULL,
+				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				PRIMARY KEY  (id),
+				KEY  parent_id (parent_id),
+				KEY  sort_index (sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Form Meta
 			$table_name = $table_prefix . 'form_meta';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_id mediumint(9) NOT NULL,
-				meta_key varchar(256) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				meta_key varchar(191) NOT NULL,
 				meta_value longtext NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_id (parent_id),
-				KEY meta_key (meta_key)
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Stats
 			$table_name = $table_prefix . 'form_stat';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
-				form_id mediumint(9) NOT NULL,
-				count_view mediumint(9) NOT NULL,
-				count_save mediumint(9) NOT NULL,
-				count_submit mediumint(9) NOT NULL,
+				form_id bigint(20) unsigned NOT NULL,
+				count_view bigint(20) unsigned NOT NULL,
+				count_save bigint(20) unsigned NOT NULL,
+				count_submit bigint(20) unsigned NOT NULL,
 				PRIMARY KEY  (id),
-				KEY form_id (form_id),
-				KEY date_added (date_added)
+				KEY  form_id (form_id),
+				KEY  date_added (date_added)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Group
 			$table_name = $table_prefix . 'group';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				form_id mediumint(9) NOT NULL,
-				user_id mediumint(9) NOT NULL,
-				label varchar(256) NOT NULL,
-				sort_index mediumint(9) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				form_id bigint(20) unsigned NOT NULL,
+				user_id bigint(20) unsigned NOT NULL,
+				label varchar(1024) NOT NULL,
+				sort_index bigint(20) unsigned NOT NULL,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY form_id (form_id),
-				KEY sort_index (sort_index)
+				KEY  form_id (form_id),
+				KEY  label (label(191)),
+				KEY  sort_index (sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Group Meta
 			$table_name = $table_prefix . 'group_meta';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_id mediumint(9) NOT NULL,
-				meta_key varchar(256) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				meta_key varchar(191) NOT NULL,
 				meta_value longtext NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_id (parent_id),
-				KEY meta_key (meta_key)
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Section
 			$table_name = $table_prefix . 'section';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_section_id mediumint(9) DEFAULT 0 NOT NULL,
-				group_id mediumint(9) DEFAULT 0 NOT NULL,
-				user_id mediumint(9) NOT NULL,
-				label varchar(256) NOT NULL,
-				sort_index mediumint(9) NOT NULL,
-				child_count mediumint(9) DEFAULT 0 NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_section_id bigint(20) unsigned DEFAULT 0 NOT NULL,
+				group_id bigint(20) unsigned DEFAULT 0 NOT NULL,
+				user_id bigint(20) unsigned NOT NULL,
+				label varchar(1024) NOT NULL,
+				sort_index bigint(20) unsigned NOT NULL,
+				child_count bigint(20) unsigned DEFAULT 0 NOT NULL,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_section_id (parent_section_id),
-				KEY group_id (group_id),
-				KEY sort_index (sort_index)
+				KEY  parent_section_id (parent_section_id),
+				KEY  label (label(191)),
+				KEY  group_id (group_id),
+				KEY  sort_index (sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Section Meta
 			$table_name = $table_prefix . 'section_meta';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_id mediumint(9) NOT NULL,
-				meta_key varchar(256) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				meta_key varchar(191) NOT NULL,
 				meta_value longtext NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_id (parent_id),
-				KEY meta_key (meta_key)
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Field
 			$table_name = $table_prefix . 'field';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				section_id mediumint(9) NOT NULL,
-				user_id mediumint(9) NOT NULL,
-				label varchar(256) NOT NULL,
-				sort_index mediumint(9) NOT NULL,
-				type varchar(16) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				section_id bigint(20) unsigned NOT NULL,
+				user_id bigint(20) unsigned NOT NULL,
+				label varchar(1024) NOT NULL,
+				sort_index bigint(20) unsigned NOT NULL,
+				type varchar(32) NOT NULL,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				PRIMARY KEY  (id),
-				KEY section_id (section_id),
-				KEY section_id_sort_index (section_id, sort_index)
+				KEY  label (label(191)),
+				KEY  type (type),
+				KEY  section_id (section_id),
+				KEY  section_id_sort_index (section_id, sort_index)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Field Meta
 			$table_name = $table_prefix . 'field_meta';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_id mediumint(9) NOT NULL,
-				meta_key varchar(256) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				meta_key varchar(191) NOT NULL,
 				meta_value longtext NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_id (parent_id),
-				KEY meta_key (meta_key)
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Submit
 			$table_name = $table_prefix . 'submit';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				form_id mediumint(9) NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				form_id bigint(20) unsigned NOT NULL,
 				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
 				date_expire datetime,
-				user_id bigint(20) NOT NULL,
+				user_id bigint(20) unsigned NOT NULL,
 				hash char(32) NOT NULL,
-				actions longtext DEFAULT '' NOT NULL,
-				count_submit mediumint(9) NOT NULL,
-				duration bigint(20) NOT NULL,
+				actions longtext NOT NULL,
+				section_repeatable longtext NOT NULL,
+				count_submit bigint(20) unsigned NOT NULL,
+				duration bigint(20) unsigned NOT NULL,
 				status char(20) NOT NULL,
 				preview tinyint(1) NOT NULL,
 				spam_level tinyint(1),
 				starred tinyint(1) DEFAULT 0 NOT NULL,
 				viewed tinyint(1) DEFAULT 0 NOT NULL,
 				encrypted tinyint(1) DEFAULT 0 NOT NULL,
+				token char(32) NOT NULL,
+				token_validated tinyint(1) DEFAULT 0 NOT NULL,
 				PRIMARY KEY  (id),
-				KEY form_id (form_id),
-				KEY date_added (date_added),
-				KEY date_expire (date_expire),
-				KEY user_id (user_id),
-				KEY hash (hash)
+				KEY  form_id (form_id),
+				KEY  date_added (date_added),
+				KEY  date_expire (date_expire),
+				KEY  user_id (user_id),
+				KEY  viewed (viewed),
+				KEY  hash (hash),
+				KEY  status (status),
+				KEY  token (token),
+				KEY  form_id_status (form_id, status),
+				KEY  form_id_viewed_status (form_id, viewed, status),
+				KEY  status_date_added (status, date_added)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
 			// Table: Submit Meta
 			$table_name = $table_prefix . 'submit_meta';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				parent_id mediumint(9) NOT NULL,
-				field_id mediumint(9),
-				meta_key varchar(256),
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				section_id bigint(20) unsigned,
+				field_id bigint(20) unsigned,
+				repeatable_index bigint(20) unsigned,
+				meta_key varchar(191),
 				meta_value longtext NOT NULL,
 				PRIMARY KEY  (id),
-				KEY parent_id (parent_id),
-				KEY meta_key (meta_key),
-				KEY field_id (field_id)
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key),
+				KEY  section_id (section_id),
+				KEY  field_id (field_id)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
-			// Table: Wizard
-			$table_name = $table_prefix . 'wizard';
+			// Table: Submit Note
+			$table_name = $table_prefix . 'submit_note';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				label varchar(64) NOT NULL,
-				form longtext NOT NULL,
-				sort_index mediumint(9) NOT NULL,
-				wizard_category_id mediumint(9) NOT NULL,
-				pro_required tinyint(1) NOT NULL,
-				svg longtext NOT NULL,
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				submit_id bigint(20) unsigned NOT NULL,
+				user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+				user_name varchar(255) DEFAULT '' NOT NULL,
+				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				content longtext NOT NULL,
+				meta longtext NOT NULL,
+				locked tinyint(1) DEFAULT 0 NOT NULL,
 				PRIMARY KEY  (id),
-				KEY wizard_category_id (wizard_category_id)
+				KEY  submit_id (submit_id),
+				KEY  date_added (date_added)
 			) $charset_collate;";
 			dbDelta($table_sql);
 
-			// Table: Wizard Category
-			$table_name = $table_prefix . 'wizard_category';
+			// Table: Style
+			$table_name = $table_prefix . 'style';
 			$table_sql = "CREATE TABLE $table_name (
-				id mediumint(9) NOT NULL AUTO_INCREMENT,
-				label varchar(64) NOT NULL,
-				sort_index mediumint(9) NOT NULL,
-				PRIMARY KEY  (id)
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				label varchar(1024) NOT NULL,
+				date_added datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				date_updated datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
+				date_publish datetime,
+				status varchar(16) DEFAULT 'publish' NOT NULL,
+				`default` tinyint(1) DEFAULT 0 NOT NULL,
+				default_conv tinyint(1) DEFAULT 0 NOT NULL,
+				locked tinyint(1) DEFAULT 0 NOT NULL,
+				published longtext NOT NULL,
+				published_checksum varchar(32) DEFAULT '' NOT NULL,
+				checksum varchar(32) DEFAULT '' NOT NULL,
+				version varchar(32) DEFAULT '' NOT NULL,
+				PRIMARY KEY  (id),
+				KEY  label (label(191)),
+				KEY  date_added (date_added),
+				KEY  status (status),
+				KEY  `default` (`default`)
+			) $charset_collate;";
+			dbDelta($table_sql);
+
+			// Table: Style Meta
+			$table_name = $table_prefix . 'style_meta';
+			$table_sql = "CREATE TABLE $table_name (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				parent_id bigint(20) unsigned NOT NULL,
+				meta_key varchar(191) NOT NULL,
+				meta_value longtext NOT NULL,
+				PRIMARY KEY  (id),
+				KEY  parent_id (parent_id),
+				KEY  meta_key (meta_key)
 			) $charset_collate;";
 			dbDelta($table_sql);
 		}
 
-		public static function wizards_init() {
+		public static function capabilities_check() {
+
+			$role = get_role('administrator');
+			if (!$role) {
+				return;
+			}
+
+			$caps = array(
+
+				// Form
+				'create_form',
+				'delete_form',
+				'edit_form',
+				'export_form',
+				'import_form',
+				'publish_form',
+				'read_form',
+				'lock_form',
+				'unlock_form',
+
+				// Submission
+				'delete_submission',
+				'edit_submission',
+				'export_submission',
+				'read_submission',
+
+				// Form style
+				'create_form_style',
+				'delete_form_style',
+				'edit_form_style',
+				'export_form_style',
+				'import_form_style',
+				'publish_form_style',
+				'read_form_style',
+				'lock_form_style',
+				'unlock_form_style',
+
+				// Options
+				'manage_options_wsform',
+			);
+
+			$changed = false;
+
+			foreach ($caps as $cap) {
+
+				if (!$role->has_cap($cap)) {
+
+					$role->add_cap($cap);
+					$changed = true;
+				}
+			}
+
+			// Refresh current user caps only if something was added
+			if (
+				$changed &&
+				function_exists('is_user_logged_in') &&
+				is_user_logged_in()
+			) {
+				wp_get_current_user()->get_role_caps();
+			}
+		}
+
+		private static function upgrade_init($version_old) {
 
 			global $wpdb;
 
-			// Table prefix
-			$table_prefix = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX;
+			// Version 1.7.112 - Autocomplete
+			if(WS_Form_Common::version_compare($version_old, '1.7.112') < 0) {
 
-			// Table populate: Wizards
-			$table_name = $table_prefix . 'wizard';
-			include 'sql/wizard.php';	// Populate wizards
+				// Table prefix
+				$table_prefix = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX;
 
-			// Table populate: Wizard Categories
-			$table_name = $table_prefix . 'wizard_category';
-			include 'sql/wizard_category.php';	// Populate wizard categories
-		}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+				$wpdb->update(
 
-		public static function options_init() {
+					$table_prefix . 'field_meta',
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'off'
+					),
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete_off',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'on'
+					),
+					array('%s', '%s'),
+					array('%s', '%s')
+				);
 
-			// Get mode
-			$mode = WS_Form_Common::option_get('mode', 'basic', true);
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+				$wpdb->update(
 
-			// Default options
-			$options = WS_Form_Config::get_options();
+					$table_prefix . 'field_meta',
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'off'
+					),
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete_off_on',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'on'
+					),
+					array('%s', '%s'),
+					array('%s', '%s')
+				);
 
-			// Set up options with default values
-			foreach($options as $tab => $attributes) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+				$wpdb->update(
 
-				if(isset($attributes['fields'])) {
-
-					$fields = $attributes['fields'];
-					self::options_set($mode, $fields);
-				}
-
-				if(isset($attributes['groups'])) {
-
-					$groups = $attributes['groups'];
-
-					foreach($groups as $group) {
-
-						$fields = $group['fields'];
-						self::options_set($mode, $fields);
-					}
-				}
+					$table_prefix . 'field_meta',
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'new-password'
+					),
+					array(
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+						'meta_key' => 'autocomplete_new_password',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						'meta_value' => 'on'
+					),
+					array('%s', '%s'),
+					array('%s', '%s')
+				);
 			}
 
-			// Default customize options
-			$sections = WS_Form_Config::get_customize();
+			// Basic / Advanced mode removed - everything now behaves as Advanced
+			$mode = WS_Form_Common::option_get('mode', false);
 
-			// Set up customizer options with default values
-			foreach($sections as $section_id => $section) {
+			if($mode !== false) {
 
-				if(isset($section['fields'])) {
+				// For installs previously in Basic mode, apply the Advanced equivalents
+				if($mode === 'basic') {
 
-					$fields = $section['fields'];
-					self::options_set($mode, $fields);
+					WS_Form_Common::option_set('helper_compatibility', true);
 				}
+
+				// Remove the orphaned mode option
+				WS_Form_Common::option_remove('mode');
 			}
-		}
-
-		private static function options_set($mode, $fields) {
-
-			// File upload checks
-			$upload_checks = WS_Form_Common::uploads_check();
-			$max_upload_size = $upload_checks['max_upload_size'];
-			$max_uploads = $upload_checks['max_uploads'];
-
-			foreach($fields as $key => $attributes) {
-
-				if(
-					isset($attributes['type']) && 
-					($attributes['type'] != 'static')
-				) { 
-	
-					if(
-						isset($attributes['mode']) &&
-						isset($attributes['mode'][$mode])
-					) {
-
-						// Use mode specific values
-						$value = $attributes['mode'][$mode];
-
-						WS_Form_Common::option_set($key, $value, false);
-
-					} else if(isset($attributes['default'])) {
-
-						// Use default value
-						$value = $attributes['default'];
-
-						// Value parsing
-						if($value === '#max_upload_size') { $value = $max_upload_size; }
-						if($value === '#max_uploads') { $value = $max_uploads; }
-
-						WS_Form_Common::option_set($key, $value, false);
-					}
-				}
-			}
-		}
-
-		private static function capabilities_init() {
-
-			// Set up WS Form roles
-			global $wp_roles;
-
-			// Create administrator capabilities
-			$role = get_role('administrator');
-
-			$role->add_cap('create_form');
-			$role->add_cap('delete_form');
-			$role->add_cap('edit_form');
-			$role->add_cap('export_form');
-			$role->add_cap('import_form');
-			$role->add_cap('publish_form');
-			$role->add_cap('read_form');
-			$role->add_cap('delete_submission');
-			$role->add_cap('edit_submission');
-			$role->add_cap('export_submission');
-			$role->add_cap('read_submission');
-			$role->add_cap('manage_options_wsform');
 		}
 	}
 

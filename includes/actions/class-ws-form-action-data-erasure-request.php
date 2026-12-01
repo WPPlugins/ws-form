@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	class WS_Form_Action_Data_Erasure_Request extends WS_Form_Action {
 
 		public $id = 'data_erasure_request';
@@ -24,18 +29,24 @@
 			// Determine if we can register this action
 			if(!self::wordpress_validate()) { return false; }
 
-			// Set label
-			$this->label = __('Data Erasure Request', 'ws-form');
-
-			// Set label for actions pull down
-			$this->label_action = __('Data Erasure Request', 'ws-form');
-
 			// Events
 			$this->events = array('submit');
 
 			// Register config filters
 			add_filter('wsf_config_meta_keys', array($this, 'config_meta_keys'), 10, 2);
 			add_filter('wp_privacy_personal_data_erasers', array($this, 'eraser_register'), 10);
+
+			// Register init action
+			add_action('init', array($this, 'init'));
+		}
+
+		public function init() {
+
+			// Set label
+			$this->label = __('Data Erasure Request', 'ws-form');
+
+			// Set label for actions pull down
+			$this->label_action = __('Data Erasure Request', 'ws-form');
 
 			// Register action
 			parent::register($this);
@@ -95,7 +106,7 @@
 			wp_send_user_request($request_id);
 
 			// Success
-			parent::success(array(__('Delete data request successfully processed', 'ws-form') . ' (' . __('ID', 'ws-form') . ': ' . $request_id . ')'));
+			parent::success(array(__('Delete data request successfully processed', 'ws-form') . ' (' . esc_html__('ID', 'ws-form') . ': ' . $request_id . ')'));
 
 			return true;
 		}
@@ -191,7 +202,8 @@
 			$settings->can_repost = $this->can_repost;
 
 			// Apply filter
-			$settings = apply_filters('wsf_action_' . $this->id . '_settings', $settings);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$settings = apply_filters('wsf_action_data_erasure_request_settings', $settings);
 
 			return $settings;
 		}

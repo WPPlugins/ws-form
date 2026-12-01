@@ -1,5 +1,10 @@
 <?php
 
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
 	/**
 	 * Manages plugin customization
 	 */
@@ -8,56 +13,81 @@
 
 		public function __construct($wp_customize) {
 
-			// Add WS Form panel
-			self::add_panel($wp_customize);
+			// Get skins
+			$skins = WS_Form_Config::get_skins(WS_FORM_EDITION == 'pro');
 
-			// Add sections, settings and controls
-			self::add_sections($wp_customize);
+			foreach($skins as $skin_id => $skin) {
+
+				// Get skin label
+				$skin_label = $skin['label'];
+
+				// Add WS Form panel
+				self::add_panel($wp_customize, $skin_id, $skin_label);
+
+				// Add sections, settings and controls
+				self::add_sections($wp_customize, $skin_id, $skin);
+			}
 
 			// Add scripts
-			add_action('customize_controls_print_scripts', array($this, 'customize_controls_print_scripts'), 30);
+			wp_add_inline_script('customize-controls', self::customize_controls_after());
 		}
 
-		public function add_panel($wp_customize) {
+		public function add_panel($wp_customize, $skin_id, $skin_label) {
 
-			$wp_customize->add_panel('wsform_panel', array(
+			$wp_customize->add_panel($skin_id . '_panel', array(
 
 				'priority'       	=> 200,
 				'theme_supports'	=> '',
-				'title'          	=> __('WS Form', 'ws-form'),
+				'title'          	=> $skin_label
 			));
 		}
 
-		public function add_sections($wp_customize) {
+		public function add_sections($wp_customize, $skin_id, $skin) {
+
+			// Get setting suffix
+			$skin_setting_id_prefix = ($skin['setting_id_prefix'] != '') ? '_' . $skin['setting_id_prefix'] : '';
 
 			// Get customize
-			$sections = WS_Form_Config::get_customize();
+			$customize_sections = WS_Form_Config::get_customize();
 
 			// Run through each group
-			foreach($sections as $section_id => $section) {
+			foreach($customize_sections as $customize_section_id => $customize_section) {
 
-				$section_id = WS_FORM_OPTION_PREFIX . '_section_' . $section_id;
+				// Check this section applies to this skin
+				if(
+					isset($customize_section['skin_ids']) &&
+					is_array($customize_section['skin_ids']) &&
+					!in_array($skin_id, $customize_section['skin_ids'])
+				) {
+
+					continue;
+				}
+
+				// Build customize section ID
+				$customize_section_id = $skin_id . '_section_' . $customize_section_id;
 
 				// Add section
 				$wp_customize->add_section(
 
-					$section_id,
+					$customize_section_id,
 
 					array(
-						'title'    => $section['heading'],
+						'title'    => $customize_section['heading'],
 						'priority' => 10,
-						'panel'    => 'wsform_panel',
+						'panel'    => $skin_id . '_panel',
 					)
 				);
 
-				$fields = $section['fields'];
+				$customize_fields = $customize_section['fields'];
 
-				foreach($fields as $field_id => $field) {
+				foreach($customize_fields as $customize_field_id => $customize_field) {
 
-					$setting_id = WS_FORM_OPTION_PREFIX . '[' . $field_id . ']';
-					$control_id = WS_FORM_OPTION_PREFIX . '_control_' . $field_id;
+					$setting_id = WS_FORM_IDENTIFIER . '[skin' . $skin_setting_id_prefix . '_' . $customize_field_id . ']';
+					$control_id = $skin_id . '_control_' . $customize_field_id;
 
-					switch($field['type']) {
+					$default = isset($skin['defaults'][$customize_field_id]) ? $skin['defaults'][$customize_field_id] : '';
+
+					switch($customize_field['type']) {
 
 						case 'checkbox' :
 
@@ -66,9 +96,8 @@
 								$setting_id,
 
 								array(
-									'default'           => isset($field['default']) ? $field['default'] : '',
-									'type'              => 'option',
-									'sanitize_callback' => array($this, 'sanitize_callback_checkbox'),
+									'default'           => $default,
+									'type'              => 'option'
 								)
 							);
 
@@ -79,13 +108,13 @@
 								$setting_id,
 
 								array(
-									'default'           => isset($field['default']) ? $field['default'] : '',
+									'default'           => $default,
 									'type'              => 'option'
 								)
 							);
 					}
 
-					switch($field['type']) {
+					switch($customize_field['type']) {
 
 						case 'select' :
 
@@ -94,12 +123,12 @@
 								$control_id,
 
 								array(
-									'label'			=> $field['label'],
-									'description'	=> isset($field['help']) ? $field['help'] : '',
-									'section'		=> $section_id,
+									'label'			=> $customize_field['label'],
+									'description'	=> isset($customize_field['description']) ? $customize_field['description'] : '',
+									'section'		=> $customize_section_id,
 									'settings'		=> $setting_id,
 									'type'			=> 'select',
-									'choices'		=> $field['choices']
+									'choices'		=> $customize_field['choices']
 								)
 							);
 
@@ -115,9 +144,9 @@
 									$control_id,
 
 									array(
-										'label'			=> $field['label'],
-										'description'	=> isset($field['help']) ? $field['help'] : '',
-										'section'		=> $section_id,
+										'label'			=> $customize_field['label'],
+										'description'	=> isset($customize_field['description']) ? $customize_field['description'] : '',
+										'section'		=> $customize_section_id,
 										'settings'		=> $setting_id,
 									)
 								)
@@ -132,11 +161,15 @@
 								$control_id,
 
 								array(
-									'label'       => $field['label'],
-									'description' => isset($field['help']) ? $field['help'] : '',
-									'section'     => $section_id,
+									'label'       => $customize_field['label'],
+									'description' => isset($customize_field['description']) ? $customize_field['description'] : '',
+									'section'     => $customize_section_id,
 									'settings'    => $setting_id,
-									'type'        => $field['type']
+									'type'        => $customize_field['type'],
+									'input_attrs' => array(
+
+										'placeholder' => $default
+									)
 								)
 							);
 					}
@@ -144,53 +177,68 @@
 			}
 		}
 
-		public function sanitize_callback_checkbox( $checked ) {
-
-			// Boolean check (Have to use strings because WordPress saves false as 1 in preview pane)
-			return ((isset($checked) && true == $checked) ? 'true' : 'false');
-		}
-
-		public function customize_controls_print_scripts() {
+		public function customize_controls_after() {
 
 			// Work out which form to use for the preview
-			$ws_form_form = new WS_Form_Form();
-			$form_id = $ws_form_form->db_get_preview_form_id();
-			$form_preview_url = WS_Form_Common::get_preview_url($form_id);
-?>
-<script type="text/javascript">
+			$form_id = absint(WS_Form_Common::get_query_var('wsf_preview_form_id'));
+			if($form_id === 0) {
 
-	(function( $ ) {
+				// Find a default form to use
+				$ws_form_form = new WS_Form_Form();
+				$form_id = $ws_form_form->db_get_preview_form_id();
+			}
 
-		'use strict';
+			if($form_id === 0) { return ''; }
 
-		$(function() {
+			// Determine if a panel should open
+			$wsf_panel_open = WS_Form_Common::get_query_var('wsf_panel_open');
 
-			wp.customize.bind('ready', function() {
-		});
+			// Get skins
+			$skins = WS_Form_Config::get_skins(WS_FORM_EDITION == 'pro');
 
-<?php
+			// Build form preview URL array
+			$form_preview_url_array = array();
+			foreach($skins as $skin_id => $skin) {
 
-	if($form_id > 0) {
-?>
-			// Show preview when WS Form panel is opened
-			wp.customize.panel('wsform_panel', function(panel) {
+				// Is this a conversational skin?
+				$conversational = isset($skin['conversational']) ? $skin['conversational'] : false;
 
-				panel.expanded.bind(function(is_expanded) {
+				// Get form preview URL
+				$form_preview_url_array[$skin_id] = WS_Form_Common::get_preview_url($form_id, false, false, false, $conversational, false, $skin_id);
+			}
 
-					if(is_expanded) {
+			// Start script
+			$return_script = "	wp.customize.bind('ready', function() {\n";
 
-						wp.customize.previewer.previewUrl.set('<?php echo $form_preview_url; ?>');
-					}
-				});
-			});
-<?php
-	}
-?>
-		});
+			// is_expanded bindings
+			foreach($skins as $skin_id => $skin) {
 
-	})(jQuery);
+				// Open if WS Form panel is opened
+				$return_script .= sprintf("		wp.customize.panel('%s_panel', function(panel) {\n", esc_js($skin_id));
+				$return_script .= "			panel.expanded.bind(function(is_expanded) {\n";
+				$return_script .= "				if(is_expanded) {\n";
+				$return_script .= sprintf("					wp.customize.previewer.previewUrl('%s');\n", $form_preview_url_array[$skin_id]);
+				$return_script .= "				}\n";
+				$return_script .= "			});\n";
+				$return_script .= "		});\n";
+			}
 
-</script>
-<?php
+			// Determine if we should automatically open the WS Form panel
+			if($wsf_panel_open) {
+
+				// Get all skin IDs
+				$skin_ids = array_keys($skins);
+
+				// Check wsf_panel_open is valid
+				if(!in_array($wsf_panel_open, $skin_ids)) { $wsf_panel_open = WS_FORM_CSS_SKIN_DEFAULT; }
+
+				// Open immediately
+				$return_script .= sprintf("		wp.customize.previewer.previewUrl('%s');\n", $form_preview_url_array[$wsf_panel_open]);
+				$return_script .= sprintf("		wp.customize.panel('%s_panel').expand();\n", esc_js($wsf_panel_open));
+			}
+
+			$return_script .= '	});';
+
+			return $return_script;
 		}
 	}

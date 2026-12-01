@@ -1,19 +1,27 @@
 <?php
 
-	class WS_Form_WP_List_Table_Submit extends WP_List_Table_WS_Form {
+	// Exit if accessed directly
+	if ( ! defined( 'ABSPATH' ) ) {
+		exit;
+	}
+
+	class WS_Form_WP_List_Table_Submit extends WP_List_Table {
 
 		public $form_id;
 
 		public $date_from;
 		public $date_to;
+		public $keyword;
 
 		public $submit_fields = false;
 		public $field_data_cache = false;
 
 		public $record_count = false;
 
+		public $forms_have_submissions_cache = null;
+
 		// Construct
-	    public function __construct() {
+		public function __construct() {
 
 			parent::__construct(array(
 
@@ -26,11 +34,7 @@
 			add_filter('list_table_primary_column',[$this, 'list_table_primary_column'], 10, 2);
 
 			// Get the form ID
-			$this->form_id = intval(WS_Form_Common::get_query_var('id'));
-
-			// Filters
-			$this->date_from = WS_Form_Common::get_query_var('date_from');
-			$this->date_to = WS_Form_Common::get_query_var('date_to');
+			self::get_form_id();
 
 			// Initialize submit fields
 			$this->submit_fields = array();
@@ -43,7 +47,7 @@
 
 				$submit_fields = $ws_form_submit->db_get_submit_fields();
 
-				$ws_form_field = New WS_Form_Field();
+				$ws_form_field = new WS_Form_Field();
 
 				if($submit_fields !== false) {
 
@@ -52,18 +56,88 @@
 						$this->submit_fields[$id] = $field['label'];
 
 						$ws_form_field->id = $id;
-						$field = $ws_form_field->db_read(true);
-						$this->field_data_cache[$id] = (object)$field;
+						$field_object = $ws_form_field->db_read(true);
+
+						// Build cache of elements used in table
+						$this->field_data_cache[$id] = (object) array(
+
+							'rating_max' => WS_Form_Common::get_object_meta_value($field_object, 'rating_max'),
+							'min' => WS_Form_Common::get_object_meta_value($field_object, 'min'),
+							'max' => WS_Form_Common::get_object_meta_value($field_object, 'max')
+						);
 					}
 				}
 			}
-	    }
+		}
 
-	    // Get columns
+		// Get form ID
+		public function get_form_id() {
+
+			// Is query var provided?
+			$id_set = (WS_Form_Common::get_query_var('id') != '');
+
+			// Get form ID by query var
+			$this->form_id = absint(WS_Form_Common::get_query_var('id'));
+
+			// If no form is selected, get last form ID used
+			if(
+				($this->form_id == 0) &&
+				!$id_set
+			) {
+				// Get form ID from option
+				$form_id_last = absint(WS_Form_Common::option_get('submit_table_form_id', 0));
+				if($form_id_last > 0) {
+
+					$this->form_id = $form_id_last;
+				}
+			}
+
+			// If no form selected, and there is only one form with submissions, select it
+			if(
+				($this->form_id == 0) &&
+				!$id_set
+			) {
+				// Get form ID from database if there is only one form with submissions (any status)
+				$ws_form_form = new WS_Form_Form();
+				$forms = $ws_form_form->db_read_all(
+
+					'',
+					self::get_forms_with_submissions_where(),
+					'label ASC',
+					'',
+					'',
+					false,
+					false,
+					'id'
+				);
+
+				if(!empty($forms) && (count($forms) == 1)) {
+
+					$this->form_id = absint($forms[0]['id']);
+				}
+			}
+
+			// Check if form ID specified exists
+			if($this->form_id > 0) {
+
+				$ws_form_form = new WS_Form_Form();
+				$ws_form_form->id = $this->form_id;
+				if(!$ws_form_form->db_check_id_exists()) {
+
+					// Form ID doesn't exists, so set to 0
+					$this->form_id = 0;
+				}
+			}
+
+			// Save last used form ID
+			WS_Form_Common::option_set('submit_table_form_id', $this->form_id);
+		}
+
+		// Get columns
 		public function get_columns() {
 
 			// Initial columns
-  		  	$columns = [
+			$columns = [
 
 				'cb'			=> '<input type="checkbox" />',
 				'media'			=> '<div class="wsf-starred wsf-starred-header">' . WS_Form_Config::get_icon_16_svg('rating') . '</div>',
@@ -74,7 +148,7 @@
 			// Add form fields as columns (Only those that are saved on submit)
 			foreach($this->submit_fields as $key => $label) {
 
-				$columns[WS_FORM_FIELD_PREFIX . $key] = $label;
+				$columns[WS_FORM_FIELD_PREFIX . $key] = wp_strip_all_tags($label);
 			}
 
 			// Add date added
@@ -108,137 +182,227 @@
 		// Column - Rating
 		public function _column_media($item) {
 
-			$starred_title = ($item['starred']) ? __('Starred', 'ws-form') : __('Not Starred', 'ws-form');
-			$starred_class = ($item['starred']) ? ' wsf-starred-on' : '';
+			$starred_class = ($item->starred) ? ' wsf-starred-on' : '';
 
-			$return_html = '<th scope="row" class="manage-column column-is_active"><div data-id="' . $item['id'] . '" data-action-ajax="wsf-submit-starred" class="wsf-starred' . $starred_class . '" title="'. $starred_title . '">' . WS_Form_Config::get_icon_16_svg('rating') . '</div></th>';
+			$return_html = '<th scope="row" class="manage-column column-is_active"><div data-id="' . $item->id . '" data-action-ajax="wsf-submit-starred" class="wsf-starred' . $starred_class . '"'. WS_Form_Common::esc_attr_tooltip(__('Starred', 'ws-form'), 'top-center') . '>' . WS_Form_Config::get_icon_16_svg('rating') . '</div></th>';
 
 			return $return_html;
+		}
+
+		// Add classes to single row
+		public function single_row($item) {
+
+			$class_array = array();
+			if(isset($item->viewed) && !$item->viewed) { $class_array[] = 'wsf-submit-not-viewed'; }
+			$class = implode(' ', $class_array);
+
+			WS_Form_Common::echo_html('<tr' . (($class != '') ? ' class="' . esc_attr($class) . '"' : '') . '>');
+			$this->single_row_columns( $item );
+			WS_Form_Common::echo_html('</tr>');
 		}
 
 		// Column - Default
 		public function column_default($submit, $column_name) {
 
-			if(!isset($submit[$column_name])) { return ''; }
+			if(!isset($submit->meta[$column_name])) { return ''; }
 
-			$field = $submit[$column_name];
+			// Get field data
+			$field = $submit->meta[$column_name];
 
-			// Plain text return
-			if(!is_array($field)) { return $field; }
+			// Check field
+			if(!is_array($field)) { return $field; }	// Plain text return
+			if($field['value'] === '') { return ''; }
+
+			// Get field ID
+			$field_id = $field['id'];
 
 			// Get field type
-			$field_id = $field['id'];
 			$field_type = $field['type'];
 
-			if($field['value'] === '') { return ''; }
+			// Row delimiter
+			$submit_delimiter_row = WS_FORM_SECTION_REPEATABLE_DELIMITER_SUBMIT;
+
+			// Get section repeatable index
+			$index = false;
+			$delimiter_row = WS_FORM_SECTION_REPEATABLE_DELIMITER_ROW;
+			if(
+				isset($submit->section_repeatable) &&
+				isset($field['section_id'])
+			) {
+
+				$section_id = absint($field['section_id']);
+
+				if(
+					($section_id > 0) &&
+					isset($submit->section_repeatable['section_' . $section_id])
+				) {
+
+					$index = isset($submit->section_repeatable['section_' . $section_id]['index']) ? $submit->section_repeatable['section_' . $section_id]['index'] : array();
+					$delimiter_row = isset($submit->section_repeatable['section_' . $section_id]['delimiter_row']) ? $submit->section_repeatable['section_' . $section_id]['delimiter_row'] : WS_FORM_SECTION_REPEATABLE_DELIMITER_ROW;
+				}
+			}
+
+			// Get values_array
+			if($index === false) {
+
+				$values_array = array($field['value']);
+
+			} else {
+
+				$values_array = array();
+				foreach($index as $index_single) {
+
+					if(
+						isset($submit->meta[$column_name . '_' . $index_single]) &&
+						isset($submit->meta[$column_name . '_' . $index_single]['value'])
+					) {
+						$value = $submit->meta[$column_name . '_' . $index_single]['value'];
+						if($value) { $values_array[] = $value; }
+					}
+				}
+			}
 
 			switch($field_type) {
 
-				case 'signature' :
-				case 'file' :
 
-					$files = $field['value'];
-					$value = '';
+				case 'url' :
 
-					if(is_array($files)) {
+					$value = implode($submit_delimiter_row, array_map(function($value) {
 
-						foreach($files as $file_index => $file) {
+						$value_url = WS_Form_Common::get_url($value);
+						return !empty($value_url) ? sprintf(
 
-							if(!isset($file['type'])) { continue; }
-							if(!isset($file['name'])) { continue; }
+							'<a href="%s" target="_blank">%s</a>',
+							esc_url($value),
+							esc_html($value)
 
-							$value .= self::file_html($submit['hash'], $field_id, $file_index, $file['type'], $file['name']);
-						}
-					}
+						) : esc_html($value);
+
+					}, $values_array));
 
 					break;
 
 				case 'tel' :
 
-					$tel = $field['value'];
-					$value = sprintf('<a href="tel:%s">%s</a>', WS_Form_Common::get_tel($tel), $tel);
+					$value = implode($submit_delimiter_row, array_map(function($value) {
+
+						$value_tel = WS_Form_Common::get_tel($value);
+						return !empty($value_tel) ? sprintf(
+
+							'<a href="%s">%s</a>',
+							(!empty($value_tel) ? esc_url('tel:' . $value_tel) : ''),
+							esc_html($value)
+
+						) : esc_html($value);
+
+					}, $values_array));
 
 					break;
 
 				case 'email' :
 
-					$email = $field['value'];
-					$value = sprintf('<a href="mailto:%1$s">%1$s</a>', $email);
+					$value = implode($submit_delimiter_row, array_map(function($value) {
 
-					break;
+						$value_email = WS_Form_Common::get_email($value);
+						return !empty($value_email) ? sprintf(
 
-				case 'url' :
+							'<a href="%s">%s</a>',
+							(!empty($value_email) ? esc_url('mailto:' . $value_email) : ''),
+							esc_html($value)
 
-					$url = $field['value'];
-					$value = sprintf('<a href="%1$s" target="_blank">%1$s</a>', $url);
+						) : esc_html($value);
+
+					}, $values_array));
 
 					break;
 
 				case 'rating' :
 
-					$rating = $field['value'];
 					$rating_max = WS_Form_Common::get_object_meta_value($this->field_data_cache[$field_id], 'rating_max', 5);
 					if(!is_numeric($rating_max)) { $rating_max = 5; }
 					if($rating_max < 1) { $rating_max = 1; }
 
-					if(($rating >= 0) && ($rating <= $rating_max)) {
+					$value = implode($submit_delimiter_row, array_map(function($rating) use ($rating_max) {
 
-						$value = '<ul class="wsf-submit-rating wsf-list-inline">';
+						if(($rating >= 0) && ($rating <= $rating_max)) {
 
-						for($rating_index = 0; $rating_index < $rating_max; $rating_index++) {
+							$value = '<ul class="wsf-submit-rating wsf-list-inline">';
 
-							$rating_class = ($rating_index < $rating) ? ' class="wsf-submit-rating-on"' : '';
+							for($rating_index = 0; $rating_index < $rating_max; $rating_index++) {
 
-							$value .= '<li' . $rating_class . '>' . WS_Form_Config::get_icon_16_svg('rating') . '</li>';
+								$rating_class = ($rating_index < $rating) ? ' class="wsf-submit-rating-on"' : '';
+
+								$value .= '<li' . $rating_class . '>' . WS_Form_Config::get_icon_16_svg('rating') . '</li>';
+							}
+
+							$value .= '</ul>';
+
+						} else {
+
+							$value = $rating;
 						}
 
-						$value .= '</ul>';
+						return $value;
 
-					} else {
-
-						$value = $rating;
-					}
+					}, $values_array));
 
 					break;
 
 				case 'range' :
 
-					$range = $field['value'];
 					$min = WS_Form_Common::get_object_meta_value($this->field_data_cache[$field_id], 'min', 0);
 					if(!is_numeric($min)) { $min = 0; }
 					$max = WS_Form_Common::get_object_meta_value($this->field_data_cache[$field_id], 'max', 100);
 					if(!is_numeric($max)) { $max = 100; }
 
-					if($range >= 1 && (($max - $min) >= 1)) {
+					$value = implode($submit_delimiter_row, array_map(function($range) use ($min, $max) {
 
-						$value = sprintf('<progress class="wsf-progress wsf-progress-small" min="%2$s" max="%3$s" value="%1$s"></progress><div class="wsf-helper">%1$s</div>', $range, $min, $max);
+						if($range >= 1 && (($max - $min) >= 1)) {
 
-					} else {
+							$value = sprintf('<progress class="wsf-progress wsf-progress-small" min="%d" max="%d" value="%d"></progress><div class="wsf-helper">%d</div>', esc_attr($min), esc_attr($max), esc_attr($range), esc_html($range));
 
-						$value = $range;
-					}
+						} else {
 
-					break;
+							$value = esc_html($range);
+						}
 
-				case 'datetime' :
+						return $value;
 
-					$value = (is_array($field['value'])) ? $field['value']['presentation_full'] : '';
+					}, $values_array));
 
 					break;
 
 				case 'color' :
 
-					$value = sprintf('<span class="wsf-submit-color-sample" style="background:%1$s"></span><span class="wsf-submit-color">%1$s</span>', $field['value']);
+					$value = implode($submit_delimiter_row, array_map(function($color) { return sprintf('<span class="wsf-submit-color-sample" style="background:%s"></span><span class="wsf-submit-color">%s</span>', esc_attr($color), esc_html($color)); }, $values_array));
 
 					break;
 
 				default :
 
-					$value = $field['value'];
+					$value = implode($submit_delimiter_row, array_map(function($value) use ($delimiter_row) {
+
+						if(is_array($value)) {
+
+							$value = array_map(function($value) {
+
+								if(is_string($value)) { $value = esc_html($value); }
+								return $value;
+
+							}, $value);
+						}
+
+						if(is_string($value)) { $value = esc_html($value); }
+
+						// Check for array (e.g. Checkboxes, Selects)
+						return is_array($value) ? implode($delimiter_row, $value) : $value;
+
+					}, $values_array));
 			}
 
 			// Apply filter
-			$value = apply_filters('wsf_submit_field_type_list', $value, $field_id, $field_type);
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+			$value = apply_filters('wsf_table_submit_field_type_list', $value, $field_id, $field_type);
 
 			// Check if value is still an array
 			if(is_array($value)) { $value = implode(', ', $value); }
@@ -246,36 +410,21 @@
 			return $value;
 		}
 
-		// File
-		function file_html($hash, $id, $index, $mime_type, $name) {
-
-			// Get file icon
-			$file_types = WS_Form_Config::get_file_types();
-			$icon = isset($file_types[$mime_type]) ? $file_types[$mime_type]['icon'] : $file_types['default']['icon'];
-
-			// Download
-			$return_html = sprintf('<a href="%s" title="%s">%s</a>', WS_Form_Common::get_api_path('helper/file_download', sprintf('hash=%s&field_id=%u&file_index=%u&_wpnonce=%s&download=1', urlencode($hash), $id, $index, wp_create_nonce('wp_rest'))), htmlentities($name), WS_Form_Config::get_icon_16_svg($icon));
-
-			return $return_html;
-		}
 
 		// Column - Checkbox
 		function column_cb($item) {
 
-			return sprintf('<input type="checkbox" name="bulk-ids[]" value="%u" />', $item['id']);
+			return sprintf('<input type="checkbox" name="bulk-ids[]" value="%u" />', $item->id);
 		}
 
 		// Column - ID
 		function column_id($item) {
 
-			// Create a nonce
-			$delete_nonce = wp_create_nonce('ws_form_delete_form');
-
-			// URLs
-			$id = absint($item['id']);
+			// Get ID
+			$id = absint($item->id);
 
 			// Title
-			$title = sprintf('<strong><a href="#%1$u" data-action="wsf-view" data-id="%1$u">%1$u</a></strong>', $item['id']);
+			$title = sprintf('<strong><a href="#%1$u" data-action="wsf-view" data-id="%1$u">%1$u</a></strong>', $item->id);
 
 			// Actions
 			$status = WS_Form_Common::get_query_var('ws-form-status');
@@ -284,61 +433,70 @@
 
 				case 'trash' :
 
-					// User capability check
+					// Restore / delete permanently
 					if(WS_Form_Common::can_user('delete_submission')) {
 
-						$actions['restore'] = 	sprintf('<a href="#" data-action="wsf-restore" data-id="%u">%s</a>', $id, __('Restore', 'ws-form'));
-						$actions['delete'] = 	sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Delete Permanently', 'ws-form'));
+						$actions['wsf-restore'] = sprintf('<a href="#" data-action="wsf-restore" data-id="%u">%s</a>', $id, __('Restore', 'ws-form'));
+						$actions['wsf-delete'] = sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Delete Permanently', 'ws-form'));
 					}
 					break;
 
 				case 'spam' :
 
-					$actions['view'] = 			sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
+					// Read
+					if(WS_Form_Common::can_user('read_submission')) {
 
-					// User capability check
-					if(WS_Form_Common::can_user('edit_submission')) {
-
-						$actions['edit'] = 		sprintf('<a href="#%1$u" data-action="wsf-edit" data-id="%1$u">%2$s</a>', $id, __('Edit', 'ws-form'));
+						$actions['wsf-view'] = sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
 					}
 
-					// User capability check
+					// Edit
+					if(WS_Form_Common::can_user('edit_submission')) {
+
+						$actions['wsf-edit'] = sprintf('<a href="#%1$u" data-action="wsf-edit" data-id="%1$u">%2$s</a>', $id, __('Edit', 'ws-form'));
+					}
+
+					// Delete permanently
 					if(WS_Form_Common::can_user('delete_submission')) {
 
-						$actions['delete'] = 	sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Delete Permanently', 'ws-form'));
+						$actions['wsf-delete'] = sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Delete Permanently', 'ws-form'));
 					}
 					break;
 
 				default :
 
-					$actions['view'] = 			sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
+					// Read
+					if(WS_Form_Common::can_user('read_submission')) {
 
-					// User capability check
-					if(WS_Form_Common::can_user('edit_submission')) {
-
-						$actions['edit'] = 		sprintf('<a href="#%1$u" data-action="wsf-edit" data-id="%1$u">%2$s</a>', $id, __('Edit', 'ws-form'));
+						$actions['wsf-view'] = sprintf('<a href="#%1$u" data-action="wsf-view" data-id="%1$u">%2$s</a>', $id, __('View', 'ws-form'));
 					}
 
-					// User capability check
+					// Edit
 					if(WS_Form_Common::can_user('edit_submission')) {
 
-						$actions['viewed'] = 	sprintf('<a href="#%1$u" data-action-ajax="wsf-submit-viewed" data-id="%1$u">%2$s</a>', $id, ($item['viewed']) ? __('Mark as Unread', 'ws-form') : __('Mark as Read', 'ws-form'));
+						$actions['wsf-edit'] = sprintf('<a href="#%1$u" data-action="wsf-edit" data-id="%1$u">%2$s</a>', $id, __('Edit', 'ws-form'));
 					}
 
-					// User capability check
+					// Mark as read / unread
+					if(WS_Form_Common::can_user('edit_submission')) {
+
+						$actions['wsf-viewed'] = sprintf('<a href="#" data-action-ajax="wsf-submit-viewed" data-id="%1$u">%2$s</a>', $id, ($item->viewed) ? __('Mark as Unread', 'ws-form') : __('Mark as Read', 'ws-form'));
+					}
+
+					// Delete
 					if(WS_Form_Common::can_user('delete_submission')) {
 
-						$actions['trash'] = 	sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Trash', 'ws-form'));
+						$actions['wsf-trash'] = sprintf('<a href="#" data-action="wsf-delete" data-id="%u">%s</a>', $id, __('Trash', 'ws-form'));
 					}
 
-					// User capability check
+					// Export CSV
 					if(WS_Form_Common::can_user('export_submission')) {
 
-						$actions['export'] = 	sprintf('<a href="#" data-action="wsf-export" data-id="%u">%s</a>',$id, __('Export CSV', 'ws-form'));
+						$actions['wsf-export'] = sprintf('<a href="#" data-action="wsf-export" data-id="%u">%s</a>', $id, __('Export CSV', 'ws-form'));
 					}
 
 					// Apply filter
-					$actions = apply_filters('wsf_table_submit_column_actions', $actions, $item, $status);
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- All hooks prefixed with wsf_
+					$actions = apply_filters('wsf_table_submit_column_actions', $actions, (array) $item, $status);
 			}
 
 			return $title . $this->row_actions($actions);
@@ -348,15 +506,21 @@
 		function column_status($item) {
 
 			// Was this submit done in preview mode?
-			$preview = isset($item['preview']) ? $item['preview'] : false;
+			$preview = isset($item->preview) ? $item->preview : false;
 
 			// Spam level indicator
-			$spam_level = isset($item['spam_level']) ? $item['spam_level'] : null;
-			$spam_level_indicator = is_null($spam_level) ? '' : '<span class="wsf-spam-level" style="background:' . WS_Form_Common::get_green_to_red_rgb($spam_level, 0, WS_FORM_SPAM_LEVEL_MAX) . '" title="' . __('Spam level: ', 'ws-form') . round($spam_level) . '%"></span>';
+			$spam_level = isset($item->spam_level) ? $item->spam_level : null;
+			$spam_level_indicator = is_null($spam_level) ? '' : '<span class="wsf-spam-level" style="background:' . WS_Form_Color::get_green_to_red_rgb($spam_level, 0, WS_FORM_SPAM_LEVEL_MAX) . '" title="' . sprintf(
+
+					/* translators: %u: Spam level 0 - 100 */
+					__('Spam level: %u%%', 'ws-form'),
+					round($spam_level)
+
+				) . '"></span>';
 
 			// Build title
-			$ws_form_submit = New WS_Form_Submit();
-			$title = $spam_level_indicator . $ws_form_submit->db_get_status_name($item['status']) . ($preview ? ' (' . __('Preview', 'ws-form') . ')' : '');
+			$ws_form_submit = new WS_Form_Submit();
+			$title = $spam_level_indicator . $ws_form_submit->db_get_status_name($item->status) . ($preview ? ' (' . __('Preview', 'ws-form') . ')' : '');
 
 			return $title;
 		}
@@ -364,7 +528,7 @@
 		// Column - Date added
 		function column_date_added($item) {
 
-			$date_added = $item['date_added'];
+			$date_added = $item->date_added;
 
 			$date_added = date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime(get_date_from_gmt($date_added)));
 
@@ -374,7 +538,7 @@
 		// Column - Date updated
 		function column_date_updated($item) {
 
-			$date_updated = $item['date_updated'];
+			$date_updated = $item->date_updated;
 
 			$date_updated = date_i18n(get_option('date_format') . ' ' . get_option('time_format'), strtotime(get_date_from_gmt($date_updated)));
 
@@ -385,49 +549,80 @@
 		function get_views(){
 
 			// Get data from API
-			$ws_form_submit = New WS_Form_Submit();
+			$ws_form_submit = new WS_Form_Submit();
 
 			$views = array();
-			$current = ( !empty($_REQUEST['ws-form-status']) ? $_REQUEST['ws-form-status'] : 'all');
+			$current = WS_Form_Common::get_query_var('ws-form-status', 'all');
 			$all_url = remove_query_arg(array('ws-form-status', 'paged'));
 
 			// All link
 			$count_all = $ws_form_submit->db_get_count_by_status($this->form_id);
 			if($count_all) {
-				$class = ($current === 'all' ? ' class="current"' :'');
-				$views['all'] = "<a href=\"{$all_url}\" {$class} >" . __('All', 'ws-form') . " <span class=\"count\">$count_all</span></a>";
+
+				$views['all'] = sprintf(
+
+					'<a href="%s"%s>%s <span class="count">%u</span></a>',
+					esc_url(add_query_arg('ws-form-status', 'all', $all_url)),
+					($current === 'all' ? ' class="current"' :''),
+					__('All', 'ws-form'),
+					$count_all
+				);
 			}
 
 			// Draft link
 			$count_draft = $ws_form_submit->db_get_count_by_status($this->form_id, 'draft');
 			if($count_draft) {
-				$draft_url = add_query_arg('ws-form-status', 'draft', $all_url);
-				$class = ($current === 'draft' ? ' class="current"' :'');
-				$views['draft'] = "<a href=\"{$draft_url}\" {$class} >" . __('In Progress', 'ws-form') . " <span class=\"count\">$count_draft</span></a>";
+
+				$views['draft'] = sprintf(
+
+					'<a href="%s"%s>%s <span class="count">%u</span></a>',
+					esc_url(add_query_arg('ws-form-status', 'draft', $all_url)),
+					($current === 'draft' ? ' class="current"' :''),
+					__('In Progress', 'ws-form'),
+					$count_draft
+				);
 			}
 
 			// Published link
 			$count_publish = $ws_form_submit->db_get_count_by_status($this->form_id, 'publish');
 			if($count_publish) {
-				$publish_url = add_query_arg('ws-form-status', 'publish', $all_url);
-				$class = ($current === 'publish' ? ' class="current"' :'');
-				$views['publish'] = "<a href=\"{$publish_url}\" {$class} >" . __('Submitted', 'ws-form') . " <span class=\"count\">$count_publish</span></a>";
+
+				$views['publish'] = sprintf(
+
+					'<a href="%s"%s>%s <span class="count">%u</span></a>',
+					esc_url(add_query_arg('ws-form-status', 'publish', $all_url)),
+					($current === 'publish' ? ' class="current"' :''),
+					__('Submitted', 'ws-form'),
+					$count_publish
+				);
 			}
 
 			// Spam link
 			$count_spam = $ws_form_submit->db_get_count_by_status($this->form_id, 'spam');
 			if($count_spam) {
-				$spam_url = add_query_arg('ws-form-status', 'spam', $all_url);
-				$class = ($current === 'spam' ? ' class="current"' :'');
-				$views['spam'] = "<a href=\"{$spam_url}\" {$class} >" . __('Spam', 'ws-form') . " <span class=\"count\">$count_spam</span></a>";
+
+				$views['spam'] = sprintf(
+
+					'<a href="%s"%s>%s <span class="count">%u</span></a>',
+					esc_url(add_query_arg('ws-form-status', 'spam', $all_url)),
+					($current === 'spam' ? ' class="current"' :''),
+					__('Spam', 'ws-form'),
+					$count_spam
+				);
 			}
 
-			// Trash link
+			// Trashed link
 			$count_trash = $ws_form_submit->db_get_count_by_status($this->form_id, 'trash');
 			if($count_trash) {
-				$trash_url = add_query_arg('ws-form-status', 'trash', $all_url);
-				$class = ($current === 'trash' ? ' class="current"' :'');
-				$views['trash'] = "<a href=\"{$trash_url}\" {$class} >" . __('Trash', 'ws-form') . " <span class=\"count\">$count_trash</span></a>";
+
+				$views['trash'] = sprintf(
+
+					'<a href="%s"%s>%s <span class="count">%u</span></a>',
+					esc_url(add_query_arg('ws-form-status', 'trash', $all_url)),
+					($current === 'trash' ? ' class="current"' :''),
+					__('Trash', 'ws-form'),
+					$count_trash
+				);
 			}
 
 			return $views;
@@ -438,106 +633,58 @@
 
 			global $wpdb;
 
-			if(!WS_Form_Common::check_submit_status($status, false)) { $status = ''; }
+			$status = WS_Form_Common::check_submit_status($status);
+			
+			if($status == '') {
 
-			$sql = "SELECT COUNT(id) FROM {$wpdb->prefix}wsf_form WHERE";
-			if($status == '') { $sql .= " NOT(status = 'trash')"; } else { $sql .= " status = '$status'"; }
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+				$form_count = $wpdb->get_var(
+					"SELECT COUNT(id) FROM {$wpdb->prefix}wsf_form WHERE status != 'trash'"
+				);
 
-			$form_count = $wpdb->get_var($sql);
-			if(is_null($form_count)) { $form_count = 0; }
+			} else {
 
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQueryUse,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+				$form_count = $wpdb->get_var($wpdb->prepare(
+					"SELECT COUNT(id) FROM {$wpdb->prefix}wsf_form WHERE status = %s",
+					$status
+				));
+			}
+			
+			if(is_null($form_count)) { 
+
+				$form_count = 0; 
+			}
+			
 			return $form_count; 
 		}
 
 		// Get data
 		function get_data($per_page = 20, $page_number = 1) {
 
-			global $wpdb;
+			// If form ID not set, return empty array
+			if($this->form_id == 0) { return array(); }
 
-			// Build JOIN
-			$join = '';
-
-			// Build WHERE
-			$where = self::get_where();
-
-			// Build ORDER BY
-			$order_by = '';
-			if (!empty($_REQUEST['orderby'])) {
-
-				$order = !empty($_REQUEST['order']) && ($_REQUEST['order'] == 'desc') ? ' DESC' : ' ASC';
-
-				switch($_REQUEST['orderby']) {
-
-					case 'id' :
-					case 'starred' :
-					case 'status' :
-					case 'date_added' :
-					case 'date_updated' :
-
-						$order_by = esc_sql($_REQUEST['orderby']) . $order;
-						break;
-
-					default :
-
-						$order_by = $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit_meta.meta_value * 1' . $order . ', ' . $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit_meta.meta_value'. $order;
-						$join = 'LEFT OUTER JOIN ' . $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit_meta ON ' . $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit_meta.parent_id = ' . $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . 'submit.id';
-						$where .= ' AND ' . $wpdb->prefix . WS_FORM_DB_TABLE_PREFIX . "submit_meta.meta_key = '" . esc_sql($_REQUEST['orderby']) . "'";
-
-				}
-
-			} else {
-
-				$order_by = 'id DESC';
-			}
-
-			// Build LIMIT
-			$limit = $per_page;
-
-			// Build OFFSET
-			$offset = ($page_number - 1) * $per_page;
+			// Clear hidden fields?
+			$clear_hidden_fields = (get_user_meta(get_current_user_id(), 'ws_form_submissions_clear_hidden_fields', true) === 'on');
 
 			// Get data from core
-			$ws_form_submit = New WS_Form_Submit();
-			$result = $ws_form_submit->db_read_all($join, $where, $order_by, $limit, $offset);
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->form_id = $this->form_id;
 
-			return $result;
-		}
+			return $ws_form_submit->db_read_all(
 
-		public function get_where() {
-
-			// Build WHERE - form_id
-			$where = 'form_id = ' . $this->form_id;
-
-			// Build WHERE - status
-			$status = WS_Form_Common::get_query_var('ws-form-status');
-			if($status == '') { $status == 'all'; }
-			if(!WS_Form_Common::check_submit_status($status, false)) { $status = 'all'; }
-			if($status != 'all') {
-	
-				// Filter by status
-				$where .= ' AND status = "' . $status . '"';
-
-			} else {
-
-				// Show everything but trash (All)
-				$where .= " AND NOT(status = 'trash' OR status = 'spam')";
-			}
-
-			// Date from
-			if($this->date_from != '') {
-
-				$date_from = WS_Form_Common::get_mysql_date($this->date_from);
-				if($date_from !== false) { $where .= " AND date_added >= '$date_from'"; }
-			}
-
-			// Date to
-			if($this->date_to != '') {
-
-				$date_to = WS_Form_Common::get_mysql_date($this->date_to);
-				if($date_to !== false) { $where .= " AND date_added <= '$date_to'"; }
-			}
-
-			return $where;
+				$ws_form_submit->get_search_join(),
+				$ws_form_submit->get_search_where(),
+				$ws_form_submit->get_search_group_by(),
+				$ws_form_submit->get_search_order_by(),
+				$per_page,									// Limit
+				($page_number - 1) * $per_page,				// Offset
+				true,										// Get meta
+				true,										// Get expanded
+				false,										// Bypass user capability check
+				$clear_hidden_fields 						// Clear hidden fields
+			);
 		}
 
 		// Prepare items
@@ -545,7 +692,7 @@
 
 			$this->_column_headers = $this->get_column_info();
 
-			$per_page     = $this->get_items_per_page('ws_form_items_per_page_submit', 20);
+			$per_page     = $this->get_items_per_page('ws_form_submissions_per_page', 20);
 			$current_page = $this->get_pagenum();
 			$total_items  = self::record_count();
 
@@ -620,6 +767,93 @@
 			return $actions;
 		}
 
+		// Whether any non-trash form has submissions (drives filter bar visibility)
+		// Forms with any submissions in the database (includes trash / spam)
+		public function get_forms_with_submissions_where($include_form_id = 0) {
+
+			global $wpdb;
+
+			$where = sprintf(
+
+				"NOT (status = 'trash') AND EXISTS (SELECT 1 FROM {$wpdb->prefix}wsf_submit WHERE form_id = {$wpdb->prefix}wsf_form.id)"
+			);
+
+			if($include_form_id > 0) {
+
+				$where = sprintf('(%s) OR (id = %u)', $where, absint($include_form_id));
+			}
+
+			return $where;
+		}
+
+		// True if any submission exists in the database (any status)
+		public function forms_have_submissions() {
+
+			if($this->forms_have_submissions_cache !== null) {
+
+				return $this->forms_have_submissions_cache;
+			}
+
+			global $wpdb;
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$submit_id = $wpdb->get_var("SELECT id FROM {$wpdb->prefix}wsf_submit LIMIT 1");
+
+			$this->forms_have_submissions_cache = !empty($submit_id);
+
+			return $this->forms_have_submissions_cache;
+		}
+
+		// True if the given form has any submission (any status)
+		public function form_has_submissions($form_id = 0) {
+
+			$form_id = absint($form_id);
+
+			if($form_id == 0) {
+
+				$form_id = absint($this->form_id);
+			}
+
+			if($form_id == 0) { return false; }
+
+			global $wpdb;
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom database table
+			$submit_id = $wpdb->get_var($wpdb->prepare(
+
+				"SELECT id FROM {$wpdb->prefix}wsf_submit WHERE form_id = %d LIMIT 1",
+				$form_id
+			));
+
+			return !empty($submit_id);
+		}
+
+		// Draft + published forms (trash excluded) for empty-state form picker
+		public function get_forms_for_empty_state() {
+
+			$ws_form_form = new WS_Form_Form();
+
+			return $ws_form_form->db_read_all(
+
+				'',
+				"NOT (status = 'trash')",
+				'label ASC',
+				'',
+				'',
+				false,
+				false,
+				'id, label, count_submit'
+			);
+		}
+
+		// Hide filter bar until there are submissions
+		public function display_tablenav($which) {
+
+			if(!$this->forms_have_submissions()) { return; }
+
+			parent::display_tablenav($which);
+		}
+
 		// Extra table nav
 		function extra_tablenav($which) {
 
@@ -630,7 +864,7 @@
 				case 'trash' :
 ?>
 		<div class="alignleft actions">
-<?php 
+<?php
 			submit_button(__('Empty Trash', 'ws-form'), 'apply', 'delete_all', false );
 ?>
 		</div>
@@ -640,28 +874,51 @@
 
 			if($which != 'top') { return; }
 
-			// Select form
-			$ws_form_form = New WS_Form_Form();
-			$forms = $ws_form_form->db_read_all('', "NOT (status = 'trash')", 'label ASC', '', '', false);
+			// Select form (include forms that only have trash / spam submissions)
+			$ws_form_form = new WS_Form_Form();
+			$forms = $ws_form_form->db_read_all(
+
+				'',
+				self::get_forms_with_submissions_where($this->form_id),
+				'label ASC',
+				'',
+				'',
+				false
+			);
 
 			if($forms) {
 ?>
 <div class="alignleft actions">
 <select id="wsf_filter_id" name="id">
-<option value=""><?php echo __('Select form...', 'ws-form'); ?></option>
+<option value="0"><?php esc_html_e('Select form...', 'ws-form'); ?></option>
 <?php
 				foreach($forms as $form) {
 
-?><option value="<?php echo $form['id']; ?>"<?php if($form['id'] == $this->form_id) { ?> selected="selected"<?php } ?>><?php echo htmlentities($form['label']); ?> (<?php
-
-					echo __('ID', 'ws-form') . ': ' . $form['id'];
-
+					// Get submit count
 					$count_submit = $form['count_submit'];
-					if($count_submit > 0) {
 
-						 echo ' - ' . sprintf(_n('%u record', '%u records', $count_submit, 'ws-form'), $count_submit);
-					}
-?>)</option>
+?><option value="<?php WS_Form_Common::echo_esc_attr(absint($form['id'])); ?>"<?php
+
+					// Selected
+					if($form['id'] == $this->form_id) { WS_Form_Common::echo_html(' selected'); }
+?>><?php
+					// Label
+					WS_Form_Common::echo_esc_html(sprintf(
+
+						'%s (%s: %u)',
+						$form['label'],
+						__('ID', 'ws-form'),
+						$form['id']
+					));
+
+					// Submit count
+					WS_Form_Common::echo_esc_html(' - ' . sprintf(
+
+						/* translators: %u: Number of records */
+						_n('%u record', '%u records', $count_submit, 'ws-form'),
+						$count_submit
+					));
+?></option>
 <?php
 				}
 ?>
@@ -670,9 +927,11 @@
 				// Filters
 				if($this->form_id > 0) {
 ?>
-<input type="text" id="wsf_filter_date_from" name="date_from" value="<?php echo $this->date_from; ?>" placeholder="<?php _e('Date from', 'ws-form'); ?>" />
+<input type="text" id="wsf_filter_date_from" name="date_from" value="<?php WS_Form_Common::echo_esc_attr(WS_Form_Common::get_query_var('date_from')); ?>" placeholder="<?php esc_attr_e('Date from', 'ws-form'); ?>" autocomplete="off" />
 
-<input type="text" id="wsf_filter_date_to" name="date_to" value="<?php echo $this->date_to; ?>" placeholder="<?php _e('Date to', 'ws-form'); ?>" />
+<input type="text" id="wsf_filter_date_to" name="date_to" value="<?php WS_Form_Common::echo_esc_attr(WS_Form_Common::get_query_var('date_to')); ?>" placeholder="<?php esc_attr_e('Date to', 'ws-form'); ?>" autocomplete="off" />
+
+<input type="text" id="wsf_filter_keyword" name="keyword" value="<?php WS_Form_Common::echo_esc_attr(WS_Form_Common::get_query_var('keyword')); ?>" placeholder="<?php esc_attr_e('Search', 'ws-form'); ?>" autocomplete="off" />
 
 <input type="button" id="wsf_filter_do" class="button" value="Filter" />
 <input type="button" id="wsf_filter_reset" class="button" value="Reset" />
@@ -687,9 +946,9 @@
 		// Set primary column
 		public function list_table_primary_column($default, $screen) {
 
-		    if($screen === 'ws-form_page_ws-form-submit') { $default = 'id'; }
+			if($screen === 'ws-form_page_ws-form-submit') { $default = 'id'; }
 
-		    return $default;
+			return $default;
 		}
 
 		// Get record count
@@ -701,30 +960,30 @@
 			// Use cached record count to avoid multiple database queries
 			if($this->record_count !== false) { return $this->record_count; }
 
-			// Build JOIN
-			$join = '';
-
-			// Build WHERE
-			$where = self::get_where();
-
 			// Get data from API
-			$ws_form_submit = New WS_Form_Submit();
-			$this->record_count = $ws_form_submit->db_read_count($join, $where);
+			$ws_form_submit = new WS_Form_Submit();
+			$ws_form_submit->form_id = $this->form_id;
+
+			// Get record count
+			$this->record_count = $ws_form_submit->db_read_count(
+
+				$ws_form_submit->get_search_join(),
+				$ws_form_submit->get_search_where()
+			);
 
 			return $this->record_count;
 		}
 
-		// No records
+		// No records (table shown only when submissions exist globally)
 		public function no_items() {
 
 			if($this->form_id == 0) {
 
-				_e('Please select a form.', 'ws-form');
+				esc_html_e('Please select a form.', 'ws-form');
 
 			} else {
 
-				_e('No submissions avaliable.', 'ws-form');
+				esc_html_e('No submissions available.', 'ws-form');
 			}
-
 		}
 	}
